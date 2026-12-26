@@ -204,7 +204,16 @@
             @endforeach
         </div>
     </div>
-    <script type="application/json" id="live-status-initial-data">@json(['accounts' => array_values(array_unique(array_merge(['villanelle_l'], array_diff($accounts, ['leo_kitty', 'villanelle_l'])))), 'statuses' => $statuses])</script>
+    @php
+        $liveStatusInitialData = [
+            'accounts' => array_values(array_unique(array_merge(
+                ['villanelle_l'],
+                array_diff($accounts, ['leo_kitty', 'villanelle_l'])
+            ))),
+            'statuses' => $statuses,
+        ];
+    @endphp
+    <script type="application/json" id="live-status-initial-data">@json($liveStatusInitialData)</script>
 
     <details class="live-capture">
         <summary id="live-capture-title">Extra optie: handmatige 30-secondenopname (niet nodig voor automatische opnames)</summary>
