@@ -7418,10 +7418,6 @@
             padding: 28px 30px !important;
             gap: 0 !important;
         }
-        .msn-drawer-lang,
-        .msn-drawer-cta,
-        .msn-drawer-user,
-        .msn-drawer-nav .msn-menu-label { display: none !important; }
         .msn-drawer-nav { gap: 4px !important; margin-top: 8px !important; }
         .msn-drawer-link {
             min-height: 62px !important;
@@ -7437,7 +7433,6 @@
             font-weight: 500 !important;
             letter-spacing: -.015em !important;
         }
-        .msn-drawer-link small { display: none !important; }
         .msn-drawer-link i { color: #c5b7a8 !important; font-size: 19px !important; }
         .msn-drawer-link:hover,
         .msn-drawer-link[aria-current="page"] {
@@ -7448,7 +7443,6 @@
             transform: translateX(5px) !important;
         }
         .msn-drawer-link[aria-current="page"] strong { text-decoration: underline; text-decoration-color: #d3b18a; text-underline-offset: 7px; }
-        .msn-drawer-nav:has(.msn-drawer-link:hover) .msn-drawer-link:not(:hover) { opacity: .38 !important; }
         .msn-drawer-foot {
             background: #050505 !important;
             border-top: 1px solid rgba(255,255,255,.12) !important;
@@ -7472,11 +7466,8 @@
             #studioHeader .msn-brand-mark { width: 38px !important; height: 38px !important; }
             #studioHeader .msn-upload { display: none !important; }
         }
-        @media (prefers-reduced-motion: reduce) {
-            .msn-drawer-nav:has(.msn-drawer-link:hover) .msn-drawer-link:not(:hover) { opacity: 1 !important; }
-        }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/mashal-navbar-polish.css') }}?v=5">
+    <link rel="stylesheet" href="{{ asset('css/mashal-navbar-polish.css') }}?v=7">
 
 </head>
 
@@ -7530,7 +7521,9 @@
                 href="{{ route('home') }}"
                 aria-label="Mashal Studio home"
             >
-                <span class="msn-brand-mark" aria-hidden="true">M</span>
+                <span class="msn-brand-mark" aria-hidden="true">
+                    <img src="{{ asset('favicon.png') }}" alt="">
+                </span>
 
                 <span class="msn-brand-copy">
                     <strong>Mashal Studio</strong>
@@ -7561,7 +7554,9 @@
                                 ) aria-current="page" @endif
                             >
                                 {{ __('Tools') }}
-                                <span class="msn-nav-chevron" aria-hidden="true">⌄</span>
+                                <svg class="msn-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6"/>
+                                </svg>
                             </summary>
                             <div class="msn-nav-dropdown msn-nav-dropdown-tools">
                                 <span class="msn-nav-dropdown-heading">{{ __('Creative tools') }}</span>
@@ -7604,7 +7599,9 @@
                                     @if (request()->routeIs('tiktok-downloader.*') || request()->routeIs('youtube-downloader.*')) aria-current="page" @endif
                                 >
                                     {{ __('Downloads') }}
-                                    <span class="msn-nav-chevron" aria-hidden="true">⌄</span>
+                                    <svg class="msn-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m6 9 6 6 6-6"/>
+                                    </svg>
                                 </summary>
                                 <div class="msn-nav-dropdown msn-nav-dropdown-downloads">
                                     <span class="msn-nav-dropdown-heading">{{ __('Downloads') }}</span>
@@ -8132,7 +8129,9 @@
     >
         <div class="msn-drawer-head">
             <a class="msn-brand" href="{{ route('home') }}">
-                <span class="msn-brand-mark" aria-hidden="true">M</span>
+                <span class="msn-brand-mark" aria-hidden="true">
+                    <img src="{{ asset('favicon.png') }}" alt="">
+                </span>
 
                 <span class="msn-brand-copy">
                     <strong>Mashal Studio</strong>
@@ -8192,6 +8191,8 @@
                     <i aria-hidden="true">→</i>
                 </a>
 
+                <p class="msn-menu-label">{{ __('Tools') }}</p>
+
                 <a class="msn-drawer-link" href="{{ route('video-optimizer.index') }}" @if (request()->routeIs('video-optimizer.*')) aria-current="page" @endif>
                     <span><strong>{{ __('Video Optimizer') }}</strong><small>{{ __('MP4/MOV optimaliseren') }}</small></span>
                     <i aria-hidden="true">→</i>
@@ -8204,8 +8205,25 @@
                     </a>
                 @endif
 
+                <a class="msn-drawer-link msn-drawer-link--brand" href="{{ route('tiktok-studio.index') }}" @if (request()->routeIs('tiktok-studio.*')) aria-current="page" @endif>
+                    <span class="msn-drawer-brand-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" loading="lazy" decoding="async"></span>
+                    <span><strong>TikTok Upload Studio</strong><small>{{ __('Video, muziek en TikTok-concepten') }}</small></span>
+                    <i aria-hidden="true">→</i>
+                </a>
+
+                @auth
+                    @if (\Illuminate\Support\Facades\Route::has('images.photext'))
+                        <a class="msn-drawer-link" href="{{ route('images.photext') }}" @if (request()->routeIs('images.photext')) aria-current="page" @endif>
+                            <span><strong>AI Text Editor</strong></span>
+                            <i aria-hidden="true">→</i>
+                        </a>
+                    @endif
+                @endauth
+
+                <p class="msn-menu-label">{{ __('Downloads') }}</p>
+
                 @if ($hasTikTokDownloader)
-                    <a class="msn-drawer-link" href="{{ route('tiktok-downloader.index') }}" @if (request()->routeIs('tiktok-downloader.*')) aria-current="page" @endif>
+                    <a class="msn-drawer-link msn-drawer-link--brand" href="{{ route('tiktok-downloader.index') }}" @if (request()->routeIs('tiktok-downloader.*')) aria-current="page" @endif>
                         <span class="msn-drawer-brand-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" loading="lazy" decoding="async"></span>
                         <span><strong>TikTok Downloader</strong><small>{{ __('Video, MP3 en foto’s opslaan') }}</small></span>
                         <i aria-hidden="true">→</i>
@@ -8213,30 +8231,19 @@
                 @endif
 
                 @if ($hasYouTubeDownloader)
-                    <a class="msn-drawer-link" href="{{ route('youtube-downloader.index') }}" @if (request()->routeIs('youtube-downloader.*')) aria-current="page" @endif>
+                    <a class="msn-drawer-link msn-drawer-link--brand" href="{{ route('youtube-downloader.index') }}" @if (request()->routeIs('youtube-downloader.*')) aria-current="page" @endif>
                         <span class="msn-drawer-brand-icon msn-drawer-brand-icon--youtube" aria-hidden="true"><img src="https://cdn.simpleicons.org/youtube/FF0033" alt="" loading="lazy" decoding="async"></span>
                         <span><strong>YouTube Downloader</strong></span>
                         <i aria-hidden="true">→</i>
                     </a>
                 @endif
 
-                <a class="msn-drawer-link" href="{{ route('tiktok-studio.index') }}" @if (request()->routeIs('tiktok-studio.*')) aria-current="page" @endif>
-                    <span class="msn-drawer-brand-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" loading="lazy" decoding="async"></span>
-                    <span><strong>TikTok Upload Studio</strong><small>{{ __('Video, muziek en TikTok-concepten') }}</small></span>
-                    <i aria-hidden="true">→</i>
-                </a>
-
                 @auth
+                    <p class="msn-menu-label">{{ __('Library') }}</p>
+
                     @if ($hasImagesIndex)
                         <a class="msn-drawer-link" href="{{ route('images.index') }}" @if (request()->routeIs('images.*') && ! request()->routeIs('images.photext')) aria-current="page" @endif>
                             <span><strong>{{ __('Mijn afbeeldingen') }}</strong><small>{{ __('Projecten en versies') }}</small></span>
-                            <i aria-hidden="true">→</i>
-                        </a>
-                    @endif
-
-                    @if (\Illuminate\Support\Facades\Route::has('images.photext'))
-                        <a class="msn-drawer-link" href="{{ route('images.photext') }}" @if (request()->routeIs('images.photext')) aria-current="page" @endif>
-                            <span><strong>AI Text Editor</strong></span>
                             <i aria-hidden="true">→</i>
                         </a>
                     @endif
