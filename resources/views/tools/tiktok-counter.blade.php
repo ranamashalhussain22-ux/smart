@@ -2453,7 +2453,8 @@
         element.setAttribute('aria-label', formatted);
         element.classList.remove('ttc-loading');
         element.classList.add('ttc-odometer');
-        element.style.setProperty('--odo-duration', '720ms');
+        // Restore the earlier smooth Live Count roll speed.
+        element.style.setProperty('--odo-duration', '550ms');
 
         oldReels = element._mashalRollingDigits || [];
         needsBuild = !element._mashalRollingDigits
@@ -2522,21 +2523,27 @@
             reels = oldReels;
         }
 
-        function rollDigit(reelState, nextDigit) {
+        function rollDigit(reelState, nextDigit, forceRoll) {
             var delta = nextDigit - reelState.currentDigit;
             var currentIndex = reelState.currentIndex;
             var nextIndex;
 
-            // Unchanged places stay perfectly still.
-            if (delta === 0) {
+            // The final three places always make a visible full roll,
+            // even when a digit's displayed value is unchanged.
+            if (delta === 0 && forceRoll) {
+                delta = 10;
+            } else if (delta === 0) {
                 return;
             }
 
-            // Always take the shortest wheel path.
-            if (delta > 5) {
-                delta -= 10;
-            } else if (delta < -5) {
-                delta += 10;
+            // Changed digits take the shortest path; forced full rolls
+            // keep their complete revolution.
+            if (!(forceRoll && delta === 10)) {
+                if (delta > 5) {
+                    delta -= 10;
+                } else if (delta < -5) {
+                    delta += 10;
+                }
             }
 
             nextIndex = currentIndex + delta;
@@ -2566,13 +2573,13 @@
                 window.requestAnimationFrame(function () {
                     for (var index = 0; index < reels.length; index += 1) {
                         reels[index].reel.style.transition = '';
-                        rollDigit(reels[index], Number(digits.charAt(index)));
+                        rollDigit(reels[index], Number(digits.charAt(index)), index >= reels.length - 3);
                     }
                 });
             });
         } else {
             for (i = 0; i < reels.length; i += 1) {
-                rollDigit(reels[i], Number(digits.charAt(i)));
+                rollDigit(reels[i], Number(digits.charAt(i)), i >= reels.length - 3);
             }
         }
 
