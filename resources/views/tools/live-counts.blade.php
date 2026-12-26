@@ -574,51 +574,104 @@
     .livehub-row-copy p { margin-top: 4px; font-size: 9px; }
     .livehub-live-row .livehub-arrow, .livehub-utility-row .livehub-arrow, .livehub-insight .livehub-arrow { width: 30px; height: 30px; font-size: 15px; }
 
-    .livehub-utility-list { border-top: 1px solid var(--hub-line); }
+    .livehub-utility-list {
+        display: grid;
+        grid-template-columns: repeat(12,minmax(0,1fr));
+        gap: 12px;
+    }
 
     .livehub-utility-row {
         --tool-accent: #a99eff;
+        position: relative;
+        isolation: isolate;
         display: grid;
-        grid-template-columns: 34px 42px minmax(240px,1.15fr) minmax(220px,1fr) 34px;
-        align-items: center;
-        gap: 16px;
-        min-height: 104px;
-        padding: 16px 12px;
-        border-bottom: 1px solid var(--hub-line);
+        grid-column: span 5;
+        grid-template-columns: 34px 42px minmax(0,1fr) 34px;
+        grid-template-rows: 42px minmax(0,1fr) auto;
+        align-items: start;
+        gap: 0 14px;
+        min-height: 246px;
+        overflow: hidden;
+        padding: 22px;
+        border: 1px solid var(--hub-line);
+        border-radius: 12px;
+        background:
+            radial-gradient(ellipse at 92% 100%, color-mix(in srgb, var(--tool-accent) 15%, transparent), transparent 58%),
+            linear-gradient(145deg, #12141d, #0d0f16);
         color: inherit;
         text-decoration: none;
-        transition: background .18s ease, padding .18s ease;
+        transition: border-color .2s ease, background .2s ease, transform .2s ease;
     }
 
-    .livehub-utility-row:hover { padding-right: 8px; padding-left: 16px; background: rgba(155,140,255,.055); }
+    .livehub-utility-row::before {
+        position: absolute;
+        z-index: 0;
+        right: 12px;
+        bottom: -34px;
+        color: var(--tool-accent);
+        content: attr(data-step);
+        font-size: clamp(110px,13vw,176px);
+        font-weight: 900;
+        letter-spacing: -.12em;
+        line-height: 1;
+        opacity: .055;
+        pointer-events: none;
+    }
+
+    .livehub-utility-row::after {
+        position: absolute;
+        top: 0;
+        left: 22px;
+        width: 38px;
+        height: 2px;
+        background: var(--tool-accent);
+        content: "";
+        opacity: .9;
+    }
+
+    .livehub-utility-row:nth-child(2),
+    .livehub-utility-row:nth-child(3) { grid-column: span 7; }
+
+    .livehub-utility-row > * { position: relative; z-index: 1; }
+    .livehub-utility-row:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tool-accent) 48%, var(--hub-line)); }
     .livehub-utility-row--download { --tool-accent: #78d6ef; }
     .livehub-utility-row--creator { --tool-accent: #e28dda; }
     .livehub-utility-row--video { --tool-accent: #91a1ff; }
     .livehub-utility-row--audio { --tool-accent: #cabaff; }
-    .livehub-utility-index { color: #737989; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
-    .livehub-utility-row .livehub-icon-wrap { width: 42px; height: 42px; border-color: rgba(255,255,255,.1); border-radius: 11px; color: var(--tool-accent); }
-    .livehub-utility-row .livehub-icon-wrap > span { color: var(--tool-accent); font-size: 21px; }
-    .livehub-utility-copy { min-width: 0; }
-    .livehub-utility-copy small { margin-bottom: 4px; font-size: 7px; }
-    .livehub-utility-copy h3 { margin: 0; color: #f0ede6; font-size: 16px; letter-spacing: -.03em; }
-    .livehub-utility-copy p { margin-top: 4px; font-size: 9px; }
-    .livehub-utility-row .livehub-metrics { display: flex; flex-wrap: wrap; gap: 5px; }
-    .livehub-utility-row .livehub-metrics span { padding: 5px 6px; font-size: 7px; }
+    .livehub-utility-index { align-self: start; padding-top: 3px; color: #9297a7; font-size: 10px; font-weight: 850; letter-spacing: .08em; }
+    .livehub-utility-row .livehub-icon-wrap { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(255,255,255,.025); color: var(--tool-accent); }
+    .livehub-utility-row .livehub-icon-wrap svg,
+    .livehub-insight .livehub-icon-wrap svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+    .livehub-utility-copy { grid-column: 1 / -1; grid-row: 2; align-self: start; max-width: 440px; margin-top: 21px; }
+    .livehub-utility-copy small { margin-bottom: 7px; font-size: 8px; }
+    .livehub-utility-copy h3 { margin: 0; color: #f1f0f8; font-size: clamp(21px,2.4vw,29px); letter-spacing: -.05em; line-height: 1.08; }
+    .livehub-utility-copy p { max-width: 390px; margin-top: 8px; color: #9da2b1; font-size: 10px; line-height: 1.65; }
+    .livehub-utility-row .livehub-metrics { grid-column: 1 / 4; grid-row: 3; align-self: end; display: flex; flex-wrap: wrap; gap: 5px; }
+    .livehub-utility-row .livehub-metrics span { padding: 5px 7px; border-color: rgba(255,255,255,.1); color: #b6bac9; font-size: 7px; }
+    .livehub-utility-row .livehub-arrow { grid-column: 4; grid-row: 1; align-self: start; justify-self: end; }
 
-    .livehub-insights { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(300px,.8fr); gap: 14px; }
+    .livehub-insights {
+        display: grid;
+        grid-template-columns: minmax(0,1.35fr) minmax(300px,.65fr);
+        gap: 1px;
+        overflow: hidden;
+        border: 1px solid var(--hub-line);
+        border-radius: 13px;
+        background: var(--hub-line);
+    }
 
     .livehub-insight {
         --tool-accent: #a99eff;
         position: relative;
         display: flex;
-        min-height: 300px;
+        min-height: 330px;
         flex-direction: column;
         overflow: hidden;
-        padding: 25px;
-        border: 1px solid var(--hub-line);
-        border-radius: 12px;
+        padding: 28px;
+        border: 0;
+        border-radius: 0;
         background:
-            radial-gradient(ellipse at 100% 100%, rgba(124,111,255,.1), transparent 55%),
+            radial-gradient(ellipse at 94% 82%, rgba(124,111,255,.13), transparent 58%),
             #11131b;
         color: inherit;
         text-decoration: none;
@@ -627,10 +680,9 @@
 
     .livehub-insight > *:not(.livehub-insight-visual):not(.livehub-clock-visual) { position: relative; z-index: 1; }
     .livehub-insight:hover { transform: translateY(-2px); border-color: rgba(155,140,255,.48); background-color: #151725; }
-    .livehub-insight--schedule { --tool-accent: #73d7ff; background: linear-gradient(145deg, rgba(47,73,102,.2), transparent 70%), #10151b; }
+    .livehub-insight--schedule { --tool-accent: #73d7ff; background: linear-gradient(145deg, rgba(47,73,102,.24), transparent 72%), #10151b; }
     .livehub-insight-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .livehub-insight .livehub-icon-wrap { width: 42px; height: 42px; border-color: rgba(255,255,255,.1); color: var(--tool-accent); }
-    .livehub-insight .livehub-icon-wrap > span { color: var(--tool-accent); font-size: 22px; }
+    .livehub-insight .livehub-icon-wrap { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(255,255,255,.11); border-radius: 10px; background: rgba(255,255,255,.025); color: var(--tool-accent); }
     .livehub-insight small { margin: 22px 0 7px; }
     .livehub-insight h3 { max-width: 420px; margin: 0; color: #f3f2fa; font-size: clamp(24px,3vw,38px); letter-spacing: -.055em; line-height: 1.02; }
     .livehub-insight p { max-width: 450px; }
@@ -705,9 +757,10 @@
         .livehub-live-stack { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: auto; }
         .livehub-live-row { grid-template-columns: 34px minmax(0,1fr); align-content: start; gap: 10px; padding: 14px; }
         .livehub-live-row .livehub-arrow { display: none; }
-        .livehub-utility-row { grid-template-columns: 28px 38px minmax(0,1.1fr) minmax(170px,.9fr) 30px; gap: 12px; }
-        .livehub-utility-row .livehub-metrics { grid-column: 4; }
-        .livehub-utility-row .livehub-arrow { grid-column: 5; grid-row: 1; }
+        .livehub-utility-row,
+        .livehub-utility-row:nth-child(2),
+        .livehub-utility-row:nth-child(3),
+        .livehub-utility-row:nth-child(4) { grid-column: span 6; }
         .livehub-insights { grid-template-columns: minmax(0,1fr) minmax(280px,.8fr); }
     }
 
@@ -755,12 +808,19 @@
         .livehub-featured-copy { max-width: 100%; }
 
         .livehub-live-stack, .livehub-insights { grid-template-columns: 1fr; }
+        .livehub-utility-list { grid-template-columns: 1fr; }
         .livehub-live-row { grid-template-columns: 36px minmax(0,1fr) 30px; border-right: 0; border-bottom: 1px solid var(--hub-line); }
         .livehub-live-row:last-child { border-bottom: 0; }
         .livehub-live-row .livehub-arrow { display: grid; }
-        .livehub-utility-row { grid-template-columns: 24px 38px minmax(0,1fr) 30px; gap: 10px; min-height: 0; padding: 16px 3px; }
-        .livehub-utility-row .livehub-metrics { grid-column: 3; }
-        .livehub-utility-row .livehub-arrow { grid-column: 4; grid-row: 1 / span 3; }
+        .livehub-utility-row,
+        .livehub-utility-row:nth-child(2),
+        .livehub-utility-row:nth-child(3),
+        .livehub-utility-row:nth-child(4) {
+            grid-column: 1 / -1;
+            grid-template-rows: 42px minmax(0,1fr) auto;
+            min-height: 218px;
+            padding: 20px;
+        }
         .livehub-insight { min-height: 270px; }
         .livehub-insight-visual { top: 98px; width: 46%; }
     }
@@ -780,15 +840,19 @@
         .livehub-featured-copy p { font-size: 10px; }
         .livehub-featured-bottom { align-items: flex-start; }
         .livehub-featured-bottom .livehub-metrics { gap: 4px; }
-        .livehub-featured-bottom .livehub-metrics span { font-size: 6px; }
+        .livehub-featured-bottom .livehub-metrics span { font-size: 7px; }
         .livehub-live-row { grid-template-columns: 34px minmax(0,1fr) 28px; padding: 14px 4px; }
         .livehub-row-copy p { max-width: 290px; }
-        .livehub-utility-row { grid-template-columns: 20px 34px minmax(0,1fr) 28px; gap: 8px; padding-right: 1px; padding-left: 1px; }
-        .livehub-utility-row .livehub-icon-wrap { width: 34px; height: 34px; }
-        .livehub-utility-copy h3 { font-size: 14px; }
-        .livehub-utility-copy p { font-size: 8px; }
+        .livehub-utility-row,
+        .livehub-utility-row:nth-child(2),
+        .livehub-utility-row:nth-child(3),
+        .livehub-utility-row:nth-child(4) { min-height: 205px; padding: 18px; }
+        .livehub-utility-row .livehub-icon-wrap { width: 38px; height: 38px; }
+        .livehub-utility-copy { margin-top: 15px; }
+        .livehub-utility-copy h3 { font-size: 22px; }
+        .livehub-utility-copy p { font-size: 9px; }
         .livehub-utility-row .livehub-metrics { gap: 4px; }
-        .livehub-utility-row .livehub-metrics span { font-size: 6px; }
+        .livehub-utility-row .livehub-metrics span { font-size: 7px; }
         .livehub-insight { padding: 20px; }
         .livehub-insight-visual { right: -14px; width: 50%; opacity: .38; }
         .livehub-clock-visual { right: 18px; width: 112px; height: 112px; }
@@ -968,9 +1032,11 @@
             </header>
 
             <div class="livehub-utility-list">
-                <a class="livehub-utility-row livehub-utility-row--audio" href="{{ route('vocal-remover.index') }}">
+                <a class="livehub-utility-row livehub-utility-row--audio" data-step="01" href="{{ route('vocal-remover.index') }}">
                     <span class="livehub-utility-index">01</span>
-                    <span class="livehub-icon-wrap"><span aria-hidden="true">♫</span></span>
+                    <span class="livehub-icon-wrap" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-13v8m4-11v14"/></svg>
+                    </span>
                     <span class="livehub-utility-copy">
                         <small>Audio tool</small>
                         <h3>Vocal Remover</h3>
@@ -980,9 +1046,11 @@
                     <span class="livehub-arrow" aria-hidden="true">↗</span>
                 </a>
 
-                <a class="livehub-utility-row livehub-utility-row--download" href="{{ route('tiktok-downloader.index') }}">
+                <a class="livehub-utility-row livehub-utility-row--download" data-step="02" href="{{ route('tiktok-downloader.index') }}">
                     <span class="livehub-utility-index">02</span>
-                    <span class="livehub-icon-wrap"><span aria-hidden="true">↓</span></span>
+                    <span class="livehub-icon-wrap" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></svg>
+                    </span>
                     <span class="livehub-utility-copy">
                         <small>Download tool</small>
                         <h3>TikTok Downloader</h3>
@@ -992,9 +1060,11 @@
                     <span class="livehub-arrow" aria-hidden="true">↗</span>
                 </a>
 
-                <a class="livehub-utility-row livehub-utility-row--creator" href="{{ route('tiktok-studio.index') }}">
+                <a class="livehub-utility-row livehub-utility-row--creator" data-step="03" href="{{ route('tiktok-studio.index') }}">
                     <span class="livehub-utility-index">03</span>
-                    <span class="livehub-icon-wrap"><span aria-hidden="true">♫</span></span>
+                    <span class="livehub-icon-wrap" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg>
+                    </span>
                     <span class="livehub-utility-copy">
                         <small>Creator tool</small>
                         <h3>TikTok Upload Studio</h3>
@@ -1004,9 +1074,11 @@
                     <span class="livehub-arrow" aria-hidden="true">↗</span>
                 </a>
 
-                <a class="livehub-utility-row livehub-utility-row--video" href="{{ route('video-optimizer.index') }}">
+                <a class="livehub-utility-row livehub-utility-row--video" data-step="04" href="{{ route('video-optimizer.index') }}">
                     <span class="livehub-utility-index">04</span>
-                    <span class="livehub-icon-wrap"><span aria-hidden="true">⚡</span></span>
+                    <span class="livehub-icon-wrap" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3"/><path d="m12 7-3 5h3l-1 5 4-6h-3l1-4z"/></svg>
+                    </span>
                     <span class="livehub-utility-copy">
                         <small>Video tool</small>
                         <h3>{{ __('TikTok Video Optimizer') }}</h3>
@@ -1031,7 +1103,9 @@
             <div class="livehub-insights">
                 <a class="livehub-insight" href="{{ route('tiktok-analytics.video') }}">
                     <div class="livehub-insight-top">
-                        <span class="livehub-icon-wrap"><span aria-hidden="true">▤</span></span>
+                        <span class="livehub-icon-wrap" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16m-12-3v-4m4 4V7m4 9v-6"/></svg>
+                        </span>
                         <span class="livehub-live-label">Video analytics</span>
                     </div>
                     <div class="livehub-insight-visual" aria-hidden="true">
@@ -1050,7 +1124,9 @@
 
                 <a class="livehub-insight livehub-insight--schedule" href="{{ route('tiktok-analytics.times') }}">
                     <div class="livehub-insight-top">
-                        <span class="livehub-icon-wrap"><span aria-hidden="true">◷</span></span>
+                        <span class="livehub-icon-wrap" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        </span>
                         <span class="livehub-live-label">Publishing strategy</span>
                     </div>
                     <div class="livehub-clock-visual" aria-hidden="true">24<span>HOUR CYCLE</span></div>
