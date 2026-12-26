@@ -884,7 +884,7 @@
         transform: translate3d(0, 0, 0);
         transition-property: transform;
         transition-duration: var(--odo-duration, 620ms);
-        transition-timing-function: cubic-bezier(.16, 1, .3, 1);
+        transition-timing-function: cubic-bezier(.22, .61, .36, 1);
     }
 
     .ttc-odo-number {
@@ -2439,7 +2439,7 @@
         var reel;
         var n;
         var startDigit;
-        var totalDigitCount = formatted.replace(/\\D/g, '').length;
+        var totalDigitCount = formatted.replace(/\D/g, '').length;
 
         element.textContent = '';
         element.classList.add('ttc-odometer');
@@ -2474,7 +2474,7 @@
                 slot._odoPlace = chars.length - i - 1;
                 reel.style.setProperty(
                     '--odo-duration',
-                    '900ms'
+                    '1100ms'
                 );
                 reel.style.transform = 'translate3d(0,' + (-slot._odoIndex) + 'em,0)';
 
@@ -2593,7 +2593,7 @@
         newDigits = formatted.replace(/\D/g, '');
 
         if (oldDigits.length !== newDigits.length) {
-            buildOdometer(element, formatted, numericValue, false);
+            buildOdometer(element, formatted, numericValue, true);
             element.classList.remove('ttc-loading');
             element.classList.remove('ttc-odo-flash');
             element.offsetHeight;
