@@ -7467,7 +7467,7 @@
             #studioHeader .msn-upload { display: none !important; }
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/mashal-navbar-polish.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('css/mashal-navbar-polish.css') }}?v=9">
 
 </head>
 
@@ -7659,11 +7659,11 @@
                 <a
                     class="msn-upload"
                     href="{{ route('home') }}#upload"
-                    aria-label="Nieuwe afbeelding"
-                    title="Nieuwe afbeelding"
+                    aria-label="Afbeelding uploaden"
+                    title="Afbeelding uploaden"
                 >
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                    <span class="msn-upload-label">{{ __('Nieuwe afbeelding') }}</span>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
+                    <span class="msn-upload-label">{{ __('Afbeelding uploaden') }}</span>
                 </a>
 
                 @guest

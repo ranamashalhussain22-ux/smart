@@ -3,8 +3,8 @@
     background: rgba(8, 12, 18, .96) !important;
     border-bottom: 1px solid rgba(235, 240, 232, .12) !important;
     box-shadow: 0 10px 28px rgba(0, 0, 0, .2) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
-    backdrop-filter: blur(20px) saturate(140%) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
 }
 
 #studioHeader.msn-header::after {
@@ -132,6 +132,10 @@
 #studioHeader .msn-account-trigger:focus-visible {
     outline: 2px solid #62d6c3 !important;
     outline-offset: 3px !important;
+}
+
+#studioHeader .msn-upload:focus-visible {
+    outline-color: #d3b18a !important;
 }
 
 #studioHeader .msn-nav-dropdown-item {
@@ -287,39 +291,63 @@
     white-space: nowrap !important;
 }
 
-#studioHeader .msn-upload,
-#studioHeader .msn-btn-solid {
-    border: 1px solid rgba(98, 214, 195, .48) !important;
+#studioHeader .msn-upload {
+    min-height: 44px !important;
+    gap: 9px !important;
+    padding: 0 17px !important;
+    border: 1px solid rgba(211, 177, 138, .78) !important;
     border-radius: 999px !important;
-    color: #08110f !important;
-    background: linear-gradient(135deg, #72dfce, #52c7b5) !important;
-    box-shadow: 0 6px 18px rgba(98, 214, 195, .12) !important;
+    color: #100b07 !important;
+    background: linear-gradient(135deg, #e1c4a0, #b58b63) !important;
+    box-shadow: 0 6px 18px rgba(181, 139, 99, .22) !important;
     transition: transform .18s ease, box-shadow .18s ease, background .18s ease !important;
 }
 
-#studioHeader .msn-upload:hover,
+#studioHeader .msn-upload-label {
+    color: #100b07 !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    letter-spacing: .01em !important;
+}
+
+#studioHeader .msn-upload:hover {
+    border-color: #e1c4a0 !important;
+    background: linear-gradient(135deg, #f0d7b8, #d3b18a) !important;
+    box-shadow: 0 9px 24px rgba(181, 139, 99, .32) !important;
+    transform: translateY(-1px) !important;
+}
+
+#studioHeader .msn-btn-solid {
+    border: 1px solid rgba(211, 177, 138, .48) !important;
+    border-radius: 999px !important;
+    color: #100b07 !important;
+    background: linear-gradient(135deg, #e1c4a0, #b58b63) !important;
+    box-shadow: 0 6px 18px rgba(181, 139, 99, .12) !important;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease !important;
+}
+
 #studioHeader .msn-btn-solid:hover {
-    background: linear-gradient(135deg, #8be7d8, #62d6c3) !important;
-    box-shadow: 0 9px 24px rgba(98, 214, 195, .2) !important;
+    background: linear-gradient(135deg, #f0d7b8, #d3b18a) !important;
+    box-shadow: 0 9px 24px rgba(181, 139, 99, .2) !important;
     transform: translateY(-1px) !important;
 }
 
 #studioHeader .msn-account-trigger {
-    border: 1px solid rgba(235, 240, 232, .13) !important;
+    border: 1px solid rgba(211, 177, 138, .24) !important;
     border-radius: 999px !important;
-    background: rgba(255, 255, 255, .035) !important;
+    background: rgba(211, 177, 138, .055) !important;
 }
 
 #studioHeader .msn-account-trigger:hover,
 #studioHeader .msn-account-trigger[aria-expanded="true"] {
-    border-color: rgba(98, 214, 195, .3) !important;
-    background: rgba(98, 214, 195, .07) !important;
+    border-color: rgba(211, 177, 138, .5) !important;
+    background: rgba(211, 177, 138, .11) !important;
 }
 
 #studioHeader .msn-avatar {
-    border-color: rgba(98, 214, 195, .45) !important;
-    color: #08110f !important;
-    background: linear-gradient(145deg, #72dfce, #52c7b5) !important;
+    border-color: rgba(211, 177, 138, .65) !important;
+    color: #100b07 !important;
+    background: linear-gradient(145deg, #e1c4a0, #b58b63) !important;
 }
 
 #studioHeader .msn-nav-dropdown-item:hover > .msn-nav-dropdown {
