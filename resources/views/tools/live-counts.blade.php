@@ -174,14 +174,6 @@
         line-height: 1.55;
     }
 
-    .livehub-section-head {
-        margin-bottom: 22px;
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 24px;
-    }
-
     .livehub-section-kicker {
         display: block;
         margin-bottom: 8px;
@@ -207,97 +199,107 @@
         letter-spacing: .08em;
     }
 
-    .livehub-grid {
+    .livehub-section { margin-top: 74px; }
+
+    .livehub-section-head {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0,1fr));
+        grid-template-columns: 42px minmax(0,1fr) auto;
+        align-items: end;
+        gap: 14px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--hub-line);
+    }
+
+    .livehub-section-index {
+        padding-bottom: 3px;
+        color: var(--hub-bronze);
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: .08em;
+    }
+
+    .livehub-section-head h2 {
+        margin: 0;
+        color: var(--hub-text);
+        font-size: clamp(25px, 3vw, 36px);
+        font-weight: 760;
+        letter-spacing: -.055em;
+    }
+
+    .livehub-section-head p {
+        margin: 0;
+        color: #8b8982;
+        font-size: 10px;
+        letter-spacing: .08em;
+    }
+
+    .livehub-live-layout {
+        display: grid;
+        grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr);
         gap: 13px;
     }
 
-    .livehub-tool {
-        --tool-accent: #d3b18a;
-        min-width: 0;
-        min-height: 280px;
-        padding: 22px;
+    .livehub-featured-tool {
+        --tool-accent: #ff686d;
         position: relative;
-        overflow: hidden;
         display: flex;
+        min-height: 424px;
         flex-direction: column;
+        overflow: hidden;
+        padding: 27px;
         border: 1px solid var(--hub-line);
-        border-radius: 16px;
+        border-radius: 18px;
+        background:
+            radial-gradient(circle at 83% 30%, rgba(255,104,109,.11), transparent 180px),
+            linear-gradient(145deg, #171817, #101212 72%);
         color: inherit;
-        background: linear-gradient(145deg, #141616, #0f1111 75%);
         text-decoration: none;
-        transition: transform .22s ease, border-color .22s ease, background .22s ease;
+        transition: border-color .2s ease, transform .2s ease;
     }
 
-    .livehub-tool::before {
+    .livehub-featured-tool::before {
         position: absolute;
-        top: 16px;
-        bottom: 16px;
-        left: 0;
+        inset: 18px auto 18px 0;
         width: 2px;
         background: var(--tool-accent);
-        opacity: .7;
         content: "";
-        transition: opacity .2s ease, width .2s ease;
     }
 
-    .livehub-tool--audio { --tool-accent: #d3b18a; }
-    .livehub-tool--download { --tool-accent: #85d4cd; }
-    .livehub-tool--creator { --tool-accent: #b6dce0; }
-    .livehub-tool--youtube { --tool-accent: #ff666b; }
-    .livehub-tool--tiktok { --tool-accent: #8fd7c5; }
-    .livehub-tool--video { --tool-accent: #e2b875; }
-    .livehub-tool--analytics { --tool-accent: #b9c9a4; }
+    .livehub-featured-tool:hover { transform: translateY(-3px); border-color: rgba(255,104,109,.4); }
+    .livehub-featured-tool:focus-visible, .livehub-live-row:focus-visible, .livehub-utility-row:focus-visible, .livehub-insight:focus-visible { outline: 2px solid var(--tool-accent, var(--hub-bronze)); outline-offset: 3px; }
 
-    .livehub-tool:hover {
-        transform: translateY(-4px);
-        border-color: rgba(211,177,138,.35);
-        background: linear-gradient(145deg, #191b1a, #111313 78%);
-    }
-
-    .livehub-tool:hover::before { width: 3px; opacity: 1; }
-
-    .livehub-tool:focus-visible {
-        outline: 2px solid var(--tool-accent);
-        outline-offset: 3px;
-    }
-
-    .livehub-tool-top {
+    .livehub-featured-top, .livehub-featured-bottom {
+        position: relative;
+        z-index: 1;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
     }
 
-    .livehub-icon-wrap {
-        width: 46px;
-        height: 46px;
+    .livehub-platform-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #b8b4ac;
+        font-size: 8px;
+        font-weight: 850;
+        letter-spacing: .15em;
+    }
+
+    .livehub-platform-mark span {
         display: grid;
+        width: 32px;
+        height: 32px;
         place-items: center;
-        border-radius: 12px;
-        color: var(--tool-accent);
-        background: rgba(255,255,255,.025);
-        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 9px;
+        background: var(--tool-accent);
+        color: #17120f;
+        font-size: 14px;
     }
 
-    .livehub-icon-wrap > span {
-        color: var(--tool-accent);
-        font-size: 24px;
-        font-weight: 800;
-        line-height: 1;
-    }
-
-    .livehub-icon-wrap img {
-        width: 27px;
-        height: 27px;
-        display: block;
-        object-fit: contain;
-    }
-
-    .livehub-tool--tiktok .livehub-icon-wrap img[src*="live-eye"] { filter: invert(1); }
-
-    .livehub-live {
+    .livehub-live-label {
         display: inline-flex;
         align-items: center;
         gap: 7px;
@@ -308,75 +310,194 @@
         text-transform: uppercase;
     }
 
-    .livehub-live i {
-        width: 5px;
-        height: 5px;
+    .livehub-live-label::before {
+        width: 6px;
+        height: 6px;
         border-radius: 50%;
-        background: var(--tool-accent);
+        background: currentColor;
+        content: "";
     }
 
-    .livehub-tool h3 {
-        margin: 22px 0 0;
-        color: #f3efe8;
-        font-size: clamp(19px, 2vw, 23px);
-        line-height: 1.12;
-        font-weight: 780;
-        letter-spacing: -.045em;
+    .livehub-featured-visual {
+        position: absolute;
+        top: 70px;
+        right: 28px;
+        display: grid;
+        width: min(42%, 190px);
+        aspect-ratio: 1;
+        place-items: center;
+        border: 1px solid rgba(255,104,109,.3);
+        border-radius: 50%;
+        color: var(--tool-accent);
     }
 
-    .livehub-tool p {
-        margin: 9px 0 0;
-        max-width: 460px;
-        color: #97958e;
-        font-size: 10px;
-        line-height: 1.75;
+    .livehub-featured-visual::before, .livehub-featured-visual::after {
+        position: absolute;
+        border: 1px solid rgba(255,104,109,.16);
+        border-radius: 50%;
+        content: "";
     }
 
-    .livehub-metrics {
+    .livehub-featured-visual::before { inset: 12%; }
+    .livehub-featured-visual::after { inset: 25%; border-style: dashed; }
+    .livehub-featured-visual span { z-index: 1; font-size: clamp(32px, 5vw, 54px); }
+
+    .livehub-featured-copy {
+        position: relative;
+        z-index: 1;
+        max-width: 72%;
         margin-top: auto;
-        padding-top: 20px;
-        padding-right: 40px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
     }
 
+    .livehub-featured-copy small, .livehub-row-copy small, .livehub-utility-copy small, .livehub-insight small {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--tool-accent, var(--hub-bronze));
+        font-size: 8px;
+        font-weight: 850;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+    }
+
+    .livehub-featured-copy h3 {
+        margin: 0;
+        color: var(--hub-text);
+        font-size: clamp(30px, 4vw, 49px);
+        font-weight: 780;
+        letter-spacing: -.065em;
+        line-height: .98;
+    }
+
+    .livehub-featured-copy p, .livehub-row-copy p, .livehub-utility-copy p, .livehub-insight p {
+        margin: 11px 0 0;
+        color: #9c9991;
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    .livehub-featured-bottom { margin-top: 24px; }
+    .livehub-featured-bottom .livehub-metrics { display: flex; flex-wrap: wrap; gap: 6px; }
     .livehub-metrics span {
         padding: 5px 7px;
-        border: 1px solid rgba(255,255,255,.075);
-        border-radius: 6px;
-        color: #aaa79f;
-        background: rgba(255,255,255,.02);
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 5px;
+        color: #b1aea6;
         font-size: 7px;
         font-weight: 750;
-        letter-spacing: .04em;
+        letter-spacing: .05em;
         text-transform: uppercase;
     }
 
     .livehub-arrow {
-        position: absolute;
-        right: 20px;
-        bottom: 19px;
         display: grid;
-        width: 32px;
-        height: 32px;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
         place-items: center;
-        border: 1px solid rgba(255,255,255,.1);
+        border: 1px solid rgba(255,255,255,.14);
         border-radius: 50%;
-        color: var(--tool-accent);
-        font-size: 16px;
+        color: var(--tool-accent, var(--hub-bronze));
+        font-size: 17px;
         transition: transform .2s ease, border-color .2s ease;
     }
 
-    .livehub-tool:hover .livehub-arrow {
-        transform: translate(2px, -2px);
-        border-color: var(--tool-accent);
+    .livehub-featured-tool:hover .livehub-arrow, .livehub-live-row:hover .livehub-arrow, .livehub-utility-row:hover .livehub-arrow, .livehub-insight:hover .livehub-arrow { transform: translate(2px,-2px); border-color: currentColor; }
+
+    .livehub-live-stack { display: grid; grid-template-rows: repeat(3,minmax(0,1fr)); gap: 10px; }
+
+    .livehub-live-row {
+        --tool-accent: #8fd7c5;
+        display: grid;
+        grid-template-columns: 42px minmax(0,1fr) 34px;
+        align-items: center;
+        gap: 13px;
+        padding: 17px;
+        border: 1px solid var(--hub-line);
+        border-radius: 13px;
+        background: #111313;
+        color: inherit;
+        text-decoration: none;
+        transition: border-color .2s ease, background .2s ease, transform .2s ease;
     }
 
-    @media (max-width: 1050px) {
-        .livehub-grid {
-            grid-template-columns: repeat(2, minmax(0,1fr));
-        }
+    .livehub-live-row--youtube { --tool-accent: #ff686d; }
+    .livehub-live-row--tiktok { --tool-accent: #8fd7c5; }
+    .livehub-live-row:hover { transform: translateX(3px); border-color: rgba(255,255,255,.2); background: #151817; }
+    .livehub-row-icon { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid rgba(255,255,255,.1); border-radius: 11px; color: var(--tool-accent); font-size: 18px; }
+    .livehub-row-icon img { width: 23px; height: 23px; object-fit: contain; }
+    .livehub-live-row--tiktok .livehub-row-icon img[src*="live-eye"] { filter: invert(1); }
+    .livehub-row-copy { min-width: 0; }
+    .livehub-row-copy small { margin-bottom: 5px; font-size: 7px; }
+    .livehub-row-copy strong { display: block; color: #f0ede6; font-size: 15px; letter-spacing: -.025em; }
+    .livehub-row-copy p { margin-top: 4px; font-size: 9px; }
+    .livehub-live-row .livehub-arrow, .livehub-utility-row .livehub-arrow, .livehub-insight .livehub-arrow { width: 30px; height: 30px; font-size: 15px; }
+
+    .livehub-utility-list { border-top: 1px solid var(--hub-line); }
+
+    .livehub-utility-row {
+        --tool-accent: #d3b18a;
+        display: grid;
+        grid-template-columns: 44px minmax(200px,1.15fr) minmax(200px,1fr) 34px;
+        align-items: center;
+        gap: 18px;
+        padding: 17px 12px;
+        border-bottom: 1px solid var(--hub-line);
+        color: inherit;
+        text-decoration: none;
+        transition: background .18s ease, padding .18s ease;
+    }
+
+    .livehub-utility-row:hover { padding-right: 8px; padding-left: 16px; background: rgba(255,255,255,.025); }
+    .livehub-utility-row--download { --tool-accent: #85d4cd; }
+    .livehub-utility-row--creator { --tool-accent: #b6dce0; }
+    .livehub-utility-row--video { --tool-accent: #e2b875; }
+    .livehub-utility-row--audio { --tool-accent: #d3b18a; }
+    .livehub-utility-row .livehub-icon-wrap { width: 42px; height: 42px; border-color: rgba(255,255,255,.1); border-radius: 11px; color: var(--tool-accent); }
+    .livehub-utility-row .livehub-icon-wrap > span { color: var(--tool-accent); font-size: 21px; }
+    .livehub-utility-copy { min-width: 0; }
+    .livehub-utility-copy small { margin-bottom: 4px; font-size: 7px; }
+    .livehub-utility-copy h3 { margin: 0; color: #f0ede6; font-size: 16px; letter-spacing: -.03em; }
+    .livehub-utility-copy p { margin-top: 4px; font-size: 9px; }
+    .livehub-utility-row .livehub-metrics { display: flex; flex-wrap: wrap; gap: 5px; }
+    .livehub-utility-row .livehub-metrics span { padding: 5px 6px; font-size: 7px; }
+
+    .livehub-insights { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+
+    .livehub-insight {
+        --tool-accent: #b9c9a4;
+        position: relative;
+        display: flex;
+        min-height: 255px;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 23px;
+        border: 1px solid var(--hub-line);
+        border-radius: 15px;
+        background: #121414;
+        color: inherit;
+        text-decoration: none;
+        transition: border-color .2s ease, background .2s ease;
+    }
+
+    .livehub-insight:hover { border-color: rgba(211,177,138,.36); background: #161817; }
+    .livehub-insight--schedule { --tool-accent: #d3b18a; }
+    .livehub-insight-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .livehub-insight .livehub-icon-wrap { width: 42px; height: 42px; border-color: rgba(255,255,255,.1); color: var(--tool-accent); }
+    .livehub-insight .livehub-icon-wrap > span { color: var(--tool-accent); font-size: 22px; }
+    .livehub-insight small { margin: 18px 0 7px; }
+    .livehub-insight h3 { margin: 0; color: #f3efe8; font-size: clamp(21px,2.4vw,29px); letter-spacing: -.045em; }
+    .livehub-insight p { max-width: 450px; }
+    .livehub-insight .livehub-insight-bottom { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin-top: auto; padding-top: 20px; }
+    .livehub-insight .livehub-metrics { display: flex; flex-wrap: wrap; gap: 5px; }
+    .livehub-insight .livehub-metrics span { font-size: 7px; }
+
+    @media (max-width: 1020px) {
+        .livehub-live-layout { grid-template-columns: 1fr; }
+        .livehub-live-stack { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: auto; }
+        .livehub-live-row { grid-template-columns: 38px minmax(0,1fr); align-content: start; gap: 10px; padding: 14px; }
+        .livehub-live-row .livehub-arrow { display: none; }
+        .livehub-row-icon { width: 36px; height: 36px; }
+        .livehub-row-copy p { min-height: 30px; }
     }
 
     @media (max-width: 760px) {
@@ -430,23 +551,41 @@
 
         .livehub-feature:last-child { border-bottom: 0; }
 
-        .livehub-section-head {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 8px;
-        }
+        .livehub-section-head { grid-template-columns: 36px minmax(0,1fr); align-items: start; gap: 8px 12px; }
+        .livehub-section-head p { grid-column: 2; }
 
-        .livehub-grid {
-            grid-template-columns: 1fr;
-        }
+        .livehub-live-stack, .livehub-insights { grid-template-columns: 1fr; }
+        .livehub-live-row { grid-template-columns: 40px minmax(0,1fr) 30px; }
+        .livehub-live-row .livehub-arrow { display: grid; }
+        .livehub-utility-row { grid-template-columns: 42px minmax(0,1fr) 32px; gap: 12px; }
+        .livehub-utility-row .livehub-metrics { grid-column: 2; }
+        .livehub-utility-row .livehub-arrow { grid-column: 3; grid-row: 1 / span 2; }
+        .livehub-insight { min-height: 230px; }
+    }
 
-        .livehub-tool {
-            min-height: 252px;
-        }
+    @media (max-width: 520px) {
+        .livehub-section { margin-top: 56px; }
+        .livehub-section-head { grid-template-columns: 30px minmax(0,1fr); }
+        .livehub-section-head p { grid-column: 2; }
+        .livehub-featured-tool { min-height: 390px; padding: 20px; }
+        .livehub-featured-visual { top: 64px; right: 18px; width: 125px; }
+        .livehub-featured-copy { max-width: 100%; }
+        .livehub-featured-copy h3 { max-width: 90%; font-size: 35px; }
+        .livehub-featured-bottom { align-items: flex-start; }
+        .livehub-live-stack { grid-template-columns: 1fr; }
+        .livehub-live-row { grid-template-columns: 40px minmax(0,1fr) 30px; }
+        .livehub-live-row .livehub-arrow { display: grid; }
+        .livehub-row-copy p { min-height: 0; }
+        .livehub-utility-row { grid-template-columns: 38px minmax(0,1fr) 28px; gap: 10px; padding-right: 2px; padding-left: 2px; }
+        .livehub-utility-row .livehub-icon-wrap { width: 36px; height: 36px; }
+        .livehub-utility-copy h3 { font-size: 14px; }
+        .livehub-utility-copy p { font-size: 8px; }
+        .livehub-utility-row .livehub-metrics { gap: 4px; }
+        .livehub-utility-row .livehub-metrics span { font-size: 6px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .livehub-tool, .livehub-arrow { transition: none; }
+        .livehub-featured-tool, .livehub-live-row, .livehub-utility-row, .livehub-insight, .livehub-arrow { transition: none; }
     }
 </style>
 @endpush
@@ -492,184 +631,170 @@
             </div>
         </div>
 
-        <div class="livehub-section-head">
-            <div>
-                <span class="livehub-section-kicker">SOCIAL TOOLKIT · 10 TOOLS</span>
-                <h2>{{ __('Choose a social tool') }}</h2>
+        <section class="livehub-section" aria-labelledby="livehub-audience-title">
+            <header class="livehub-section-head">
+                <span class="livehub-section-index">01</span>
+                <div>
+                    <span class="livehub-section-kicker">Real-time audience</span>
+                    <h2 id="livehub-audience-title">Volg je publiek live</h2>
+                </div>
+                <p>04 LIVE COUNTERS</p>
+            </header>
+
+            <div class="livehub-live-layout">
+                <a class="livehub-featured-tool" href="{{ route('youtube-subscribers.index') }}">
+                    <div class="livehub-featured-top">
+                        <div class="livehub-platform-mark"><span aria-hidden="true">▶</span> YOUTUBE · LIVE</div>
+                        <span class="livehub-live-label">Live counter</span>
+                    </div>
+                    <div class="livehub-featured-visual" aria-hidden="true"><span>▶</span></div>
+                    <div class="livehub-featured-copy">
+                        <small>01 / Audience growth</small>
+                        <h3>{{ __('YouTube Live Subscribers') }}</h3>
+                        <p>{{ __('Zoek een YouTube-kanaal en volg abonnees, weergaven en video\'s met een automatisch vernieuwende teller.') }}</p>
+                    </div>
+                    <div class="livehub-featured-bottom">
+                        <div class="livehub-metrics">
+                            <span>{{ __('Subscribers') }}</span>
+                            <span>{{ __('Views') }}</span>
+                            <span>{{ __('Videos') }}</span>
+                            <span>{{ __('Goal') }}</span>
+                        </div>
+                        <span class="livehub-arrow" aria-hidden="true">↗</span>
+                    </div>
+                </a>
+
+                <div class="livehub-live-stack">
+                    <a class="livehub-live-row livehub-live-row--youtube" href="{{ route('youtube-views.index') }}">
+                        <span class="livehub-row-icon" aria-hidden="true">▶</span>
+                        <span class="livehub-row-copy">
+                            <small>YouTube · Live video</small>
+                            <strong>{{ __('YouTube Live Views') }}</strong>
+                            <p>{{ __('Volg views, likes, dislikes en comments live.') }}</p>
+                        </span>
+                        <span class="livehub-arrow" aria-hidden="true">↗</span>
+                    </a>
+
+                    <a class="livehub-live-row livehub-live-row--tiktok" href="{{ route('tiktok-follower-counter.index') }}">
+                        <span class="livehub-row-icon"><img src="/icons/follower-followers.svg?v=1" alt=""></span>
+                        <span class="livehub-row-copy">
+                            <small>TikTok · Account</small>
+                            <strong>{{ __('TikTok Live Followers') }}</strong>
+                            <p>{{ __('Volg followers, likes, following en video’s.') }}</p>
+                        </span>
+                        <span class="livehub-arrow" aria-hidden="true">↗</span>
+                    </a>
+
+                    <a class="livehub-live-row livehub-live-row--tiktok" href="{{ route('tiktok-counter.index') }}">
+                        <span class="livehub-row-icon"><img src="/icons/live-eye.svg?v=20261007-5" alt=""></span>
+                        <span class="livehub-row-copy">
+                            <small>TikTok · Video</small>
+                            <strong>{{ __('TikTok Video Live Views') }}</strong>
+                            <p>{{ __('Volg views, likes, comments en shares.') }}</p>
+                        </span>
+                        <span class="livehub-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </div>
             </div>
-            <p>{{ __('TikTok & YouTube tools') }}</p>
-        </div>
+        </section>
 
-        <div class="livehub-grid">
-            <a class="livehub-tool livehub-tool--audio" href="{{ route('vocal-remover.index') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap"><span aria-hidden="true">♫</span></div>
-                    <div class="livehub-live"><i></i> {{ __('Audio Tool') }}</div>
+        <section class="livehub-section" aria-labelledby="livehub-create-title">
+            <header class="livehub-section-head">
+                <span class="livehub-section-index">02</span>
+                <div>
+                    <span class="livehub-section-kicker">Creator workflow</span>
+                    <h2 id="livehub-create-title">Maak. Bewerk. Publiceer.</h2>
                 </div>
-                <h3>Vocal Remover</h3>
-                <p>{{ __('Haal zang uit muziek voor een karaoke/instrumentale versie of isoleer de vocals voor je eigen covers en remixes.') }}</p>
-                <div class="livehub-metrics"><span>Instrumental</span><span>Acapella</span><span>Audio Splitter</span><span>Free tool</span></div>
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
-            <a class="livehub-tool livehub-tool--download" href="{{ route('tiktok-downloader.index') }}">
-                <div class="livehub-tool-top"><div class="livehub-icon-wrap"><span aria-hidden="true">↓</span></div><div class="livehub-live"><i></i> {{ __('Download tool') }}</div></div>
-                <h3>TikTok Downloader</h3>
-                <p>{{ __('Plak een openbare TikTok-link en download MP4-video, MP3-audio of fotoposts wanneer beschikbaar.') }}</p>
-                <div class="livehub-metrics"><span>MP4</span><span>HD</span><span>MP3</span><span>Photos</span></div>
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
-            <a class="livehub-tool livehub-tool--creator" href="{{ route('tiktok-studio.index') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap"><span aria-hidden="true">♫</span></div>
-                    <div class="livehub-live"><i></i> {{ __('Creator tool') }}</div>
-                </div>
-                <h3>TikTok Upload Studio</h3>
-                <p>{{ __('Upload een videoconcept, voeg je eigen muziek toe en ga verder met favoriete TikTok-geluiden en publiceren in TikTok.') }}</p>
-                <div class="livehub-metrics"><span>Video</span><span>Audio</span><span>Hashtags</span><span>TikTok inbox</span></div>
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
+                <p>04 CREATOR TOOLS</p>
+            </header>
 
-            <a class="livehub-tool livehub-tool--youtube" href="{{ route('youtube-subscribers.index') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap">
-                        <span aria-hidden="true">▶</span>
+            <div class="livehub-utility-list">
+                <a class="livehub-utility-row livehub-utility-row--audio" href="{{ route('vocal-remover.index') }}">
+                    <span class="livehub-icon-wrap"><span aria-hidden="true">♫</span></span>
+                    <span class="livehub-utility-copy">
+                        <small>Audio tool</small>
+                        <h3>Vocal Remover</h3>
+                        <p>{{ __('Haal zang uit muziek of isoleer vocals voor je eigen covers en remixes.') }}</p>
+                    </span>
+                    <span class="livehub-metrics"><span>Instrumental</span><span>Acapella</span><span>Audio Splitter</span></span>
+                    <span class="livehub-arrow" aria-hidden="true">↗</span>
+                </a>
+
+                <a class="livehub-utility-row livehub-utility-row--download" href="{{ route('tiktok-downloader.index') }}">
+                    <span class="livehub-icon-wrap"><span aria-hidden="true">↓</span></span>
+                    <span class="livehub-utility-copy">
+                        <small>Download tool</small>
+                        <h3>TikTok Downloader</h3>
+                        <p>{{ __('Download openbare video’s, audio of fotoposts wanneer beschikbaar.') }}</p>
+                    </span>
+                    <span class="livehub-metrics"><span>MP4</span><span>HD</span><span>MP3</span><span>Photos</span></span>
+                    <span class="livehub-arrow" aria-hidden="true">↗</span>
+                </a>
+
+                <a class="livehub-utility-row livehub-utility-row--creator" href="{{ route('tiktok-studio.index') }}">
+                    <span class="livehub-icon-wrap"><span aria-hidden="true">♫</span></span>
+                    <span class="livehub-utility-copy">
+                        <small>Creator tool</small>
+                        <h3>TikTok Upload Studio</h3>
+                        <p>{{ __('Werk je videoconcept uit met eigen muziek, TikTok-geluiden en hashtags.') }}</p>
+                    </span>
+                    <span class="livehub-metrics"><span>Video</span><span>Audio</span><span>Hashtags</span><span>TikTok inbox</span></span>
+                    <span class="livehub-arrow" aria-hidden="true">↗</span>
+                </a>
+
+                <a class="livehub-utility-row livehub-utility-row--video" href="{{ route('video-optimizer.index') }}">
+                    <span class="livehub-icon-wrap"><span aria-hidden="true">⚡</span></span>
+                    <span class="livehub-utility-copy">
+                        <small>Video tool</small>
+                        <h3>{{ __('TikTok Video Optimizer') }}</h3>
+                        <p>{{ __('Optimaliseer MP4/MOV met originele frames of exporteer compatibele H.264-video.') }}</p>
+                    </span>
+                    <span class="livehub-metrics"><span>MP4 / MOV</span><span>H.264 / HEVC</span><span>FFmpeg</span></span>
+                    <span class="livehub-arrow" aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="livehub-section" aria-labelledby="livehub-insights-title">
+            <header class="livehub-section-head">
+                <span class="livehub-section-index">03</span>
+                <div>
+                    <span class="livehub-section-kicker">Insights & timing</span>
+                    <h2 id="livehub-insights-title">Vind je volgende groeikans</h2>
+                </div>
+                <p>02 ANALYTICS TOOLS</p>
+            </header>
+
+            <div class="livehub-insights">
+                <a class="livehub-insight" href="{{ route('tiktok-analytics.video') }}">
+                    <div class="livehub-insight-top">
+                        <span class="livehub-icon-wrap"><span aria-hidden="true">▤</span></span>
+                        <span class="livehub-live-label">Video analytics</span>
                     </div>
-                    <div class="livehub-live"><i></i> {{ __('Live') }}</div>
-                </div>
-                <h3>{{ __('YouTube Live Subscribers') }}</h3>
-                <p>{{ __('Zoek een YouTube-kanaal en volg abonnees, weergaven en video\'s met een automatisch vernieuwende teller.') }}</p>
-                <div class="livehub-metrics">
-                    <span>{{ __('Subscribers') }}</span>
-                    <span>{{ __('Views') }}</span>
-                    <span>{{ __('Videos') }}</span>
-                    <span>{{ __('Goal') }}</span>
-                </div>
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
-
-            <a class="livehub-tool livehub-tool--youtube" href="{{ route('youtube-views.index') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap">
-                        <span aria-hidden="true">▶</span>
+                    <small>01 / Performance</small>
+                    <h3>{{ __('TikTok Video Analyzer') }}</h3>
+                    <p>{{ __('Bekijk openbare views, likes, reacties en metadata zoals resolutie en FPS.') }}</p>
+                    <div class="livehub-insight-bottom">
+                        <div class="livehub-metrics"><span>Views</span><span>Engagement</span><span>Resolution</span><span>FPS</span></div>
+                        <span class="livehub-arrow" aria-hidden="true">↗</span>
                     </div>
-                    <div class="livehub-live"><i></i> {{ __('Live') }}</div>
-                </div>
-                <h3>{{ __('YouTube Live Views') }}</h3>
-                <p>
-                    {{ __('Zoek een YouTube-video of plak de URL en volg views, likes, dislikes en comments met een automatisch vernieuwende teller.') }}
-                </p>
-                <div class="livehub-metrics">
-                    <span>{{ __('Views') }}</span>
-                    <span>{{ __('Likes') }}</span>
-                    <span>{{ __('Dislikes') }}</span>
-                    <span>{{ __('Comments') }}</span>
-                </div>
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
+                </a>
 
-            <a class="livehub-tool livehub-tool--tiktok" href="{{ route('tiktok-follower-counter.index') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap">
-                        <img src="/icons/follower-followers.svg?v=1" alt="">
+                <a class="livehub-insight livehub-insight--schedule" href="{{ route('tiktok-analytics.times') }}">
+                    <div class="livehub-insight-top">
+                        <span class="livehub-icon-wrap"><span aria-hidden="true">◷</span></span>
+                        <span class="livehub-live-label">Publishing strategy</span>
                     </div>
-                    <div class="livehub-live"><i></i> {{ __('Live') }}</div>
-                </div>
-
-                <h3>{{ __("TikTok Live Followers") }}</h3>
-                <p>
-                    {{ __('Volg de follower count van een publiek TikTok-account samen met likes, following en het aantal videos.') }}
-                </p>
-
-                <div class="livehub-metrics">
-                    <span>{{ __('Followers') }}</span>
-                    <span>{{ __('Likes') }}</span>
-                    <span>{{ __('Following') }}</span>
-                    <span>{{ __('Videos') }}</span>
-                </div>
-
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
-
-            <a class="livehub-tool livehub-tool--tiktok" href="{{ route('tiktok-counter.index') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap">
-                        <img src="/icons/live-eye.svg?v=20261007-5" alt="">
+                    <small>02 / Timing</small>
+                    <h3>{{ __('Best Upload Times') }}</h3>
+                    <p>{{ __('Ontdek wanneer jouw openbare TikTok-video’s de meeste weergaven haalden.') }}</p>
+                    <div class="livehub-insight-bottom">
+                        <div class="livehub-metrics"><span>TikTok Username</span><span>Best Hours</span><span>7-Day Heatmap</span></div>
+                        <span class="livehub-arrow" aria-hidden="true">↗</span>
                     </div>
-                    <div class="livehub-live"><i></i> {{ __('Live') }}</div>
-                </div>
-
-                <h3>{{ __('TikTok Video Live Views') }}</h3>
-                <p>
-                    {{ __('Open een publieke TikTok-video en volg views, likes, comments en shares met de live odometer.') }}
-                </p>
-
-                <div class="livehub-metrics">
-                    <span>{{ __('Views') }}</span>
-                    <span>{{ __('Likes') }}</span>
-                    <span>{{ __('Comments') }}</span>
-                    <span>{{ __('Shares') }}</span>
-                </div>
-
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
-
-
-
-            <a class="livehub-tool livehub-tool--video" href="{{ route('video-optimizer.index') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap">
-                        <span aria-hidden="true">⚡</span>
-                    </div>
-                    <div class="livehub-live"><i></i> {{ __('Video Tool') }}</div>
-                </div>
-                <h3>{{ __('TikTok Video Optimizer') }}</h3>
-                <p>{{ __('Optimaliseer je eigen MP4/MOV-video met behoud van de originele frames, of gebruik FFmpeg voor een compatibele H.264-export.') }}</p>
-                <div class="livehub-metrics">
-                    <span>MP4 / MOV</span>
-                    <span>H.264 / HEVC</span>
-                    <span>{{ __('Original') }} / FFmpeg</span>
-                    <span>{{ __('Download') }}</span>
-                </div>
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
-
-            <a class="livehub-tool livehub-tool--analytics" href="{{ route('tiktok-analytics.video') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap">
-                        <span aria-hidden="true">▤</span>
-                    </div>
-                    <div class="livehub-live"><i></i> Analytics</div>
-                </div>
-                <h3>{{ __('TikTok Video Analyzer') }}</h3>
-                <p>{{ __('Plak een TikTok-videolink en bekijk openbare views, likes, reacties en beschikbare videometadata zoals resolutie en FPS.') }}</p>
-                <div class="livehub-metrics">
-                    <span>{{ __('Views') }}</span>
-                    <span>{{ __('Engagement') }}</span>
-                    <span>{{ __('Resolution') }}</span>
-                    <span>{{ __("FPS") }}</span>
-                </div>
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
-
-            <a class="livehub-tool livehub-tool--analytics" href="{{ route('tiktok-analytics.times') }}">
-                <div class="livehub-tool-top">
-                    <div class="livehub-icon-wrap">
-                        <span aria-hidden="true">◷</span>
-                    </div>
-                    <div class="livehub-live"><i></i> v2.0</div>
-                </div>
-                <h3>{{ __('Best Upload Times') }}</h3>
-                <p>{{ __('Voer je TikTok-gebruikersnaam in en ontdek op welke dagen en tijden jouw openbare video’s de meeste weergaven haalden.') }}</p>
-                <div class="livehub-metrics">
-                    <span>{{ __('TikTok Username') }}</span>
-                    <span>{{ __('Best Hours') }}</span>
-                    <span>{{ __('7-Day Heatmap') }}</span>
-                </div>
-                <span class="livehub-arrow" aria-hidden="true">→</span>
-            </a>
-
-
-        </div>
+                </a>
+            </div>
+        </section>
     </div>
 </section>
 @endsection
