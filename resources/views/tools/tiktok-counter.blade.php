@@ -4,7 +4,7 @@
 @section('meta_description', 'Volg publieke TikTok-statistieken live met Mashal Studio Live Count.')
 
 @push('styles')
-<link rel="stylesheet" href="/vendor/odometer/odometer-theme-minimal.css?v=20261227-1">
+<link rel="stylesheet" href="/vendor/odometer/odometer-theme-minimal.css?v=20261227-2">
 <style>
     .ttc-page {
         --bg: #050608;
@@ -2110,7 +2110,7 @@
        This final rule overrides the old 550ms custom-reel setting above. */
     .ttc-stat-value.odometer.odometer-animating-up .odometer-ribbon-inner,
     .ttc-stat-value.odometer.odometer-animating-down.odometer-animating .odometer-ribbon-inner {
-        transition-duration: 2000ms !important;
+        transition-duration: 3000ms !important;
         transition-timing-function: cubic-bezier(.16,1,.3,1) !important;
     }
 
@@ -2391,7 +2391,7 @@
 @isset($videoId)
 @push('scripts')
 <script>window.odometerOptions = { auto: false };</script>
-<script src="/vendor/odometer/odometer.min.js?v=20261227-1"></script>
+<script src="/vendor/odometer/odometer.min.js?v=20261227-2"></script>
 <script>
 (function () {
     'use strict';
@@ -2460,7 +2460,7 @@
                 value: numericValue,
                 format: '(,ddd)',
                 theme: 'minimal',
-                duration: 2000
+                duration: 3000
             });
 
             element._livecountsOdometer = odometer;
