@@ -133,7 +133,7 @@
                     'openLabel' => __('Open tool'),
                     'url' => \Illuminate\Support\Facades\Route::has('tiktok-studio.index') ? route('tiktok-studio.index') : null,
                 ],
-            ], static fn (array $tool): bool => is_string($tool['url'])),
+            ], static fn (array $tool): bool => is_string($tool['url']))),
         ];
     @endphp
 
