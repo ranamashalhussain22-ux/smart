@@ -190,6 +190,11 @@ Route::redirect(
 
 );
 
+Route::redirect(
+    '/upload',
+    '/#upload'
+)->name('images.upload.page');
+
 /*
 
 |--------------------------------------------------------------------------
