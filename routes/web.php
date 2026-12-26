@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AiChatController;
 
 use App\Http\Controllers\ContactController;
 
@@ -38,6 +37,13 @@ use App\Http\Controllers\SecurityController;
 
 use App\Http\Controllers\TikTokAuthController;
 use App\Http\Controllers\TikTokCounterController;
+use App\Http\Controllers\TikTokAnalyticsController;
+use App\Http\Controllers\TikTokDownloaderController;
+use App\Http\Controllers\VideoOptimizerController;
+use App\Http\Controllers\VocalRemoverController;
+use App\Http\Controllers\VideoPublishController;
+use App\Http\Controllers\YouTubeSubscriberController;
+use App\Http\Controllers\YouTubeViewCounterController;
 
 use App\Http\Controllers\TwoFactorAuthenticationController;
 
@@ -48,6 +54,35 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\XAuthController;
 
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Visitor language switch (available to guests and signed-in users)
+|--------------------------------------------------------------------------
+|
+| CSRF-protected POST, with an explicit allowlist and a same-host redirect.
+|
+*/
+
+Route::post('/language', function (\Illuminate\Http\Request $request) {
+    $validated = $request->validate([
+        'locale' => ['required', 'in:nl,ur'],
+    ]);
+
+    $request->session()->put('site_locale', $validated['locale']);
+    cookie()->queue(cookie('site_locale', $validated['locale'], 60 * 24 * 365, '/', null, $request->isSecure(), false, false, 'lax'));
+
+    $previousUrl = url()->previous(route('home'));
+
+    // Do not redirect to arbitrary websites supplied via the Referer header.
+    if (parse_url($previousUrl, PHP_URL_HOST) !== $request->getHost()) {
+        return redirect()->route('home');
+    }
+
+    return redirect()->to($previousUrl);
+})
+    ->middleware('throttle:20,1')
+    ->name('language.switch');
 
 Route::post('/guest-chat/message', [GuestChatController::class, 'store'])
 
@@ -125,7 +160,7 @@ Route::post(
 
 )
 
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:contact-form')
 
     ->name('contact.send');
 
@@ -737,7 +772,7 @@ Route::middleware('guest')->group(function () {
 
         [TikTokAuthController::class, 'callback']
 
-    )->name('tiktok.callback');
+    )->withoutMiddleware('guest')->name('tiktok.callback');
 
     Route::get(
 
@@ -1070,6 +1105,132 @@ Route::post(
 |
 */
 
+Route::get('/tools/youtube-subscribers', [YouTubeSubscriberController::class, 'index'])
+    ->name('youtube-subscribers.index');
+
+Route::get('/tools/youtube-subscribers/{channelId}', [YouTubeSubscriberController::class, 'show'])
+    ->where('channelId', 'UC[A-Za-z0-9_-]{22}')
+    ->name('youtube-subscribers.show');
+
+Route::get('/api/tools/youtube-subscribers/search', [YouTubeSubscriberController::class, 'lookup'])
+    ->middleware('throttle:180,1')
+    ->name('youtube-subscribers.lookup');
+
+Route::get('/api/tools/youtube-subscribers/{channelId}', [YouTubeSubscriberController::class, 'stats'])
+    ->where('channelId', 'UC[A-Za-z0-9_-]{22}')
+    ->middleware('throttle:60,1')
+    ->name('youtube-subscribers.stats');
+
+Route::get('/embed/youtube-subscribers/{channelId}', [YouTubeSubscriberController::class, 'embed'])
+    ->where('channelId', 'UC[A-Za-z0-9_-]{22}')
+    ->name('youtube-subscribers.embed');
+
+Route::get('/tools/youtube-views', [YouTubeViewCounterController::class, 'index'])
+    ->name('youtube-views.index');
+
+Route::get('/tools/youtube-views/{videoId}', [YouTubeViewCounterController::class, 'show'])
+    ->where('videoId', '[A-Za-z0-9_-]{11}')
+    ->name('youtube-views.show');
+
+Route::get('/api/tools/youtube-views/search', [YouTubeViewCounterController::class, 'lookup'])
+    ->middleware('throttle:180,1')
+    ->name('youtube-views.lookup');
+
+Route::get('/api/tools/youtube-views/{videoId}', [YouTubeViewCounterController::class, 'stats'])
+    ->where('videoId', '[A-Za-z0-9_-]{11}')
+    ->middleware('throttle:60,1')
+    ->name('youtube-views.stats');
+
+Route::get('/embed/youtube-views/{videoId}', [YouTubeViewCounterController::class, 'embed'])
+    ->where('videoId', '[A-Za-z0-9_-]{11}')
+    ->name('youtube-views.embed');
+
+Route::get(
+    '/tools/live',
+    [TikTokCounterController::class, 'liveCountsIndex']
+)->name('live-counts.index');
+
+// Mashal Studio Vocal Remover: private, server-side open-source separation.
+Route::get('/tools/vocal-remover', function () {
+    return response()->view('tools.vocal-remover')
+        ->header('Cache-Control', 'private, no-store, no-cache, must-revalidate')
+        ->header('Pragma', 'no-cache');
+})->name('vocal-remover.index');
+
+// Issue a fresh session-bound CSRF token immediately before large uploads.
+// This avoids submitting a stale token from an HTML page left open in Safari.
+Route::get('/tools/vocal-remover/csrf', function () {
+    return response()->json(['token' => csrf_token()])
+        ->header('Cache-Control', 'private, no-store, no-cache, must-revalidate')
+        ->header('Pragma', 'no-cache')
+        ->header('Vary', 'Cookie');
+})->middleware('throttle:120,1')->name('vocal-remover.csrf');
+Route::post('/tools/vocal-remover/process', [VocalRemoverController::class, 'start'])
+    ->middleware('throttle:30,1')->name('vocal-remover.start');
+Route::post('/tools/vocal-remover/upload/{uploadId}/chunk', [VocalRemoverController::class, 'uploadChunk'])
+    ->where('uploadId', '[a-f0-9]{40}')->middleware('throttle:1200,1')->name('vocal-remover.chunk');
+Route::post('/tools/vocal-remover/upload/{uploadId}/finish', [VocalRemoverController::class, 'finishUpload'])
+    ->where('uploadId', '[a-f0-9]{40}')->middleware('throttle:30,1')->name('vocal-remover.finish');
+Route::get('/tools/vocal-remover/status/{token}', [VocalRemoverController::class, 'status'])
+    ->where('token', '[a-f0-9]{40}')->middleware('throttle:120,1')->name('vocal-remover.status');
+Route::get('/tools/vocal-remover/download/{token}/{stem}', [VocalRemoverController::class, 'download'])
+    ->where(['token' => '[a-f0-9]{40}', 'stem' => 'vocals|no_vocals'])
+    ->middleware('throttle:60,1')->name('vocal-remover.download');
+
+/*
+|--------------------------------------------------------------------------
+| TikTok Video Analyzer & Best Upload Times
+|--------------------------------------------------------------------------
+| Read public TikTok metadata. No private stats or API keys required.
+*/
+Route::get('/tools/tiktok-downloader', [TikTokDownloaderController::class, 'index'])->name('tiktok-downloader.index');
+Route::post('/tools/tiktok-downloader/analyze', [TikTokDownloaderController::class, 'analyze'])->middleware('throttle:8,1')->name('tiktok-downloader.analyze');
+Route::post('/tools/tiktok-downloader/prepare', [TikTokDownloaderController::class, 'prepare'])->middleware('throttle:3,1')->name('tiktok-downloader.prepare');
+Route::get('/tools/tiktok-downloader/status/{token}', [TikTokDownloaderController::class, 'status'])->where('token', '[a-f0-9]{40}')->middleware('throttle:60,1')->name('tiktok-downloader.status');
+Route::get('/tools/tiktok-downloader/download/{token}', [TikTokDownloaderController::class, 'download'])->where('token', '[a-f0-9]{40}')->name('tiktok-downloader.download');
+
+Route::get('/tools/video-optimizer', [VideoOptimizerController::class, 'index'])
+    ->name('video-optimizer.index');
+
+Route::post('/tools/video-optimizer', [VideoOptimizerController::class, 'optimize'])
+    ->middleware('throttle:video-optimizer-upload-v2')
+    ->name('video-optimizer.optimize');
+
+Route::post('/tools/video-optimizer/zernio/accounts', [VideoPublishController::class, 'accounts'])
+    ->middleware('throttle:15,1')
+    ->name('video-optimizer.zernio.accounts');
+
+Route::post('/tools/video-optimizer/zernio/publish', [VideoPublishController::class, 'publish'])
+    ->middleware('throttle:5,60')
+    ->name('video-optimizer.zernio.publish');
+
+Route::get('/tools/video-optimizer/active', [VideoOptimizerController::class, 'active'])
+    ->middleware('throttle:30,1')
+    ->name('video-optimizer.active');
+
+Route::get('/tools/video-optimizer/status/{token}', [VideoOptimizerController::class, 'status'])
+    ->where('token', '[a-f0-9]{40}')
+    ->middleware('throttle:60,1')
+    ->name('video-optimizer.status');
+
+Route::get('/tools/video-optimizer/verify/{token}', [VideoOptimizerController::class, 'verify'])
+    ->where('token', '[a-f0-9]{40}')
+    ->middleware('throttle:10,1')
+    ->name('video-optimizer.verify');
+
+Route::get('/tools/video-optimizer/download/{token}', [VideoOptimizerController::class, 'download'])
+    ->where('token', '[a-f0-9]{40}')
+    ->name('video-optimizer.download');
+
+Route::get('/tools/tiktok-analyzer', [TikTokAnalyticsController::class, 'video'])
+    ->middleware('throttle:30,1')
+    ->name('tiktok-analytics.video');
+
+Route::get('/tools/best-upload-times', [TikTokAnalyticsController::class, 'postingTimes'])
+    ->middleware('throttle:20,1')
+    ->name('tiktok-analytics.times');
+
+
 Route::get(
     '/tools/tiktok-counter',
     [TikTokCounterController::class, 'index']
@@ -1096,6 +1257,72 @@ Route::get(
     ->whereNumber('videoId')
     ->middleware('throttle:60,1')
     ->name('tiktok-counter.stats');
+
+Route::get(
+    '/api/tools/tiktok-counter/{videoId}/supplemental',
+    [TikTokCounterController::class, 'supplemental']
+)
+    ->whereNumber('videoId')
+    ->middleware('throttle:30,1')
+    ->name('tiktok-counter.supplemental');
+
+Route::get(
+    '/api/tools/tiktok-counter/{videoId}/livecounts-cards',
+    [TikTokCounterController::class, 'livecountsCards']
+)
+    ->whereNumber('videoId')
+    ->middleware('throttle:30,1')
+    ->name('tiktok-counter.livecounts-cards');
+
+
+/*
+|--------------------------------------------------------------------------
+| TikTok Live Follower Counter
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/tools/tiktok-follower-counter',
+    [TikTokCounterController::class, 'followerIndex']
+)->name('tiktok-follower-counter.index');
+
+Route::post(
+    '/tools/tiktok-follower-counter',
+    [TikTokCounterController::class, 'followerLookup']
+)
+    ->middleware('throttle:20,1')
+    ->name('tiktok-follower-counter.lookup');
+
+Route::get(
+    '/tools/tiktok-follower-counter/{username}',
+    [TikTokCounterController::class, 'followerShow']
+)
+    ->where('username', '[A-Za-z0-9._]{1,24}')
+    ->name('tiktok-follower-counter.show');
+
+Route::get(
+    '/api/tools/tiktok-follower-counter/search',
+    [TikTokCounterController::class, 'followerSearch']
+)
+    ->middleware('throttle:180,1')
+    ->name('tiktok-follower-counter.search');
+
+
+Route::get(
+    '/api/tools/tiktok-follower-counter/{username}/analysis',
+    [TikTokCounterController::class, 'followerAnalysis']
+)
+    ->where('username', '[A-Za-z0-9._]{1,24}')
+    ->middleware('throttle:20,1')
+    ->name('tiktok-follower-counter.analysis');
+
+Route::get(
+    '/api/tools/tiktok-follower-counter/{username}/livecounts-cards',
+    [TikTokCounterController::class, 'followerCards']
+)
+    ->where('username', '[A-Za-z0-9._]{1,24}')
+    ->middleware('throttle:30,1')
+    ->name('tiktok-follower-counter.livecounts-cards');
 
 /*
 
@@ -1216,6 +1443,8 @@ Route::middleware('auth')->group(function () {
     */
 
     Route::prefix('images')->group(function () {
+
+        Route::view('/photext', 'images.photext')->name('images.photext');
 
         Route::get(
 
@@ -1340,60 +1569,6 @@ Route::middleware('auth')->group(function () {
             });
 
     });
-
-    /*
-
-    |--------------------------------------------------------------------------
-
-    | Mashal AI + Live Voice
-
-    |--------------------------------------------------------------------------
-
-    */
-
-    Route::get(
-
-        '/ai-chat',
-
-        [AiChatController::class, 'index']
-
-    )->name('ai.chat');
-
-    Route::post(
-
-        '/ai-chat/message',
-
-        [AiChatController::class, 'message']
-
-    )
-
-        ->middleware('throttle:20,1')
-
-        ->name('ai.chat.message');
-
-    Route::post(
-
-        '/ai-chat/voice/turn',
-
-        [AiChatController::class, 'voiceTurn']
-
-    )
-
-        ->middleware('throttle:30,1')
-
-        ->name('ai.chat.voice.turn');
-
-    Route::post(
-
-        '/ai-chat/voice/tts',
-
-        [AiChatController::class, 'speech']
-
-    )
-
-        ->middleware('throttle:60,1')
-
-        ->name('ai.chat.voice.tts');
 
     /*
 
@@ -1979,30 +2154,6 @@ Route::middleware('auth')->group(function () {
 
 |--------------------------------------------------------------------------
 
-| Mashal AI Workspace V5
-
-|--------------------------------------------------------------------------
-
-*/
-
-require __DIR__ . '/ai-workspace.php';
-
-/*
-
-|--------------------------------------------------------------------------
-
-| Mashal AI Studio V6
-
-|--------------------------------------------------------------------------
-
-*/
-
-require __DIR__ . '/ai-studio.php';
-
-/*
-
-|--------------------------------------------------------------------------
-
 | Passkeys
 
 |--------------------------------------------------------------------------
@@ -2012,3 +2163,12 @@ require __DIR__ . '/ai-studio.php';
 require __DIR__ . '/passkeys.php';
 
 require __DIR__ . '/live-chat.php';
+
+// Afgeschermde live-opnames; eigen admincontrole per endpoint.
+require __DIR__ . '/live-recordings.php';
+
+// Opt-in TikTok Upload Studio; current TikTok login remains unchanged.
+require __DIR__ . '/tiktok-studio.php';
+
+// YouTube downloader workspace.
+require __DIR__ . '/youtube-downloader.php';

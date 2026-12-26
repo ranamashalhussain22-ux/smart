@@ -832,20 +832,18 @@
             <div>
 
                 <span class="cart-kicker">
-                    Mashal Selection
+                    {{ __("Mashal Selection") }}
                 </span>
 
                 <h1 class="cart-title">
-                    Jouw selectie.
+                    {{ __('Jouw selectie.') }}
                     <span>
-                        Klaar voor de volgende stap.
+                        {{ __('Klaar voor de volgende stap.') }}
                     </span>
                 </h1>
 
                 <p class="cart-description">
-                    Bekijk de modellen die je hebt geselecteerd,
-                    controleer aantallen en totaalbedrag
-                    en ga daarna veilig verder naar de Mashal-checkout.
+                    {{ __('Bekijk de modellen die je hebt geselecteerd, controleer aantallen en totaalbedrag en ga daarna veilig verder naar de Mashal-checkout.') }}
                 </p>
 
             </div>
@@ -856,7 +854,7 @@
                 <div class="cart-count-card">
 
                     <small>
-                        In jouw selectie
+                        {{ __('In jouw selectie') }}
                     </small>
 
                     <strong>
@@ -884,7 +882,7 @@
                 </span>
 
                 <span>
-                    Selectie
+                    {{ __('Selectie') }}
                 </span>
 
             </div>
@@ -897,7 +895,7 @@
                 </span>
 
                 <span>
-                    Account
+                    {{ __('Account') }}
                 </span>
 
             </div>
@@ -910,7 +908,7 @@
                 </span>
 
                 <span>
-                    Checkout
+                    {{ __('Checkout') }}
                 </span>
 
             </div>
@@ -927,7 +925,7 @@
             <div class="cart-message success">
 
                 <strong>
-                    Gelukt.
+                    {{ __('Gelukt.') }}
                 </strong>
 
                 {{ session('success') }}
@@ -942,7 +940,7 @@
             <div class="cart-message error">
 
                 <strong>
-                    Er ging iets mis.
+                    {{ __('Er ging iets mis.') }}
                 </strong>
 
                 <ul>
@@ -975,20 +973,18 @@
                 </div>
 
                 <h2>
-                    Jouw selectie wacht nog.
+                    {{ __('Jouw selectie wacht nog.') }}
                 </h2>
 
                 <p>
-                    Je hebt nog geen auto toegevoegd.
-                    Ontdek de Mashal-collectie en kies een model
-                    dat past bij jouw stijl, route en volgende hoofdstuk.
+                    {{ __('Je hebt nog geen auto toegevoegd. Ontdek de Mashal-collectie en kies een model dat past bij jouw stijl, route en volgende hoofdstuk.') }}
                 </p>
 
                 <a
                     class="primary-btn"
                     href="{{ route('catalog') }}"
                 >
-                    Ontdek de collectie
+                    {{ __('Ontdek de collectie') }}
                 </a>
 
             </div>
@@ -1004,11 +1000,11 @@
                 <div class="cart-main">
 
                     <span class="cart-section-kicker">
-                        01 / Selected vehicles
+                        {{ __("01 / Selected vehicles") }}
                     </span>
 
                     <h2 class="cart-section-title">
-                        Jouw voertuigen
+                        {{ __('Jouw voertuigen') }}
                     </h2>
 
                     <p class="cart-section-copy">
@@ -1034,7 +1030,7 @@
                                     >
 
                                     <span class="cart-item-badge">
-                                        Mashal Selection
+                                        {{ __("Mashal Selection") }}
                                     </span>
 
                                 </div>
@@ -1043,7 +1039,7 @@
                                 <div class="cart-item-content">
 
                                     <small>
-                                        Selected vehicle
+                                        {{ __("Selected vehicle") }}
                                     </small>
 
                                     <h3>
@@ -1057,7 +1053,7 @@
                                         <div class="cart-meta-block">
 
                                             <span>
-                                                Aantal
+                                                {{ __('Aantal') }}
                                             </span>
 
                                             <strong>
@@ -1070,7 +1066,7 @@
                                         <div class="cart-meta-block">
 
                                             <span>
-                                                Prijs per stuk
+                                                {{ __('Prijs per stuk') }}
                                             </span>
 
                                             <strong>
@@ -1087,7 +1083,7 @@
                                 <div class="cart-item-total">
 
                                     <span>
-                                        Subtotaal
+                                        {{ __('Subtotaal') }}
                                     </span>
 
                                     <strong>
@@ -1115,7 +1111,7 @@
                     <div class="account-readiness">
 
                         <span class="cart-section-kicker">
-                            02 / Account readiness
+                            {{ __("02 / Account readiness") }}
                         </span>
 
                         @auth
@@ -1131,12 +1127,11 @@
                                     <div class="readiness-copy">
 
                                         <strong>
-                                            Je account is klaar voor checkout.
+                                            {{ __('Je account is klaar voor checkout.') }}
                                         </strong>
 
                                         <p>
-                                            Je bent ingelogd en je e-mailadres is geverifieerd.
-                                            Je kunt direct doorgaan naar de volgende stap.
+                                            {{ __('Je bent ingelogd en je e-mailadres is geverifieerd. Je kunt direct doorgaan naar de volgende stap.') }}
                                         </p>
 
                                     </div>
@@ -1154,13 +1149,11 @@
                                     <div class="readiness-copy">
 
                                         <strong>
-                                            Verifieer eerst je e-mailadres.
+                                            {{ __('Verifieer eerst je e-mailadres.') }}
                                         </strong>
 
                                         <p>
-                                            Je account is ingelogd,
-                                            maar e-mailverificatie is nog vereist
-                                            voordat je een bestelling kunt plaatsen.
+                                            {{ __('Je account is ingelogd, maar e-mailverificatie is nog vereist voordat je een bestelling kunt plaatsen.') }}
                                         </p>
 
                                     </div>
@@ -1180,13 +1173,11 @@
                                 <div class="readiness-copy">
 
                                     <strong>
-                                        Log in om verder te gaan.
+                                        {{ __('Log in om verder te gaan.') }}
                                     </strong>
 
                                     <p>
-                                        Je selectie blijft zichtbaar,
-                                        maar je hebt een Mashal-account nodig
-                                        om de checkout te kunnen afronden.
+                                        {{ __('Je selectie blijft zichtbaar, maar je hebt een Mashal-account nodig om de checkout te kunnen afronden.') }}
                                     </p>
 
                                 </div>
@@ -1207,11 +1198,11 @@
                 <aside class="cart-summary">
 
                     <span class="summary-kicker">
-                        Selection summary
+                        {{ __("Selection summary") }}
                     </span>
 
                     <h2 class="summary-title">
-                        Overzicht
+                        {{ __('Overzicht') }}
                     </h2>
 
 
@@ -1220,7 +1211,7 @@
                         <div class="summary-row">
 
                             <span>
-                                Verschillende modellen
+                                {{ __('Verschillende modellen') }}
                             </span>
 
                             <strong>
@@ -1233,7 +1224,7 @@
                         <div class="summary-row">
 
                             <span>
-                                Totaal aantal
+                                {{ __('Totaal aantal') }}
                             </span>
 
                             <strong>
@@ -1246,7 +1237,7 @@
                         <div class="summary-row">
 
                             <span>
-                                Checkoutstatus
+                                {{ __('Checkoutstatus') }}
                             </span>
 
                             <strong>
@@ -1268,7 +1259,7 @@
                     <div class="summary-total">
 
                         <span>
-                            Totaal
+                            {{ __('Totaal') }}
                         </span>
 
                         <strong>
@@ -1279,7 +1270,7 @@
 
 
                     <div class="summary-caption">
-                        Dit is het totaal van je huidige Mashal-selectie.
+                        {{ __('Dit is het totaal van je huidige Mashal-selectie.') }}
                     </div>
 
 
@@ -1293,7 +1284,7 @@
                                     class="cart-primary"
                                     href="{{ route('checkout') }}"
                                 >
-                                    Naar checkout
+                                    {{ __('Naar checkout') }}
                                     <span aria-hidden="true">→</span>
                                 </a>
 
@@ -1303,7 +1294,7 @@
                                     class="cart-primary"
                                     href="{{ route('verification.notice') }}"
                                 >
-                                    E-mail verifiëren
+                                    {{ __('E-mail verifiëren') }}
                                     <span aria-hidden="true">→</span>
                                 </a>
 
@@ -1315,7 +1306,7 @@
                                 class="cart-primary"
                                 href="{{ route('login') }}"
                             >
-                                Inloggen om af te rekenen
+                                {{ __('Inloggen om af te rekenen') }}
                                 <span aria-hidden="true">→</span>
                             </a>
 
@@ -1326,7 +1317,7 @@
                             class="cart-secondary"
                             href="{{ route('catalog') }}"
                         >
-                            ← Verder winkelen
+                            {{ __('← Verder winkelen') }}
                         </a>
 
                     </div>
@@ -1339,8 +1330,7 @@
                         </span>
 
                         <span>
-                            Bestellingen worden gekoppeld
-                            aan je beveiligde Mashal-account.
+                            {{ __('Bestellingen worden gekoppeld aan je beveiligde Mashal-account.') }}
                         </span>
 
                     </div>
@@ -1361,15 +1351,15 @@
             <div class="benefit">
 
                 <small>
-                    Curated
+                    {{ __('Curated') }}
                 </small>
 
                 <strong>
-                    Premium voertuigselectie
+                    {{ __('Premium voertuigselectie') }}
                 </strong>
 
                 <span>
-                    Alleen modellen uit de huidige Mashal-collectie.
+                    {{ __('Alleen modellen uit de huidige Mashal-collectie.') }}
                 </span>
 
             </div>
@@ -1378,15 +1368,15 @@
             <div class="benefit">
 
                 <small>
-                    Verified
+                    {{ __('Verified') }}
                 </small>
 
                 <strong>
-                    Beveiligde accountflow
+                    {{ __('Beveiligde accountflow') }}
                 </strong>
 
                 <span>
-                    E-mailverificatie voordat een bestelling wordt geplaatst.
+                    {{ __('E-mailverificatie voordat een bestelling wordt geplaatst.') }}
                 </span>
 
             </div>
@@ -1395,15 +1385,15 @@
             <div class="benefit">
 
                 <small>
-                    Confirmation
+                    {{ __('Confirmation') }}
                 </small>
 
                 <strong>
-                    Directe bestelbevestiging
+                    {{ __('Directe bestelbevestiging') }}
                 </strong>
 
                 <span>
-                    Na checkout ontvang je automatisch een overzicht per e-mail.
+                    {{ __('Na checkout ontvang je automatisch een overzicht per e-mail.') }}
                 </span>
 
             </div>

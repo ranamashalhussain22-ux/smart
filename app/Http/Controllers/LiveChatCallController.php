@@ -24,6 +24,7 @@ class LiveChatCallController extends Controller
         LiveChatCallService $calls
     ): JsonResponse {
         $conversation = $chat->visitorConversation($request);
+        $chat->markGuestActive($request, $conversation);
 
         return response()->json([
             'call' => $conversation
@@ -41,17 +42,9 @@ class LiveChatCallController extends Controller
     ): JsonResponse {
         $conversation = $chat->visitorConversation($request);
 
-        if (! $conversation) {
-            return response()->json([
-                'message' => 'Start eerst een live-chatgesprek voordat je belt.',
-            ], 409);
-        }
-
-        if (! $chat->online()) {
-            return response()->json([
-                'message' => 'Er is momenteel geen medewerker beschikbaar om op te nemen.',
-            ], 409);
-        }
+        // A visitor can initiate an audio/video call even when no operator
+        // currently has the admin inbox open. The invitation is stored
+        // server-side and expires if nobody answers in time.
 
         if ($chat->visitorBlocked($request)) {
             return response()->json([
@@ -59,17 +52,27 @@ class LiveChatCallController extends Controller
             ], 403);
         }
 
-        if (($conversation->delivery_channel ?? 'live') === 'email') {
-            return response()->json([
-                'message' => 'Dit gesprek loopt momenteel via e-mail.',
-            ], 409);
-        }
-
         $data = $request->validate([
             'mode' => ['required', Rule::in(['audio', 'video'])],
             'offer.type' => ['required', 'string', 'in:offer'],
             'offer.sdp' => ['required', 'string', 'max:200000'],
         ]);
+
+        // A guest can call immediately, even before sending a chat message.
+        $conversation ??= $chat->ensureVisitorConversationForCall($request);
+        $chat->markGuestActive($request, $conversation);
+
+        if (($conversation->status ?? '') === 'closed') {
+            return response()->json([
+                'message' => 'Dit gesprek is gesloten. Open de chat opnieuw voordat je belt.',
+            ], 409);
+        }
+
+        if (($conversation->delivery_channel ?? 'live') === 'email') {
+            return response()->json([
+                'message' => 'Dit gesprek loopt momenteel via e-mail.',
+            ], 409);
+        }
 
         try {
             $call = $calls->start(
@@ -132,6 +135,43 @@ class LiveChatCallController extends Controller
         $calls->decline($call, (int) $conversation->id);
 
         return response()->json(['ok' => true])
+            ->header('Cache-Control', 'no-store');
+    }
+
+    public function videoUpgrade(
+        Request $request,
+        LiveChatService $chat,
+        LiveChatCallService $calls,
+        string $call
+    ): JsonResponse {
+        $conversation = $chat->visitorConversation($request);
+        abort_unless($conversation, 404);
+
+        if ($chat->visitorBlocked($request)) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['request', 'accept', 'decline'])],
+            'offer.type' => ['required_if:action,request', 'in:offer'],
+            'offer.sdp' => ['required_if:action,request', 'string', 'max:200000'],
+            'answer.type' => ['required_if:action,accept', 'in:answer'],
+            'answer.sdp' => ['required_if:action,accept', 'string', 'max:200000'],
+        ]);
+
+        try {
+            $record = $calls->videoUpgrade(
+                $call,
+                (int) $conversation->id,
+                'visitor',
+                $data['action'],
+                $data['offer'] ?? $data['answer'] ?? null
+            );
+        } catch (RuntimeException $e) {
+            return response()->json(['message' => $e->getMessage()], 409);
+        }
+
+        return response()->json(['call' => $calls->payload($record)])
             ->header('Cache-Control', 'no-store');
     }
 

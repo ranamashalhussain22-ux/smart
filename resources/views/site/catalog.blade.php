@@ -1145,17 +1145,17 @@
 
                 <span class="catalog-kicker">
 
-                    Mashal Collection
+                    {{ __("Mashal Collection") }}
 
                 </span>
 
                 <h1 class="catalog-title">
 
-                    Niet zomaar auto's.
+                    {{ __('Niet zomaar auto\'s.') }}
 
                     <span>
 
-                        Een selectie met karakter.
+                        {{ __('Een selectie met karakter.') }}
 
                     </span>
 
@@ -1181,7 +1181,7 @@
 
                 <small>
 
-                    Beschikbaar
+                    {{ __('Beschikbaar') }}
 
                 </small>
 
@@ -1217,19 +1217,19 @@
 
                 <span class="catalog-badge">
 
-                    Premium
+                    {{ __("Premium") }}
 
                 </span>
 
                 <span class="catalog-badge">
 
-                    Curated
+                    {{ __('Curated') }}
 
                 </span>
 
                 <span class="catalog-badge">
 
-                    Secure checkout
+                    {{ __("Secure checkout") }}
 
                 </span>
 
@@ -1257,7 +1257,7 @@
 
                 <h3>
 
-                    De collectie wordt voorbereid.
+                    {{ __('De collectie wordt voorbereid.') }}
 
                 </h3>
 
@@ -1377,7 +1377,7 @@
 
                                     <small>
 
-                                        Vanaf
+                                        {{ __('Vanaf') }}
 
                                     </small>
 
@@ -1401,7 +1401,7 @@
 
                                     >
 
-                                        Bekijk model
+                                        {{ __('Bekijk model') }}
 
                                         <span aria-hidden="true">→</span>
 
@@ -1480,7 +1480,7 @@
 
                                         >
 
-                                            Toevoegen
+                                            {{ __('Toevoegen') }}
 
                                         </button>
 
@@ -1514,13 +1514,13 @@
 
                 <small>
 
-                    Account
+                    {{ __('Account') }}
 
                 </small>
 
                 <strong>
 
-                    Veilig beheer met e-mailverificatie
+                    {{ __("Veilig beheer met e-mailverificatie") }}
 
                 </strong>
 
@@ -1532,13 +1532,13 @@
 
                 <small>
 
-                    Selectie
+                    {{ __('Selectie') }}
 
                 </small>
 
                 <strong>
 
-                    Duidelijke voertuiggegevens en prijzen
+                    {{ __("Duidelijke voertuiggegevens en prijzen") }}
 
                 </strong>
 
@@ -1550,13 +1550,13 @@
 
                 <small>
 
-                    Bestelling
+                    {{ __('Bestelling') }}
 
                 </small>
 
                 <strong>
 
-                    Bevestiging direct na checkout
+                    {{ __("Bevestiging direct na checkout") }}
 
                 </strong>
 

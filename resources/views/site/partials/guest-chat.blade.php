@@ -3314,7 +3314,7 @@
 
 
 
-<aside id="guest-chat" class="guest-chat" aria-label="Mashal chat" hidden data-mode="ai" data-endpoint="{{ route('guest-chat.message') }}">
+<aside id="guest-chat" class="guest-chat" aria-label="Mashal chat" hidden data-mode="ai" data-default-mode="human" data-endpoint="{{ route('guest-chat.message') }}">
 
     <section id="guest-chat-panel" class="guest-chat__panel" aria-labelledby="guest-chat-title" hidden>
 
@@ -3322,11 +3322,19 @@
 
             <span class="gc-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3Z"/></svg></span>
 
-            <div class="gc-title-wrap"><div class="gc-title-row"><h2 id="guest-chat-title">Mashal AI</h2><span class="gc-live-pill"><i></i>Online</span></div><p class="gc-subtitle">Slimme hulp, direct in je workspace</p></div>
+            <div class="gc-title-wrap"><div class="gc-title-row"><h2 id="guest-chat-title">Mashal Support</h2><span class="gc-live-pill"><i></i>{{ __('Online') }}</span></div><p class="gc-subtitle">{{ __('Chat, spraak- en videobellen met een medewerker') }}</p></div>
 
             <div class="gc-actions">
 
-                <button type="button" class="gc-action gc-reset" aria-label="Nieuw gesprek" title="Nieuw gesprek"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                {{-- Guests can initiate calls before sending a message, without an account. --}}
+                <button type="button" class="gc-action gc-call-quick" data-lcc-header-audio aria-label="{{ __('Spraakbellen met de admin') }}" title="{{ __('Spraakbellen met de admin') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7 10a16 16 0 0 0 7 7l1.6-2a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.7 2z"/></svg>
+                </button>
+                <button type="button" class="gc-action gc-call-quick" data-lcc-header-video aria-label="{{ __('Videobellen met de admin') }}" title="{{ __('Videobellen met de admin') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>
+                </button>
+
+                <button type="button" class="gc-action gc-reset" aria-label="Nieuw gesprek" title="Nieuw gesprek"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 
                 <button type="button" class="gc-action gc-expand" aria-label="Chat vergroten" aria-pressed="false" title="Chat vergroten"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/></svg></button>
 
@@ -3336,27 +3344,27 @@
 
         </header>
 
-        <div class="gc-reset-confirm" hidden><span>Dit gesprek wissen?</span><button type="button" data-reset-confirm>Wissen</button><button type="button" data-reset-cancel>Annuleren</button></div>
+        <div class="gc-reset-confirm" hidden><span>{{ __('Dit gesprek wissen?') }}</span><button type="button" data-reset-confirm>{{ __('Wissen') }}</button><button type="button" data-reset-cancel>{{ __('Annuleren') }}</button></div>
 
         <div class="gc-body">
 
             <div class="gc-welcome">
 
-                <p class="gc-eyebrow">MASHAL INTELLIGENCE</p>
+                <p class="gc-eyebrow">{{ __('MASHAL SUPPORT') }}</p>
 
-                <h3>Wat wil je<br>bereiken?</h3>
+                <h3>{{ __('Wat wil je') }}<br>{{ __('bereiken?') }}</h3>
 
-                <p>Vraag iets, werk een idee uit of krijg direct hulp met Mashal Studio.</p>
+                <p>{{ __('Vraag iets, werk een idee uit of krijg direct hulp met Mashal Studio.') }}</p>
 
                 <div class="guest-chat__suggestions" aria-label="Voorbeeldvragen">
 
-                    <button type="button" data-question="Hoe kan ik een afbeelding uploaden en bewerken op Mashal Studio?"><span class="gc-topic">AFBEELDINGEN</span>Maak meer van je foto</button>
+                    <button type="button" data-question="Hoe kan ik een afbeelding uploaden en bewerken op Mashal Studio?"><span class="gc-topic">{{ __('AFBEELDINGEN') }}</span>{{ __('Maak meer van je foto') }}</button>
 
-                    <button type="button" data-question="Help mij een professionele e-mail schrijven."><span class="gc-topic">SCHRIJVEN</span>Vind de juiste woorden</button>
+                    <button type="button" data-question="Help mij een professionele e-mail schrijven."><span class="gc-topic">{{ __('SCHRIJVEN') }}</span>{{ __('Vind de juiste woorden') }}</button>
 
-                    <button type="button" data-question="Ik heb hulp nodig bij het inloggen op Mashal Studio."><span class="gc-topic">ACCOUNT</span>Hulp bij het inloggen</button>
+                    <button type="button" data-question="Ik heb hulp nodig bij het inloggen op Mashal Studio."><span class="gc-topic">{{ __('ACCOUNT') }}</span>{{ __('Hulp bij het inloggen') }}</button>
 
-                    <button type="button" data-question="Wat kan ik allemaal doen met Mashal Studio?"><span class="gc-topic">ONTDEKKEN</span>Leer de website kennen</button>
+                    <button type="button" data-question="Wat kan ik allemaal doen met Mashal Studio?"><span class="gc-topic">{{ __('ONTDEKKEN') }}</span>{{ __('Leer de website kennen') }}</button>
 
                 </div>
 
@@ -3368,17 +3376,17 @@
 
         <div class="gc-bottom">
 
-            <nav class="gc-links" aria-label="Handige pagina's"><a href="{{ route('contact') }}">Contact opnemen ↗</a><a href="{{ route('privacy') }}">Privacy</a></nav>
+            <nav class="gc-links" aria-label="Handige pagina's"><a href="{{ route('contact') }}">{{ __('Contact opnemen ↗') }}</a><a href="{{ route('privacy') }}">{{ __('Privacy') }}</a></nav>
 
             <form class="guest-chat__form">
 
-                <textarea rows="1" aria-label="Je bericht aan Mashal AI" placeholder="Vraag het Mashal AI…" maxlength="2000" required></textarea>
+                <textarea rows="1" aria-label="Je bericht aan de medewerker" placeholder="Stuur een bericht naar support…" maxlength="2000" required></textarea>
 
                 <button type="submit" class="guest-chat__send" aria-label="Bericht versturen"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
 
             </form>
 
-            <p class="guest-chat__notice">AI kan fouten maken. Controleer belangrijke informatie.</p>
+            <p class="guest-chat__notice">{{ __('Een medewerker helpt je via livechat, spraak- of videobellen.') }}</p>
 
         </div>
 
@@ -3388,13 +3396,13 @@
 
                 data-show="{{ route('live-chat.show') }}" data-store="{{ route('live-chat.store') }}" data-reopen="{{ route('live-chat.reopen') }}">
 
-                <p class="lc-status" role="status">Beschikbaarheid controleren…</p>
+                <p class="lc-status" role="status">{{ __('Beschikbaarheid controleren…') }}</p>
 
                 <div class="lc-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Gesprek met medewerker"></div>
 
                 <p class="lc-error" role="status" hidden></p>
 
-                <button type="button" class="lc-reopen" hidden>Gesprek opnieuw openen</button>
+                <button type="button" class="lc-reopen" hidden>{{ __('Gesprek opnieuw openen') }}</button>
 
                 <form class="guest-chat__form lc-form">
 
@@ -3436,8 +3444,8 @@
         </span>
 
         <span class="gc-launch-copy">
-            <strong>Mashal Support</strong>
-            <small>Stel een vraag of start live chat</small>
+            <strong>{{ __('Mashal Support') }}</strong>
+            <small>{{ __('Stel een vraag of start live chat') }}</small>
         </span>
 
         <span class="gc-launch-status" aria-hidden="true"></span>
@@ -3464,8 +3472,8 @@
         </span>
 
         <span>
-            <strong>Nieuw bericht</strong>
-            <span data-chat-toast-text>Je hebt een nieuw bericht ontvangen.</span>
+            <strong>{{ __('Nieuw bericht') }}</strong>
+            <span data-chat-toast-text>{{ __('Je hebt een nieuw bericht ontvangen.') }}</span>
         </span>
 
         <span class="gc-incoming-toast__dot" aria-hidden="true"></span>
@@ -4366,4 +4374,4 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <script src="{{ asset('js/live-chat.js') }}?v=20" defer></script>
 
-<script src="{{ asset('js/live-chat-calls.js') }}?v=5" defer></script>
+<script src="{{ asset('js/live-chat-calls.js') }}?v=9" defer></script>

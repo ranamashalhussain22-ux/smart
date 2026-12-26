@@ -8,10 +8,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // A previous interrupted migration may have left this table without
-        // its foreign keys. Recreate that incomplete table cleanly.
         if (Schema::hasTable('image_versions')) {
-            Schema::drop('image_versions');
+            return;
+        }
+
+        if (Schema::hasTable('image_versions')) {
+            return;
         }
 
         Schema::create('image_versions', function (Blueprint $table) {
@@ -26,18 +28,34 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->string('file_name');
+
             $table->string('path');
+
             $table->string('format', 20);
+
             $table->unsignedInteger('width');
+
             $table->unsignedInteger('height');
-            $table->unsignedTinyInteger('quality')->default(88);
-            $table->unsignedBigInteger('file_size')->default(0);
+
+            $table->unsignedTinyInteger('quality')
+                ->default(88);
+
+            $table->unsignedBigInteger('file_size')
+                ->default(0);
+
             $table->string('operation', 40);
 
             $table->timestamps();
 
-            $table->index(['image_id', 'created_at']);
-            $table->index(['user_id', 'created_at']);
+            $table->index([
+                'image_id',
+                'created_at',
+            ]);
+
+            $table->index([
+                'user_id',
+                'created_at',
+            ]);
         });
     }
 

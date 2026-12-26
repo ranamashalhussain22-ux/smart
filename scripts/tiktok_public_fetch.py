@@ -9,6 +9,15 @@ from urllib.request import Request, build_opener, HTTPCookieProcessor
 from urllib.error import HTTPError, URLError
 import http.cookiejar
 
+try:
+    import yt_dlp
+    HAS_YTDLP = True
+    YTDLP_ERROR = None
+except Exception as exc:
+    yt_dlp = None
+    HAS_YTDLP = False
+    YTDLP_ERROR = repr(exc)
+
 
 def emit(obj, exit_code=0):
     print(json.dumps(obj, ensure_ascii=False, separators=(",", ":")))
@@ -108,6 +117,60 @@ def first_int(*values):
     return None
 
 
+def raw_counter(text, keys):
+    # TikTok sometimes embeds counters in escaped JSON rather than a normal
+    # hydration script. Search both normal and backslash-escaped key forms.
+    variants = [text, htmlmod.unescape(text)]
+    variants.append(variants[-1].replace('\\\"', '"').replace('\\u0022', '"'))
+
+    for blob in variants:
+        for key in keys:
+            k = re.escape(key)
+            patterns = (
+                r'["\\\']' + k + r'["\\\']\\s*:\\s*["\\\']?([0-9]{1,20})',
+                r'\\\\["\\\']' + k + r'\\\\["\\\']\\s*:\\s*\\\\?["\\\']?([0-9]{1,20})',
+                r'\\b' + k + r'\\b\\s*[:=]\\s*["\\\']?([0-9]{1,20})',
+            )
+            for pattern in patterns:
+                m = re.search(pattern, blob, re.I)
+                if m:
+                    try:
+                        return int(m.group(1))
+                    except Exception:
+                        pass
+    return None
+
+
+def parse_raw_stats(page, video_id):
+    # Prefer a window around the requested video id so another video embedded
+    # in the page cannot accidentally win.
+    decoded = htmlmod.unescape(page)
+    decoded = decoded.replace('\\\"', '"').replace('\\u0022', '"')
+
+    windows = []
+    for blob in (page, decoded):
+        pos = blob.find(str(video_id))
+        if pos >= 0:
+            windows.append(blob[max(0, pos - 90000):pos + 180000])
+        windows.append(blob)
+
+    for blob in windows:
+        stats = {
+            "playCount": raw_counter(blob, ("playCount", "play_count", "viewCount", "view_count")),
+            "diggCount": raw_counter(blob, ("diggCount", "digg_count", "likeCount", "like_count")),
+            "commentCount": raw_counter(blob, ("commentCount", "comment_count")),
+            "shareCount": raw_counter(blob, ("shareCount", "share_count")),
+        }
+
+        found = [v for v in stats.values() if v is not None]
+        if len(found) >= 2 and stats["playCount"] is not None:
+            return {
+                "id": str(video_id),
+                "stats": stats,
+            }
+    return None
+
+
 def normalize(item):
     stats = item.get("stats") or item.get("statsV2") or item.get("statistics") or {}
     author = item.get("author")
@@ -171,6 +234,12 @@ def parse_item(page, video_id):
 
     if app_json_count:
         detected_scripts.append(f"application/json_count={app_json_count}")
+
+    raw_item = parse_raw_stats(page, video_id)
+    if raw_item is not None:
+        detected_scripts.append("raw_html_stats")
+        return raw_item, detected_scripts, "raw_html_stats"
+
     return None, detected_scripts, None
 
 
@@ -262,6 +331,87 @@ def fetch(url):
         return None, errors
 
 
+def fetch_with_ytdlp(video_url, video_id):
+    if not HAS_YTDLP:
+        return None, {"stage": "ytdlp_import", "message": YTDLP_ERROR or "yt-dlp niet beschikbaar"}
+
+    # Do not pin a fake device_id. yt-dlp has its own TikTok device-id
+    # generation/reset logic and can retry when an automatically generated ID
+    # becomes unusable. A fixed synthetic ID made long-running extraction less
+    # resilient.
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "skip_download": True,
+        "noplaylist": True,
+        "cachedir": False,
+        "socket_timeout": 18,
+        "retries": 3,
+        "extractor_retries": 3,
+        "http_headers": COMMON_HEADERS,
+    }
+
+    # Optional real TikTok mobile identifiers can be supplied later through
+    # Railway env vars. When absent we stay on yt-dlp's supported default path
+    # instead of fabricating a supposedly genuine identifier.
+    import os
+    real_app_info = (os.getenv("TIKTOK_APP_INFO") or "").strip()
+    real_device_id = (os.getenv("TIKTOK_DEVICE_ID") or "").strip()
+    if real_app_info or real_device_id:
+        tiktok_args = {}
+        if real_app_info:
+            tiktok_args["app_info"] = [real_app_info]
+        if real_device_id:
+            tiktok_args["device_id"] = [real_device_id]
+        opts["extractor_args"] = {"tiktok": tiktok_args}
+
+
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(video_url, download=False)
+    except Exception as exc:
+        return None, {"stage": "ytdlp_extract", "message": repr(exc)}
+
+    if not isinstance(info, dict):
+        return None, {"stage": "ytdlp_empty", "message": "yt-dlp gaf geen video-object terug"}
+
+    found_id = str(info.get("id") or "")
+    if found_id and found_id != str(video_id):
+        return None, {"stage": "ytdlp_wrong_video", "found_id": found_id}
+
+    stats = {
+        "views": first_int(info.get("view_count")),
+        "likes": first_int(info.get("like_count")),
+        "comments": first_int(info.get("comment_count")),
+        "shares": first_int(info.get("repost_count"), info.get("share_count")),
+    }
+
+    if stats["views"] is None and stats["likes"] is None and stats["comments"] is None and stats["shares"] is None:
+        return None, {
+            "stage": "ytdlp_no_stats",
+            "available_keys": sorted([k for k in info.keys() if isinstance(k, str)])[:120],
+        }
+
+    return {
+        "success": True,
+        "stage": "success",
+        "source": "yt-dlp",
+        "precision": "raw_integer",
+        "stats": stats,
+        "author_name": info.get("uploader_id") or info.get("channel_id") or info.get("uploader"),
+        "title": info.get("description") or info.get("title"),
+        "thumbnail_url": info.get("thumbnail"),
+        "debug": {
+            "yt_dlp_available": True,
+            "extractor": info.get("extractor"),
+            "extractor_key": info.get("extractor_key"),
+            "mode": "yt-dlp-adaptive-with-public-html-fallback",
+            "real_app_info_configured": bool((__import__("os").getenv("TIKTOK_APP_INFO") or "").strip()),
+            "real_device_id_configured": bool((__import__("os").getenv("TIKTOK_DEVICE_ID") or "").strip()),
+        },
+    }, None
+
+
 def main():
     if len(sys.argv) < 3:
         emit({"success": False, "stage": "arguments", "message": "Gebruik: tiktok_public_fetch.py <url> <video_id>"}, 2)
@@ -273,6 +423,18 @@ def main():
         ("public_embed_v2", f"https://www.tiktok.com/embed/v2/{video_id}?lang=en-US&_mashal_live={time.time_ns()}"),
     ]
     attempts = []
+
+    # Prefer yt-dlp first because it maps TikTok's raw stats object to integer
+    # view_count/like_count/comment_count/repost_count. The public HTML can
+    # sometimes contain presentation-rounded counters (e.g. 11.1M).
+    ytdlp_result, ytdlp_debug = fetch_with_ytdlp(video_url, video_id)
+    attempts.append({
+        "source": "yt-dlp",
+        **(ytdlp_debug or {"stage": "success"}),
+    })
+    if isinstance(ytdlp_result, dict) and ytdlp_result.get("success") is True:
+        ytdlp_result.setdefault("debug", {})["previous_attempts"] = []
+        emit(ytdlp_result)
 
     for source, target in targets:
         attempt = {"source": source, "target": target}
@@ -335,6 +497,7 @@ def main():
             "success": True,
             "stage": "success",
             "source": source,
+            "precision": "public_display_value",
             "stats": stats,
             "author_name": author,
             "title": title,
@@ -361,6 +524,8 @@ def main():
             "python_version": sys.version.split()[0],
             "curl_cffi_available": HAS_CURL_CFFI,
             "curl_cffi_import_error": CURL_CFFI_ERROR,
+            "yt_dlp_available": HAS_YTDLP,
+            "yt_dlp_import_error": YTDLP_ERROR,
             "attempts": attempts,
         },
     }, 10)

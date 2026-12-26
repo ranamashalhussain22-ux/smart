@@ -1,6 +1,6 @@
 @extends('layouts.site-layout')
 
-@section('title', 'Mashal AI | Live Voice')
+@section('title', 'Mashal AI | Chat')
 
 @section(
     'meta_description',
@@ -2936,6 +2936,8 @@
     }
 
 </style>
+<link rel="stylesheet" href="{{ asset('css/mashal-ai-workspace.css') }}?v=20261008-1">
+<link rel="stylesheet" href="{{ asset('css/mashal-ai-chat-interface.css') }}?v=20261009-1">
 @endpush
 
 @section('content')
@@ -2948,7 +2950,7 @@
                 data-new-chat
             >
                 <span class="brand-dot" aria-hidden="true">M</span>
-                <span>Nieuwe chat</span>
+                <span>{{ __('Nieuwe chat') }}</span>
 
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="margin-left:auto">
                     <path d="M12 5v14M5 12h14"/>
@@ -2961,7 +2963,7 @@
             class="studio-dashboard-link"
         >
             <span aria-hidden="true">◫</span>
-            <span>AI Dashboard</span>
+            <span>{{ __('AI Dashboard') }}</span>
         </a>
 
         <div class="chat-search-wrap">
@@ -2977,30 +2979,30 @@
 
         @if(($workspaceEnabled ?? false))
         <div class="workspace-panel" id="workspace-panel">
-            <div class="workspace-panel-title">Workspace</div>
+            <div class="workspace-panel-title">{{ __('Workspace') }}</div>
             <div class="workspace-row">
                 <select id="workspace-project-select" class="workspace-select" aria-label="Project">
-                    <option value="">Geen project</option>
+                    <option value="">{{ __('Geen project') }}</option>
                 </select>
                 <button type="button" class="workspace-action primary" id="workspace-project-add" title="Nieuw project">+</button>
             </div>
             <div class="workspace-row">
-                <button type="button" class="workspace-action" id="workspace-project-files">📚 Bestanden</button>
-                <button type="button" class="workspace-action" id="workspace-memory-add">🧠 Onthoud</button>
+                <button type="button" class="workspace-action" id="workspace-project-files">{{ __('📚 Bestanden') }}</button>
+                <button type="button" class="workspace-action" id="workspace-memory-add">{{ __('🧠 Onthoud') }}</button>
             </div>
             <div class="workspace-row">
-                <button type="button" class="workspace-action" id="workspace-share-chat">↗ Delen</button>
-                <button type="button" class="workspace-action" id="workspace-export-chat">↓ Export</button>
+                <button type="button" class="workspace-action" id="workspace-share-chat">{{ __('↗ Delen') }}</button>
+                <button type="button" class="workspace-action" id="workspace-export-chat">{{ __('↓ Export') }}</button>
             </div>
             <input type="file" id="workspace-project-file-input" hidden>
             <div class="workspace-file-panel" id="workspace-file-panel"></div>
             <div class="workspace-status" id="workspace-status">
-                Chats worden veilig op je account gesynchroniseerd.
+                {{ __('Chats worden veilig op je account gesynchroniseerd.') }}
             </div>
         </div>
         @endif
 
-        <div class="chat-sidebar-label">Chats</div>
+        <div class="chat-sidebar-label">{{ __('Chats') }}</div>
 
         <div
             class="chat-list"
@@ -3015,7 +3017,7 @@
                 <div>
                     <strong>Mashal AI</strong>
                     <span>
-                        {{ $modelName ?: 'Groq AI' }}
+                        {{ $modelName ?: 'GPT' }}
                         ·
                         {{ $voiceModelName ?: 'Whisper' }}
                     </span>
@@ -3055,7 +3057,7 @@
                     </span>
 
                     <span class="chat-model-pill">
-                        {{ $modelName ?: 'Groq' }}
+                        {{ $modelName ?: 'GPT' }}
                     </span>
 
                     <span
@@ -3106,44 +3108,40 @@
                         <div class="ai-welcome-mark" aria-hidden="true">M</div>
                     </div>
 
-                    <h1>Waar kan ik je mee helpen?</h1>
+                    <h1>{{ __('Waarmee kan ik je helpen?') }}</h1>
 
-                    <p>
-                        Praat met Mashal AI, upload foto's of documenten, laat informatie
-                        uitleggen en laat Mashal AI wanneer nodig live op internet zoeken of
-                        berekeningen uitvoeren. Live Voice ondersteunt Nederlands, English en اردو.
-                    </p>
+                    <p>{{ __('Stel een vraag, maak iets nieuws of voeg een bestand toe.') }}</p>
 
                     <div class="ai-suggestions">
                         <button type="button" class="ai-suggestion" data-prompt="Leg dit document duidelijk voor mij uit.">
-                            <strong>Document begrijpen</strong>
-                            <span>Upload PDF, Word, Excel of PowerPoint en vraag wat het betekent.</span>
+                            <strong>{{ __('Document begrijpen') }}</strong>
+                            <span>{{ __('Upload PDF, Word, Excel of PowerPoint en vraag wat het betekent.') }}</span>
                         </button>
 
                         <button type="button" class="ai-suggestion" data-prompt="Analyseer deze afbeelding en beschrijf alles wat belangrijk is.">
-                            <strong>Afbeelding analyseren</strong>
-                            <span>Stuur JPG, PNG of WEBP en laat tekst en details uitlezen.</span>
+                            <strong>{{ __('Afbeelding analyseren') }}</strong>
+                            <span>{{ __('Stuur JPG, PNG of WEBP en laat tekst en details uitlezen.') }}</span>
                         </button>
 
                         <button type="button" class="ai-suggestion" data-prompt="Help me stap voor stap met mijn vraag.">
-                            <strong>Stap voor stap helpen</strong>
-                            <span>Vraag uitleg, code, planning of praktisch advies.</span>
+                            <strong>{{ __('Stap voor stap helpen') }}</strong>
+                            <span>{{ __('Vraag uitleg, code, planning of praktisch advies.') }}</span>
                         </button>
 
                         <button type="button" class="ai-suggestion" data-prompt="Vat dit kort en duidelijk samen.">
-                            <strong>Samenvatten</strong>
-                            <span>Maak lange tekst of documenten snel begrijpelijk.</span>
+                            <strong>{{ __('Samenvatten') }}</strong>
+                            <span>{{ __('Maak lange tekst of documenten snel begrijpelijk.') }}</span>
                         </button>
 
 
                         <button type="button" class="ai-suggestion" data-prompt="Zoek dit op internet en geef mij de nieuwste betrouwbare informatie met bronnen.">
-                            <strong>Internet zoeken</strong>
-                            <span>Actuele informatie zoeken en bronnen bij het antwoord tonen.</span>
+                            <strong>{{ __('Internet zoeken') }}</strong>
+                            <span>{{ __('Actuele informatie zoeken en bronnen bij het antwoord tonen.') }}</span>
                         </button>
 
                         <button type="button" class="ai-suggestion" data-prompt="Onderzoek dit uitgebreid, vergelijk meerdere bronnen en geef een duidelijke conclusie.">
-                            <strong>Deep Research</strong>
-                            <span>Meerdere webbronnen vergelijken en een onderbouwd antwoord maken.</span>
+                            <strong>{{ __('Deep Research') }}</strong>
+                            <span>{{ __('Meerdere webbronnen vergelijken en een onderbouwd antwoord maken.') }}</span>
                         </button>
                     </div>
                 </div>
@@ -3164,6 +3162,20 @@
 
         <div class="composer-shell">
             <div class="mashal-ai-composer">
+
+                <div class="ai-workspace-tools" role="group" aria-label="{{ __('AI-functies') }}">
+                    <span class="ai-workspace-tools-label">{{ __('Gereedschap') }}</span>
+                    <button class="ai-workspace-mode" type="button" data-ai-quick-mode="auto" aria-pressed="true">{{ __('Auto') }}</button>
+                    <button class="ai-workspace-mode" type="button" data-ai-quick-mode="web" aria-pressed="false">{{ __('Internet') }}</button>
+                    <button class="ai-workspace-mode" type="button" data-ai-quick-mode="research" aria-pressed="false">{{ __('Research') }}</button>
+                    <button class="ai-workspace-mode" type="button" data-ai-quick-mode="code" aria-pressed="false">{{ __('Code') }}</button>
+                    <button class="ai-workspace-mode" type="button" data-ai-quick-mode="plain" aria-pressed="false">{{ __('Alleen chat') }}</button>
+                </div>
+                @if (! $chatConfigured)
+                <div class="ai-chat-setup-note" role="status">
+                    Mashal AI wacht op de serverkoppeling. De beheerder moet de OpenAI API-sleutel instellen in Railway voordat berichten verstuurd kunnen worden.
+                </div>
+                @endif
                 <div
                     id="ai-error"
                     class="ai-error"
@@ -3177,12 +3189,40 @@
                     ></div>
 
                     <div class="ai-input-wrap">
+                        <div class="ai-attach-menu" id="ai-attach-menu">
+                            <button
+                                class="ai-attach-toggle"
+                                type="button"
+                                id="ai-attach-toggle"
+                                aria-label="{{ __('Bestanden en AI-functies') }}"
+                                aria-controls="ai-attach-menu-panel"
+                                aria-expanded="false"
+                                title="{{ __('Bestanden en AI-functies') }}"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                            </button>
+                            <div class="ai-attach-menu-panel" id="ai-attach-menu-panel" hidden>
+                                <div class="ai-menu-label">{{ __('Toevoegen') }}</div>
+                                <button type="button" data-ai-menu-action="file">{{ __('Bestand of afbeelding toevoegen') }}</button>
+                                <button type="button" data-ai-menu-action="camera">{{ __('Foto maken') }}</button>
+                                <button type="button" data-ai-menu-action="voice">{{ __('Live praten') }}</button>
+                                <div class="ai-menu-divider" role="separator"></div>
+                                <div class="ai-menu-label">{{ __('AI-modus') }}</div>
+                                <button type="button" data-ai-quick-mode="auto" aria-pressed="true">{{ __('Automatisch') }}</button>
+                                <button type="button" data-ai-quick-mode="web" aria-pressed="false">{{ __('Zoeken op internet') }}</button>
+                                <button type="button" data-ai-quick-mode="research" aria-pressed="false">{{ __('Diepgaand onderzoek') }}</button>
+                                <button type="button" data-ai-quick-mode="code" aria-pressed="false">{{ __('Code en berekeningen') }}</button>
+                                <button type="button" data-ai-quick-mode="plain" aria-pressed="false">{{ __('Alleen chat') }}</button>
+                            </div>
+                        </div>
                         <textarea
                             id="ai-input"
                             class="ai-input"
                             rows="1"
                             maxlength="12000"
-                            placeholder="Stuur een bericht naar Mashal AI"
+                            placeholder="Vraag iets aan Mashal AI"
                             autocomplete="off"
                         ></textarea>
 
@@ -3197,7 +3237,7 @@
                                         <path d="M12 5v14M5 12h14"/>
                                     </svg>
 
-                                    <span class="label">Bestand</span>
+                                    <span class="label">{{ __('Bestand') }}</span>
                                 </label>
 
                                 <input
@@ -3218,7 +3258,7 @@
                                         <path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/>
                                         <circle cx="12" cy="13" r="3.2"/>
                                     </svg>
-                                    <span class="label">Camera</span>
+                                    <span class="label">{{ __('Camera') }}</span>
                                 </label>
 
                                 <input
@@ -3240,7 +3280,7 @@
                                         <rect x="9" y="3" width="6" height="12" rx="3"/>
                                         <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>
                                     </svg>
-                                    <span class="label">Live</span>
+                                    <span class="label">{{ __('Live') }}</span>
                                 </button>
 
 
@@ -3251,11 +3291,11 @@
                                         aria-label="AI modus"
                                         title="Kies hoe Mashal AI tools gebruikt"
                                     >
-                                        <option value="auto">✨ Auto</option>
-                                        <option value="web">🌐 Internet</option>
-                                        <option value="research">🔎 Research</option>
-                                        <option value="code">🧮 Code</option>
-                                        <option value="plain">💬 Alleen chat</option>
+                                        <option value="auto">{{ __('Auto') }}</option>
+                                        <option value="web">{{ __('Internet') }}</option>
+                                        <option value="research">{{ __('Research') }}</option>
+                                        <option value="code">{{ __('Code') }}</option>
+                                        <option value="plain">{{ __('Alleen chat') }}</option>
                                     </select>
                                 </div>
                             </div>
@@ -3289,7 +3329,7 @@
 
                 <div class="composer-note">
                     Mashal AI kan fouten maken. Controleer belangrijke informatie.
-                    Auto kan internet en veilige Python-berekeningen gebruiken wanneer nodig.
+                    Kies Internet of Code via de plusknop om extra AI-tools te gebruiken.
                     Max. {{ $maxChatFiles ?? 5 }} bestanden van {{ $maxChatFileMb ?? 10 }} MB.
                 </div>
             </div>
@@ -3305,7 +3345,7 @@
 >
     <div class="live-voice-top">
         <div class="live-voice-title">
-            Mashal AI <span>Live</span>
+            Mashal AI <span>{{ __('Live') }}</span>
         </div>
 
         <button
@@ -3313,7 +3353,7 @@
             class="voice-control"
             id="voice-type"
         >
-            ⌨ Typen
+            {{ __('⌨ Typen') }}
         </button>
     </div>
 
@@ -3329,15 +3369,15 @@
 
             <div class="live-voice-status" aria-live="polite">
                 <strong id="voice-status-title">
-                    Klaar
+                    {{ __('Klaar') }}
                 </strong>
 
                 <span id="voice-status-detail">
-                    Praat Nederlands, English of اردو.
+                    {{ __('Praat Nederlands, English of اردو.') }}
                 </span>
 
                 <div class="voice-device-hint" id="voice-device-hint">
-                    Op telefoon: houd je mediavolume aan en geef microfoontoegang.
+                    {{ __('Op telefoon: houd je mediavolume aan en geef microfoontoegang.') }}
                 </div>
             </div>
         </div>
@@ -3350,7 +3390,7 @@
             role="group"
             aria-label="Live Voice taal"
         >
-            <button type="button" class="voice-language-option active" data-voice-language="auto">🌐 Auto</button>
+            <button type="button" class="voice-language-option active" data-voice-language="auto">{{ __('🌐 Auto') }}</button>
             <button type="button" class="voice-language-option" data-voice-language="nl">NL</button>
             <button type="button" class="voice-language-option" data-voice-language="en">EN</button>
             <button type="button" class="voice-language-option" data-voice-language="ur">اردو</button>
@@ -3531,6 +3571,84 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         );
     }
+
+    const quickModeButtons = Array.from(
+        document.querySelectorAll('[data-ai-quick-mode]')
+    );
+
+    function syncQuickModeButtons() {
+        const current = currentAiMode();
+        quickModeButtons.forEach(function (button) {
+            button.setAttribute(
+                'aria-pressed',
+                String(button.dataset.aiQuickMode === current)
+            );
+        });
+    }
+
+    quickModeButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            const mode = button.dataset.aiQuickMode;
+            if (!aiModeSelect || !allowedAiModes.includes(mode)) {
+                return;
+            }
+            aiModeSelect.value = mode;
+            aiModeSelect.dispatchEvent(
+                new Event('change', { bubbles: true })
+            );
+        });
+    });
+
+    aiModeSelect?.addEventListener('change', syncQuickModeButtons);
+    syncQuickModeButtons();
+
+    // Keep the lightweight + menu on the public Mashal AI page,
+    // while reusing the existing attachment, camera and voice handlers.
+    const attachMenu = document.getElementById('ai-attach-menu');
+    const attachToggle = document.getElementById('ai-attach-toggle');
+    const attachPanel = document.getElementById('ai-attach-menu-panel');
+
+    function closeAttachMenu() {
+        if (!attachPanel || !attachToggle) return;
+        attachPanel.hidden = true;
+        attachToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    attachToggle?.addEventListener('click', function () {
+        if (!attachPanel) return;
+        const willOpen = attachPanel.hidden;
+        attachPanel.hidden = !willOpen;
+        attachToggle.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    attachPanel?.addEventListener('click', function (event) {
+        const button = event.target.closest('button');
+        if (!button) return;
+
+        const action = button.dataset.aiMenuAction;
+        if (action === 'file') {
+            closeAttachMenu();
+            fileInput?.click();
+        } else if (action === 'camera') {
+            closeAttachMenu();
+            cameraInput?.click();
+        } else if (action === 'voice') {
+            closeAttachMenu();
+            liveStartButton?.click();
+        } else if (button.dataset.aiQuickMode) {
+            closeAttachMenu();
+        }
+    });
+
+    document.addEventListener('pointerdown', function (event) {
+        if (attachMenu && !attachMenu.contains(event.target)) {
+            closeAttachMenu();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeAttachMenu();
+    });
 
     function aiModeStatusCopy(mode) {
         return {
@@ -5342,13 +5460,13 @@ document.addEventListener('DOMContentLoaded', function () {
             '<div class="ai-welcome-brand">'
             + '<div class="ai-welcome-mark" aria-hidden="true">M</div>'
             + '</div>'
-            + '<h1>Waar kan ik je mee helpen?</h1>'
-            + '<p>Praat met Mashal AI, upload foto\'s of documenten en laat ze uitleggen, samenvatten of analyseren. Live Voice ondersteunt Nederlands, English en اردو.</p>'
+            + '<h1>{{ __("Waarmee kan ik je helpen?") }}</h1>'
+            + '<p>{{ __("Stel een vraag, maak iets nieuws of voeg een bestand toe.") }}</p>'
             + '<div class="ai-suggestions">'
-            + '<button type="button" class="ai-suggestion" data-prompt="Leg dit document duidelijk voor mij uit."><strong>Document begrijpen</strong><span>Upload PDF, Word, Excel of PowerPoint en vraag wat het betekent.</span></button>'
-            + '<button type="button" class="ai-suggestion" data-prompt="Analyseer deze afbeelding en beschrijf alles wat belangrijk is."><strong>Afbeelding analyseren</strong><span>Stuur JPG, PNG of WEBP en laat tekst en details uitlezen.</span></button>'
-            + '<button type="button" class="ai-suggestion" data-prompt="Help me stap voor stap met mijn vraag."><strong>Stap voor stap helpen</strong><span>Vraag uitleg, code, planning of praktisch advies.</span></button>'
-            + '<button type="button" class="ai-suggestion" data-prompt="Vat dit kort en duidelijk samen."><strong>Samenvatten</strong><span>Maak lange tekst of documenten snel begrijpelijk.</span></button>'
+            + '<button type="button" class="ai-suggestion" data-prompt="Leg dit document duidelijk voor mij uit."><strong>{{ __("Document begrijpen") }}</strong><span>{{ __("Upload PDF, Word, Excel of PowerPoint en vraag wat het betekent.") }}</span></button>'
+            + '<button type="button" class="ai-suggestion" data-prompt="Analyseer deze afbeelding en beschrijf alles wat belangrijk is."><strong>{{ __("Afbeelding analyseren") }}</strong><span>{{ __("Stuur JPG, PNG of WEBP en laat tekst en details uitlezen.") }}</span></button>'
+            + '<button type="button" class="ai-suggestion" data-prompt="Help me stap voor stap met mijn vraag."><strong>{{ __("Stap voor stap helpen") }}</strong><span>{{ __("Vraag uitleg, code, planning of praktisch advies.") }}</span></button>'
+            + '<button type="button" class="ai-suggestion" data-prompt="Vat dit kort en duidelijk samen."><strong>{{ __("Samenvatten") }}</strong><span>{{ __("Maak lange tekst of documenten snel begrijpelijk.") }}</span></button>'
             + '</div>';
 
         return wrapper;
@@ -6628,7 +6746,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     })
                     .join(', ');
 
-            renderMessage(
+            const optimisticMessage = renderMessage(
                 'user',
                 visibleFileNames
                     ? (
@@ -6735,6 +6853,10 @@ document.addEventListener('DOMContentLoaded', function () {
                     response
                 );
 
+                if (response.status === 419) {
+                    throw new Error('Je sessie is verlopen. Vernieuw de pagina en probeer opnieuw. Je bericht blijft in het invoerveld staan.');
+                }
+
                 loading?.remove();
 
                 if (!response.ok || !payload.ok) {
@@ -6779,6 +6901,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 clearSelectedFiles();
             } catch (error) {
                 loading?.remove();
+
+                // Do not show a failed request as a real saved user message.
+                // Restore the draft and file selections so it can be retried.
+                optimisticMessage?.remove();
+                input.value = text;
+                autoResize();
+                if (!history.length && !messages.querySelector('.ai-welcome')) {
+                    messages.appendChild(buildWelcome());
+                }
 
                 if (error?.name === 'AbortError') {
                     setMobileStatus(

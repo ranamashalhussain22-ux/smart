@@ -12,13 +12,15 @@ use Symfony\Component\Process\Process;
 
 class TikTokVideoStatsService
 {
+    use TikTokFollowerLivecountsTrait;
+
     /**
      * How long one snapshot is considered fresh.
      *
      * Your frontend polls every 4 seconds, so only the first request
      * after this window refreshes TikTok. Other visitors reuse that snapshot.
      */
-    private const FRESH_MS = 1500;
+    private const FRESH_MS = 4500;
 
     /**
      * Keep the last successful snapshot longer than the fresh window.
@@ -29,7 +31,7 @@ class TikTokVideoStatsService
     /**
      * Prevent multiple visitors from refreshing the same video simultaneously.
      */
-    private const LOCK_SECONDS = 18;
+    private const LOCK_SECONDS = 30;
 
     private const ALLOWED_HOSTS = [
         'tiktok.com',
@@ -67,6 +69,394 @@ class TikTokVideoStatsService
             'video_id' => $videoId,
             'url' => $resolvedUrl,
         ];
+    }
+
+    public function resolveTikTokUsername(string $input): array
+    {
+        $value = trim($input);
+
+        if ($value === '') {
+            throw new RuntimeException('Vul een TikTok username of profiel-URL in.');
+        }
+
+        $username = null;
+
+        if (preg_match('~^https?://(?:www\.)?tiktok\.com/@([^/?#]+)~i', $value, $match)) {
+            $username = rawurldecode((string) $match[1]);
+        } else {
+            $username = ltrim($value, '@');
+        }
+
+        $username = trim((string) $username);
+
+        if (!preg_match('/^[A-Za-z0-9._]{1,24}$/', $username)) {
+            throw new RuntimeException('Gebruik een geldige TikTok username of profiel-URL.');
+        }
+
+        return [
+            'username' => $username,
+            'profile_url' => 'https://www.tiktok.com/@'.$username,
+        ];
+    }
+
+    /**
+     * Exact four counters shown on Livecounts' public TikTok counter page.
+     * We render the public page and read its visible Views/Likes/Comments/Shares
+     * cards after Livecounts' own browser-side data flow has completed.
+     */
+    /**
+     * Search TikTok accounts through the public Livecounts follower page.
+     * Its own JavaScript performs the provider request; we only capture the
+     * successful public search response and normalize it for our UI.
+     */
+    public function searchLiveFollowerUsers(string $query): array
+    {
+        $query = trim(ltrim($query, '@'));
+
+        if (mb_strlen($query) < 2 || mb_strlen($query) > 40) {
+            return [];
+        }
+
+        if (preg_match('/[\x00-\x1F\x7F]/u', $query)) {
+            throw new RuntimeException('Ongeldige TikTok zoekterm.');
+        }
+
+        $cacheKey = 'tiktok-live-follower:search:v3:'
+            .sha1(mb_strtolower($query));
+
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && $cached !== []) {
+            return $cached;
+        }
+
+        /*
+         * Same principle as the working video counter:
+         * open Livecounts' public page, let its own JavaScript perform the
+         * protected request, and capture the successful public response.
+         * Do NOT pre-hit tiktok.livecounts.io directly here; that extra
+         * request can rate-limit the Railway IP before the page itself runs.
+         */
+        $script = base_path('scripts/livecounts_follower_search.py');
+
+        if (!is_file($script)) {
+            throw new RuntimeException(
+                'scripts/livecounts_follower_search.py ontbreekt.'
+            );
+        }
+
+        $projectPython = base_path('.venv/bin/python');
+        $python = is_file($projectPython)
+            ? $projectPython
+            : (string) env('TIKTOK_PYTHON', '/opt/tiktok-venv/bin/python');
+
+        if (!is_file($python) && $python !== 'python3') {
+            $python = 'python3';
+        }
+
+        $process = new Process([
+            $python,
+            $script,
+            $query,
+        ]);
+        $process->setTimeout(38);
+        $process->setIdleTimeout(null);
+        $process->run();
+
+        $stdout = trim($process->getOutput());
+        $stderr = trim($process->getErrorOutput());
+        $payload = json_decode($stdout, true);
+
+        if (!$process->isSuccessful()) {
+            $message = is_array($payload)
+                ? (string) ($payload['message'] ?? 'Account zoeken faalde.')
+                : 'Account zoeken faalde.';
+
+            throw new RuntimeException(
+                $message
+                .' exit='.(string) $process->getExitCode()
+                .' stderr='.mb_substr($stderr, 0, 900)
+            );
+        }
+
+        if (!is_array($payload) || ($payload['success'] ?? false) !== true) {
+            throw new RuntimeException(
+                is_array($payload)
+                    ? (string) ($payload['message'] ?? 'Account zoeken gaf success=false.')
+                    : 'Account zoeken gaf geen geldige JSON terug.'
+            );
+        }
+
+        $results = $payload['results'] ?? [];
+        if (!is_array($results)) {
+            return [];
+        }
+
+        $normalized = $this->normalizeLiveFollowerSearchResults([
+            'userData' => $results,
+        ]);
+
+        // Never cache an empty/failed search. A temporary provider delay
+        // should not make that query look empty for the next minute.
+        if ($normalized !== []) {
+            Cache::put($cacheKey, $normalized, now()->addMinutes(5));
+        }
+
+        return $normalized;
+    }
+
+    private function normalizeLiveFollowerSearchResults(array $payload): array
+    {
+        $items = $payload['userData']
+            ?? $payload['users']
+            ?? $payload['results']
+            ?? $payload['items']
+            ?? $payload['data']
+            ?? [];
+
+        if (is_array($items) && isset($items['userData']) && is_array($items['userData'])) {
+            $items = $items['userData'];
+        } elseif (is_array($items) && isset($items['users']) && is_array($items['users'])) {
+            $items = $items['users'];
+        } elseif (is_array($items) && isset($items['results']) && is_array($items['results'])) {
+            $items = $items['results'];
+        }
+
+        if (!is_array($items)) {
+            return [];
+        }
+
+        $normalized = [];
+        $seen = [];
+
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $username = trim((string) (
+                $item['id']
+                ?? $item['uniqueId']
+                ?? $item['unique_id']
+                ?? $item['handle']
+                ?? $item['username']
+                ?? ''
+            ));
+            $username = ltrim($username, '@');
+
+            if (
+                $username === ''
+                || !preg_match('/^[A-Za-z0-9._]{1,24}$/', $username)
+            ) {
+                continue;
+            }
+
+            $key = mb_strtolower($username);
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+
+            $displayName = trim((string) (
+                $item['display_name']
+                ?? $item['displayName']
+                ?? $item['nickname']
+                ?? (
+                    isset($item['id'])
+                        ? ($item['username'] ?? $username)
+                        : $username
+                )
+            ));
+
+            $avatarUrl = $item['avatar']
+                ?? $item['avatarUrl']
+                ?? $item['avatar_url']
+                ?? $item['thumbnail']
+                ?? $item['picture']
+                ?? null;
+
+            $userId = $item['userId']
+                ?? $item['user_id']
+                ?? $item['uid']
+                ?? null;
+
+            $normalized[] = [
+                'user_id' => $userId !== null ? (string) $userId : null,
+                'username' => $username,
+                'display_name' => $displayName !== '' ? $displayName : $username,
+                'avatar_url' => is_string($avatarUrl) && $avatarUrl !== ''
+                    ? $avatarUrl
+                    : null,
+                'verified' => (bool) ($item['verified'] ?? false),
+            ];
+
+            if (count($normalized) >= 8) {
+                break;
+            }
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Exact four public counters used by the TikTok follower dashboard.
+     */
+    public function getLiveFollowerCardStats(string $username): array
+    {
+        $resolved = $this->resolveTikTokUsername($username);
+        $username = (string) $resolved['username'];
+
+        $cacheKey = 'tiktok-live-follower:cards:v1:'.strtolower($username);
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $lockKey = 'tiktok-live-follower:cards-lock:v1:'.strtolower($username);
+        $lock = Cache::lock($lockKey, 35);
+
+        if (!$lock->get()) {
+            for ($attempt = 0; $attempt < 80; $attempt++) {
+                usleep(250000);
+                $cached = Cache::get($cacheKey);
+
+                if (is_array($cached)) {
+                    return $cached;
+                }
+            }
+
+            throw new RuntimeException(
+                'Follower refresh draait al maar leverde nog geen snapshot.'
+            );
+        }
+
+        try {
+            $cached = Cache::get($cacheKey);
+
+            if (is_array($cached)) {
+                return $cached;
+            }
+
+            $stats = $this->fetchViaLivecountsFollowerRenderedPage($username);
+
+            foreach (['followers', 'likes', 'following', 'videos'] as $key) {
+                if (!array_key_exists($key, $stats) || $stats[$key] === null) {
+                    throw new RuntimeException('Follower counter mist teller: '.$key);
+                }
+            }
+
+            Cache::put($cacheKey, $stats, now()->addSeconds(15));
+
+            return $stats;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    public function getLivecountsCardStats(string $videoId): array
+    {
+        if (!preg_match('/^\\d{10,30}$/', $videoId)) {
+            throw new RuntimeException('Ongeldig TikTok video-ID.');
+        }
+
+        $cacheKey = 'tiktok-live-count:livecounts-cards:v1:'.$videoId;
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $lockKey = 'tiktok-live-count:livecounts-cards-lock:v1:'.$videoId;
+        $lock = Cache::lock($lockKey, 40);
+
+        if (!$lock->get()) {
+            for ($attempt = 0; $attempt < 80; $attempt++) {
+                usleep(250000);
+                $cached = Cache::get($cacheKey);
+                if (is_array($cached)) {
+                    return $cached;
+                }
+            }
+
+            throw new RuntimeException(
+                'Livecounts refresh draait al maar leverde nog geen snapshot.'
+            );
+        }
+
+        try {
+            $cached = Cache::get($cacheKey);
+            if (is_array($cached)) {
+                return $cached;
+            }
+
+            // Use the provider page's own browser-side data flow.
+            // Do not pre-hit the public stats endpoint directly here: that
+            // extra request can trigger HTTP 429 rate limits.
+            $stats = $this->fetchViaLivecountsRenderedPage($videoId);
+
+            if (!is_array($stats)) {
+                throw new RuntimeException(
+                    'Livecounts leverde geen tellerdata.'
+                );
+            }
+
+            foreach (['views', 'likes', 'comments', 'shares'] as $key) {
+                if (!array_key_exists($key, $stats) || $stats[$key] === null) {
+                    throw new RuntimeException(
+                        'Livecounts mist teller: '.$key
+                    );
+                }
+            }
+
+            Cache::put($cacheKey, $stats, now()->addSeconds(5));
+
+            return $stats;
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * Supplemental public TikTok data used next to the direct Livecounts embed.
+     * Livecounts itself supplies Views/Likes/Comments/Shares inside its iframe.
+     * TikTok's public video page is used here only for fields Livecounts does
+     * not expose in that embed, such as collectCount / Favorites.
+     */
+    public function getSupplementalTikTokStats(
+        string $videoUrl,
+        string $videoId
+    ): array {
+        $resolved = $this->resolveVideo($videoUrl);
+
+        if ((string) $resolved['video_id'] !== (string) $videoId) {
+            throw new RuntimeException('De TikTok-link hoort niet bij deze video.');
+        }
+
+        $cacheKey = 'tiktok-live-count:supplemental:v1:'.$videoId;
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $video = $this->fetchVideoObjectFromPublicPage(
+            $this->canonicalVideoPageUrl($resolved['url']),
+            $videoId
+        );
+
+        if (!is_array($video)) {
+            throw new RuntimeException(
+                'TikTok publieke videodata bevatte geen aanvullende statistieken.'
+            );
+        }
+
+        $stats = $this->normalizeVideoObject($video);
+        $stats['source'] = 'tiktok-public-video-page';
+        $stats['precision'] = 'raw_integer';
+
+        Cache::put($cacheKey, $stats, now()->addSeconds(15));
+
+        return $stats;
     }
 
     /**
@@ -147,10 +537,11 @@ class TikTokVideoStatsService
         }
 
         /*
-         * First-ever request and somebody else owns the refresh lock.
-         * Wait briefly for their snapshot instead of sending another TikTok fetch.
+         * First-ever request and another worker owns the refresh lock.
+         * The Livecounts Chromium render can take 10-20 seconds on a cold
+         * Railway container. Wait for that worker instead of failing after 2s.
          */
-        for ($attempt = 0; $attempt < 8; $attempt++) {
+        for ($attempt = 0; $attempt < 96; $attempt++) {
             usleep(250000);
 
             $snapshot = Cache::get($cacheKey);
@@ -160,8 +551,44 @@ class TikTokVideoStatsService
             }
         }
 
+        /*
+         * Recovery path: the previous worker may have crashed while holding
+         * the lock. After ~24s, try once more to become the refresher.
+         */
+        $recoveryLock = Cache::lock($lockKey, self::LOCK_SECONDS);
+
+        if ($recoveryLock->get()) {
+            try {
+                $snapshot = Cache::get($cacheKey);
+
+                if ($this->isUsableSnapshot($snapshot)) {
+                    return $this->snapshotResult($snapshot, false);
+                }
+
+                $stats = $this->fetchFreshTikTokStats(
+                    $resolved['url'],
+                    $videoId
+                );
+
+                $snapshot = [
+                    'stats' => $stats,
+                    'fetched_at_ms' => $this->nowMs(),
+                ];
+
+                Cache::put(
+                    $cacheKey,
+                    $snapshot,
+                    now()->addSeconds(self::SNAPSHOT_TTL_SECONDS)
+                );
+
+                return $this->snapshotResult($snapshot, true);
+            } finally {
+                $recoveryLock->release();
+            }
+        }
+
         throw new RuntimeException(
-            'De eerste TikTok Live Count snapshot wordt nog opgehaald. Probeer opnieuw.'
+            'Livecounts refresh is nog bezig en heeft na 24 seconden nog geen snapshot opgeleverd.'
         );
     }
 
@@ -174,20 +601,610 @@ class TikTokVideoStatsService
         string $videoUrl,
         string $videoId
     ): array {
-        // DEBUG BUILD: test the browser-impersonation path directly so its
-        // exact failure is visible in the JSON endpoint.
-        $result = $this->fetchViaBrowserImpersonation(
-            $this->canonicalVideoPageUrl($videoUrl),
-            $videoId
-        );
+        $errors = [];
 
-        if ($result === null) {
+        /*
+         * Provider 1: render Livecounts' official TikTok embed in Chromium,
+         * wait for its JavaScript counters, then read the visible
+         * Views/Likes/Comments/Shares values from the rendered DOM.
+         */
+        try {
+            $livecountsRendered = $this->fetchViaLivecountsRenderedPage($videoId);
+
+            if ($livecountsRendered !== null) {
+                return $livecountsRendered;
+            }
+        } catch (Throwable $e) {
+            $errors[] = 'livecounts-rendered-page: '.$e->getMessage();
+        }
+
+        /*
+         * Provider 2: static HTML fallback for Livecounts. This may only contain
+         * placeholders, but it is cheap and harmless to try.
+         */
+        try {
+            $livecountsPage = $this->fetchViaLivecountsPage($videoId);
+
+            if ($livecountsPage !== null) {
+                return $livecountsPage;
+            }
+        } catch (Throwable $e) {
+            $errors[] = 'livecounts-page: '.$e->getMessage();
+        }
+
+        /*
+         * Provider 3: normal request to Livecounts' public stats endpoint.
+         * No challenge/auth bypass is attempted here.
+         */
+        try {
+            $livecounts = $this->fetchViaLivecounts($videoId);
+
+            if ($livecounts !== null) {
+                return $livecounts;
+            }
+        } catch (Throwable $e) {
+            $errors[] = 'livecounts-endpoint: '.$e->getMessage();
+        }
+
+        /*
+         * Livecounts is intentionally required for this dashboard.
+         * Do not silently substitute rounded TikTok/yt-dlp data: if all
+         * Livecounts paths fail, surface the provider errors to the frontend.
+         */
+        throw new RuntimeException(
+            'TIKTOK_DEBUG:'.json_encode([
+                'stage' => 'all_providers_failed',
+                'message' => 'Livecounts kon geen bruikbare live data leveren.',
+                'provider_errors' => $errors,
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        );
+    }
+
+    private function fetchViaLivecountsFollowerRenderedPage(string $username): array
+    {
+        $script = base_path('scripts/livecounts_follower_browser_fetch.py');
+
+        if (!is_file($script)) {
             throw new RuntimeException(
-                'TIKTOK_DEBUG:{"stage":"empty_result","message":"Python-helper gaf geen resultaat terug."}'
+                'scripts/livecounts_follower_browser_fetch.py ontbreekt.'
             );
         }
 
-        return $result;
+        $projectPython = base_path('.venv/bin/python');
+        $python = is_file($projectPython)
+            ? $projectPython
+            : (string) env('TIKTOK_PYTHON', '/opt/tiktok-venv/bin/python');
+
+        if (!is_file($python) && $python !== 'python3') {
+            $python = 'python3';
+        }
+
+        $process = new Process([
+            $python,
+            $script,
+            $username,
+        ]);
+        $process->setTimeout(28);
+        $process->setIdleTimeout(null);
+        $process->run();
+
+        $stdout = trim($process->getOutput());
+        $stderr = trim($process->getErrorOutput());
+        $payload = json_decode($stdout, true);
+
+        if (!$process->isSuccessful()) {
+            $message = is_array($payload)
+                ? (string) ($payload['message'] ?? 'Follower browser helper faalde.')
+                : 'Follower browser helper faalde.';
+
+            throw new RuntimeException(
+                $message
+                .' exit='.(string) $process->getExitCode()
+                .' stderr='.mb_substr($stderr, 0, 1200)
+            );
+        }
+
+        if (!is_array($payload) || ($payload['success'] ?? false) !== true) {
+            throw new RuntimeException(
+                is_array($payload)
+                    ? (string) ($payload['message'] ?? 'Follower browser helper gaf success=false.')
+                    : 'Follower browser helper gaf geen geldige JSON terug.'
+            );
+        }
+
+        $stats = $payload['stats'] ?? null;
+
+        if (!is_array($stats)) {
+            throw new RuntimeException('Follower browser helper bevatte geen stats.');
+        }
+
+        return [
+            'followers' => $this->toInt($stats['followers'] ?? null),
+            'likes' => $this->toInt($stats['likes'] ?? null),
+            'following' => $this->toInt($stats['following'] ?? null),
+            'videos' => $this->toInt($stats['videos'] ?? null),
+            'username' => $username,
+            'display_name' => $payload['display_name'] ?? null,
+            'avatar_url' => $payload['avatar_url'] ?? null,
+            'source' => $payload['source'] ?? 'livecounts-follower-public-page-rendered',
+            'precision' => 'raw_integer',
+            '_debug' => $payload['debug'] ?? [
+                'provider' => 'livecounts-follower-rendered-page',
+            ],
+        ];
+    }
+
+    private function fetchViaLivecountsRenderedPage(string $videoId): ?array
+    {
+        $script = base_path('scripts/livecounts_browser_fetch.py');
+
+        if (!is_file($script)) {
+            throw new RuntimeException(
+                'scripts/livecounts_browser_fetch.py ontbreekt.'
+            );
+        }
+
+        $projectPython = base_path('.venv/bin/python');
+        $python = (string) env(
+            'TIKTOK_PYTHON',
+            is_file($projectPython)
+                ? $projectPython
+                : '/opt/tiktok-venv/bin/python'
+        );
+
+        if (!is_file($python) && $python !== 'python3') {
+            $python = 'python3';
+        }
+
+        $process = new Process([
+            $python,
+            $script,
+            $videoId,
+        ]);
+        $process->setTimeout(34);
+        $process->setIdleTimeout(null);
+
+        $process->run();
+
+        $stdout = trim($process->getOutput());
+        $stderr = trim($process->getErrorOutput());
+        $payload = json_decode($stdout, true);
+
+        if (!$process->isSuccessful()) {
+            $message = is_array($payload)
+                ? (string) ($payload['message'] ?? 'Livecounts browser helper faalde.')
+                : 'Livecounts browser helper faalde.';
+
+            throw new RuntimeException(
+                $message
+                .' exit='.(string) $process->getExitCode()
+                .' stderr='.mb_substr($stderr, 0, 1200)
+            );
+        }
+
+        if (!is_array($payload) || ($payload['success'] ?? false) !== true) {
+            throw new RuntimeException(
+                is_array($payload)
+                    ? (string) ($payload['message'] ?? 'Livecounts browser helper gaf success=false.')
+                    : 'Livecounts browser helper gaf geen geldige JSON terug.'
+            );
+        }
+
+        $stats = $payload['stats'] ?? null;
+
+        if (!is_array($stats)) {
+            throw new RuntimeException(
+                'Livecounts browser helper bevatte geen stats.'
+            );
+        }
+
+        $views = $this->toInt($stats['views'] ?? null);
+        $likes = $this->toInt($stats['likes'] ?? null);
+        $comments = $this->toInt($stats['comments'] ?? null);
+        $shares = $this->toInt($stats['shares'] ?? null);
+        $favorites = $this->toInt(
+            $stats['favorites']
+            ?? $stats['favoriteCount']
+            ?? $stats['collectCount']
+            ?? null
+        );
+
+        if (
+            $views === null
+            && $likes === null
+            && $comments === null
+            && $shares === null
+            && $favorites === null
+        ) {
+            throw new RuntimeException(
+                'Livecounts gerenderde pagina bevatte geen counters.'
+            );
+        }
+
+        return [
+            'views' => $views,
+            'likes' => $likes,
+            'comments' => $comments,
+            'shares' => $shares,
+            'favorites' => $favorites,
+            'author_name' => $payload['author_name'] ?? null,
+            'title' => $payload['title'] ?? null,
+            'thumbnail_url' => $payload['thumbnail_url'] ?? null,
+            'source' => $payload['source'] ?? 'livecounts-public-page-rendered',
+            'precision' => 'raw_integer',
+            '_debug' => $payload['debug'] ?? [
+                'provider' => 'livecounts-rendered-page',
+            ],
+        ];
+    }
+
+    private function fetchViaLivecountsPage(string $videoId): ?array
+    {
+        $url = 'https://livecounts.io/tiktok-live-view-counter/'
+            .rawurlencode($videoId);
+
+        $response = Http::withHeaders([
+            'Accept' =>
+                'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language' => 'en-US,en;q=0.9,nl;q=0.7',
+            'User-Agent' =>
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                .'AppleWebKit/537.36 (KHTML, like Gecko) '
+                .'Chrome/141.0.0.0 Safari/537.36',
+            'Cache-Control' => 'no-cache, no-store, max-age=0',
+            'Pragma' => 'no-cache',
+        ])
+            ->connectTimeout(6)
+            ->timeout(12)
+            ->retry(1, 300, throw: false)
+            ->get($url, [
+                '_mashal_live' => $this->nowMs(),
+            ]);
+
+        if (!$response->successful()) {
+            throw new RuntimeException(
+                'Livecounts pagina HTTP '.$response->status()
+            );
+        }
+
+        $html = (string) $response->body();
+
+        if (trim($html) === '') {
+            throw new RuntimeException('Livecounts pagina was leeg.');
+        }
+
+        /*
+         * Next/React may serialize page data with normal quotes, escaped quotes
+         * or HTML entities. Normalize those representations before scanning.
+         */
+        $searchable = html_entity_decode(
+            $html,
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8'
+        );
+        $searchable = str_replace(
+            ['\\\"', '\\"', '\\u0022', '\u0022'],
+            '"',
+            $searchable
+        );
+
+        $views = $this->extractLivecountsCounter(
+            $searchable,
+            ['viewCount', 'views', 'view_count']
+        );
+        $likes = $this->extractLivecountsCounter(
+            $searchable,
+            ['likeCount', 'likes', 'like_count']
+        );
+        $comments = $this->extractLivecountsCounter(
+            $searchable,
+            ['commentCount', 'comments', 'comment_count']
+        );
+        $shares = $this->extractLivecountsCounter(
+            $searchable,
+            ['shareCount', 'shares', 'share_count']
+        );
+        $favorites = $this->extractLivecountsCounter(
+            $searchable,
+            [
+                'favoriteCount',
+                'favorites',
+                'favouriteCount',
+                'collectCount',
+                'collect_count',
+            ]
+        );
+
+        /*
+         * Some Livecounts rendering code maps the four TikTok values into
+         * followerCount + bottomOdos [likes, comments, shares].
+         */
+        if ($views === null) {
+            $views = $this->extractLivecountsCounter(
+                $searchable,
+                ['followerCount']
+            );
+        }
+
+        if (
+            ($likes === null || $comments === null || $shares === null)
+            && preg_match(
+                '/["\']bottomOdos["\']\s*:\s*\[\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]/i',
+                $searchable,
+                $bottom
+            )
+        ) {
+            $likes ??= (int) $bottom[1];
+            $comments ??= (int) $bottom[2];
+            $shares ??= (int) $bottom[3];
+        }
+
+        if (
+            $views === null
+            && $likes === null
+            && $comments === null
+            && $shares === null
+            && $favorites === null
+        ) {
+            throw new RuntimeException(
+                'Livecounts pagina bevatte geen server-rendered counters.'
+            );
+        }
+
+        if (
+            (int) ($views ?? 0) === 0
+            && (int) ($likes ?? 0) === 0
+            && (int) ($comments ?? 0) === 0
+            && (int) ($shares ?? 0) === 0
+            && (int) ($favorites ?? 0) === 0
+        ) {
+            throw new RuntimeException(
+                'Livecounts statische pagina bevat alleen 0-placeholders.'
+            );
+        }
+
+        $title = null;
+        $thumbnailUrl = null;
+
+        if (preg_match(
+            '/<meta\s+property=["\']og:title["\']\s+content=["\']([^"\']+)["\']/i',
+            $html,
+            $match
+        )) {
+            $title = html_entity_decode(
+                $match[1],
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8'
+            );
+        }
+
+        if (preg_match(
+            '/<meta\s+property=["\']og:image["\']\s+content=["\']([^"\']+)["\']/i',
+            $html,
+            $match
+        )) {
+            $thumbnailUrl = html_entity_decode(
+                $match[1],
+                ENT_QUOTES | ENT_HTML5,
+                'UTF-8'
+            );
+        }
+
+        return [
+            'views' => $views,
+            'likes' => $likes,
+            'comments' => $comments,
+            'shares' => $shares,
+            'favorites' => $favorites,
+            'author_name' => null,
+            'title' => $title,
+            'thumbnail_url' => $thumbnailUrl,
+            'source' => 'livecounts-public-page',
+            'precision' => 'raw_integer',
+            '_debug' => [
+                'provider' => 'livecounts-page',
+                'http_status' => $response->status(),
+                'endpoint' => 'livecounts.io/tiktok-live-view-counter/{videoId}',
+                'html_length' => strlen($html),
+                'found' => [
+                    'views' => $views !== null,
+                    'likes' => $likes !== null,
+                    'comments' => $comments !== null,
+                    'shares' => $shares !== null,
+                    'favorites' => $favorites !== null,
+                ],
+            ],
+        ];
+    }
+
+    private function extractLivecountsCounter(
+        string $text,
+        array $keys
+    ): ?int {
+        foreach ($keys as $key) {
+            $quoted = preg_quote($key, '/');
+
+            foreach ([
+                '/["\']'.$quoted.'["\']\s*:\s*["\']?(\d{1,20})["\']?/i',
+                '/\\?["\']'.$quoted.'\\?["\']\s*:\s*\\?["\']?(\d{1,20})/i',
+            ] as $pattern) {
+                if (preg_match($pattern, $text, $match)) {
+                    return (int) $match[1];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function fetchViaLivecounts(string $videoId): ?array
+    {
+        $url = 'https://tiktok.livecounts.io/video/stats/'.rawurlencode($videoId);
+
+        $response = Http::withHeaders([
+            'Accept' => 'application/json,text/plain,*/*',
+            'Origin' => 'https://livecounts.io',
+            'Referer' => 'https://livecounts.io/',
+            'User-Agent' =>
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                .'AppleWebKit/537.36 (KHTML, like Gecko) '
+                .'Chrome/141.0.0.0 Safari/537.36',
+            'Cache-Control' => 'no-cache, no-store, max-age=0',
+            'Pragma' => 'no-cache',
+        ])
+            ->connectTimeout(5)
+            ->timeout(10)
+            ->retry(1, 300, throw: false)
+            ->get($url, [
+                '_mashal_live' => $this->nowMs(),
+            ]);
+
+        if ($response->status() === 429) {
+            throw new RuntimeException('Livecounts rate limit (HTTP 429).');
+        }
+
+        if (!$response->successful()) {
+            throw new RuntimeException(
+                'Livecounts HTTP '.$response->status()
+            );
+        }
+
+        $data = $response->json();
+
+        if (!is_array($data)) {
+            throw new RuntimeException('Livecounts gaf geen geldige JSON terug.');
+        }
+
+        /*
+         * Livecounts has used more than one public response shape over time.
+         * Older public wrappers use viewCount/likeCount/commentCount/shareCount;
+         * newer responses have also been observed as views/likes/comments/shares.
+         * Accept both, plus a few harmless nesting variants.
+         */
+        $counterData = $data;
+        foreach (['data', 'stats', 'video'] as $container) {
+            if (isset($data[$container]) && is_array($data[$container])) {
+                $counterData = array_merge($counterData, $data[$container]);
+            }
+        }
+
+        $views = $this->toInt(
+            $counterData['views']
+            ?? $counterData['viewCount']
+            ?? $counterData['view_count']
+            ?? null
+        );
+        $likes = $this->toInt(
+            $counterData['likes']
+            ?? $counterData['likeCount']
+            ?? $counterData['like_count']
+            ?? null
+        );
+        $comments = $this->toInt(
+            $counterData['comments']
+            ?? $counterData['commentCount']
+            ?? $counterData['comment_count']
+            ?? null
+        );
+        $shares = $this->toInt(
+            $counterData['shares']
+            ?? $counterData['shareCount']
+            ?? $counterData['share_count']
+            ?? null
+        );
+        $favorites = $this->toInt(
+            $counterData['favorites']
+            ?? $counterData['favoriteCount']
+            ?? $counterData['favouriteCount']
+            ?? $counterData['collectCount']
+            ?? $counterData['collect_count']
+            ?? null
+        );
+
+        if (
+            $views === null
+            && $likes === null
+            && $comments === null
+            && $shares === null
+            && $favorites === null
+        ) {
+            throw new RuntimeException(
+                'Livecounts-response bevat geen bruikbare counters. Keys: '
+                .implode(',', array_slice(array_keys($data), 0, 25))
+            );
+        }
+
+        /*
+         * The older public wrapper also uses /video/data/{id} for metadata.
+         * Metadata is optional; counter delivery must still succeed if it fails.
+         */
+        $authorName = null;
+        $title = null;
+        $thumbnailUrl = null;
+
+        try {
+            $metaResponse = Http::withHeaders([
+                'Accept' => 'application/json,text/plain,*/*',
+                'Origin' => 'https://livecounts.io',
+                'Referer' => 'https://livecounts.io/',
+                'User-Agent' =>
+                    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                    .'AppleWebKit/537.36 (KHTML, like Gecko) '
+                    .'Chrome/141.0.0.0 Safari/537.36',
+                'Cache-Control' => 'no-cache, no-store, max-age=0',
+                'Pragma' => 'no-cache',
+            ])
+                ->connectTimeout(4)
+                ->timeout(7)
+                ->get(
+                    'https://tiktok.livecounts.io/video/data/'
+                    .rawurlencode($videoId)
+                );
+
+            if ($metaResponse->successful()) {
+                $meta = $metaResponse->json();
+
+                if (is_array($meta)) {
+                    $title = $meta['title'] ?? $meta['desc'] ?? null;
+                    $thumbnailUrl = $meta['cover'] ?? $meta['thumbnail'] ?? null;
+
+                    $author = $meta['author'] ?? null;
+                    if (is_array($author)) {
+                        $authorName = $author['id']
+                            ?? $author['username']
+                            ?? $author['uniqueId']
+                            ?? null;
+                    } elseif (is_string($author)) {
+                        $authorName = $author;
+                    }
+                }
+            }
+        } catch (Throwable $ignored) {
+            // Metadata is optional; stats remain usable.
+        }
+
+        return [
+            'views' => $views,
+            'likes' => $likes,
+            'comments' => $comments,
+            'shares' => $shares,
+            'favorites' => $favorites,
+            'author_name' => $authorName,
+            'title' => $title,
+            'thumbnail_url' => $thumbnailUrl,
+            'source' => 'livecounts-public-endpoint',
+            'precision' => 'raw_integer',
+            '_debug' => [
+                'provider' => 'livecounts',
+                'http_status' => $response->status(),
+                'endpoint' => 'tiktok.livecounts.io/video/stats/{videoId}',
+                'response_keys' => array_slice(array_keys($data), 0, 25),
+                'shape' => [
+                    'new_style' => isset($counterData['views']) || isset($counterData['likes']),
+                    'legacy_style' => isset($counterData['viewCount']) || isset($counterData['likeCount']),
+                ],
+            ],
+        ];
     }
 
     /**
@@ -212,11 +1229,18 @@ class TikTokVideoStatsService
             throw new RuntimeException('TIKTOK_DEBUG:'.json_encode($debug, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         }
 
-        $python = (string) env('TIKTOK_PYTHON', '/opt/tiktok-venv/bin/python');
+        $projectPython = base_path('.venv/bin/python');
+        $python = (string) env(
+            'TIKTOK_PYTHON',
+            is_file($projectPython) ? $projectPython : '/opt/tiktok-venv/bin/python'
+        );
+
         if (!is_file($python) && $python !== 'python3') {
             $python = 'python3';
         }
+
         $debug['python'] = $python;
+        $debug['project_venv_exists'] = is_file($projectPython);
 
         $process = new Process([$python, $script, $videoUrl, $videoId]);
         $process->setTimeout(25);
@@ -275,10 +1299,17 @@ class TikTokVideoStatsService
             'likes' => $this->toInt($stats['likes'] ?? null),
             'comments' => $this->toInt($stats['comments'] ?? null),
             'shares' => $this->toInt($stats['shares'] ?? null),
+            'favorites' => $this->toInt(
+                $stats['favorites']
+                ?? $stats['favoriteCount']
+                ?? $stats['collectCount']
+                ?? null
+            ),
             'author_name' => $payload['author_name'] ?? null,
             'title' => $payload['title'] ?? null,
             'thumbnail_url' => $payload['thumbnail_url'] ?? null,
-            'source' => 'tiktok-chrome-impersonation',
+            'source' => $payload['source'] ?? 'tiktok-public-html',
+            'precision' => $payload['precision'] ?? 'unknown',
             '_debug' => $payload['debug'] ?? $debug,
         ];
     }
@@ -467,6 +1498,10 @@ class TikTokVideoStatsService
                     $window,
                     ['shareCount', 'share_count']
                 ),
+                'collectCount' => $this->extractCounterFromText(
+                    $window,
+                    ['collectCount', 'collect_count', 'favoriteCount', 'favorites']
+                ),
             ];
 
             if (count(array_filter($stats, static fn ($v) => $v !== null)) >= 2) {
@@ -600,11 +1635,19 @@ class TikTokVideoStatsService
             $stats['share_count'] ?? null,
         ]);
 
+        $favorites = $this->firstInt([
+            $stats['collectCount'] ?? null,
+            $stats['collect_count'] ?? null,
+            $stats['favoriteCount'] ?? null,
+            $stats['favorites'] ?? null,
+        ]);
+
         if (
             $views === null
             && $likes === null
             && $comments === null
             && $shares === null
+            && $favorites === null
         ) {
             throw new RuntimeException(
                 'TikTok response bevatte geen bruikbare counters.'
@@ -635,6 +1678,7 @@ class TikTokVideoStatsService
             'likes' => $likes,
             'comments' => $comments,
             'shares' => $shares,
+            'favorites' => $favorites,
 
             'author_name' => $authorName,
 
