@@ -169,6 +169,18 @@
         <p role="alert" style="padding:12px;border:1px solid #f19c91;border-radius:12px;color:#ffab9d;">{{ $archiveError }}</p>
     @endif
 
+    @php
+        $liveVisibleAccounts = array_values(array_diff($accounts, ['leo_kitty', 'villanelle_l']));
+        $liveUploadAccounts = array_values(array_diff($accounts, ['leo_kitty']));
+        $liveStatusInitialData = [
+            'accounts' => array_values(array_unique(array_merge(
+                ['villanelle_l'],
+                array_diff($accounts, ['leo_kitty', 'villanelle_l'])
+            ))),
+            'statuses' => $statuses,
+        ];
+    @endphp
+
     <div class="live-react-root" id="live-status-react" data-status-url="{{ route('live.status') }}">
         <div class="live-status-grid">
             {{-- Pinned account card: keep villanelle_l visible even if the monitored list is changed later. --}}
@@ -204,17 +216,6 @@
             @endforeach
         </div>
     </div>
-    @php
-        $liveVisibleAccounts = array_values(array_diff($accounts, ['leo_kitty', 'villanelle_l']));
-        $liveUploadAccounts = array_values(array_diff($accounts, ['leo_kitty']));
-        $liveStatusInitialData = [
-            'accounts' => array_values(array_unique(array_merge(
-                ['villanelle_l'],
-                array_diff($accounts, ['leo_kitty', 'villanelle_l'])
-            ))),
-            'statuses' => $statuses,
-        ];
-    @endphp
     <script type="application/json" id="live-status-initial-data">@json($liveStatusInitialData)</script>
 
     <details class="live-capture">
