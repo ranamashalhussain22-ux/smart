@@ -45,47 +45,53 @@ function formatCheckedAt(value) {
 }
 
 function AnimatedNumber({ value }) {
-    const elementRef = useRef(null);
-    const odometerRef = useRef(null);
+    const numericValue = Math.max(0, Math.round(Number(value) || 0));
+    const formattedValue = numericValue.toLocaleString('en-US');
 
     useEffect(() => {
-        const element = elementRef.current;
-        const numericValue = Math.max(0, Math.round(Number(value) || 0));
-        if (!element) return;
+        if (document.getElementById('live-digit-roll-styles')) return;
 
-        element.setAttribute('aria-label', numericValue.toLocaleString('en-US'));
+        const style = document.createElement('style');
+        style.id = 'live-digit-roll-styles';
+        style.textContent = `
+            .live-digit-roll { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; }
+            .live-digit-roll__digit { position: relative; display: inline-block; height: 1em; line-height: 1em; overflow: hidden; vertical-align: bottom; }
+            .live-digit-roll__track { display: flex; flex-direction: column; line-height: 1em; transform: translateY(var(--digit-offset)); transition: transform 720ms cubic-bezier(.22,.75,.18,1); will-change: transform; }
+            .live-digit-roll__face { display: block; height: 1em; line-height: 1em; }
+            .live-digit-roll__separator { display: inline-block; line-height: 1em; }
+            @media (prefers-reduced-motion: reduce) { .live-digit-roll__track { transition: none; } }
+        `;
+        document.head.appendChild(style);
+    }, []);
 
-        if (!window.Odometer) {
-            element.textContent = numericValue.toLocaleString('en-US');
-            return;
+    const characters = Array.from(formattedValue, (character, index) => {
+        if (!/\\d/.test(character)) {
+            return React.createElement('span', {
+                className: 'live-digit-roll__separator',
+                key: `separator-${index}`,
+                'aria-hidden': 'true',
+            }, character);
         }
 
-        if (!odometerRef.current) {
-            element.textContent = '0';
-            odometerRef.current = new window.Odometer({
-                el: element,
-                value: 0,
-                format: '(,ddd)',
-                theme: 'minimal',
-                duration: 550,
-            });
-
-            window.requestAnimationFrame(() => {
-                window.requestAnimationFrame(() => {
-                    odometerRef.current?.update(numericValue);
-                });
-            });
-            return;
-        }
-
-        odometerRef.current.update(numericValue);
-    }, [value]);
+        const digit = Number(character);
+        return React.createElement('span', {
+            className: 'live-digit-roll__digit',
+            key: `digit-${index}`,
+            'aria-hidden': 'true',
+        }, React.createElement('span', {
+            className: 'live-digit-roll__track',
+            style: { '--digit-offset': `-${digit}em` },
+        }, ...Array.from({ length: 10 }, (_, number) => React.createElement('span', {
+            className: 'live-digit-roll__face',
+            key: number,
+        }, number))));
+    });
 
     return React.createElement('strong', {
-        ref: elementRef,
-        className: 'live-stat-number odometer',
-        'aria-live': 'off',
-    });
+        className: 'live-stat-number live-digit-roll',
+        'aria-label': numericValue.toLocaleString('nl-NL'),
+        role: 'img',
+    }, ...characters);
 }
 
 function AccountCard({ account, status }) {
