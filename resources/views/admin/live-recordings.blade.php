@@ -185,7 +185,7 @@
                     <a href="https://chaturbate.com/villanelle_l/" target="_blank" rel="noopener noreferrer" class="live-muted">Bekijk bronpagina ↗</a>
                 </div>
             </div>
-            @foreach(array_diff($accounts, ['leo_kitty', 'villanelle_l']) as $account)
+            @foreach($liveVisibleAccounts as $account)
                 <div class="live-status-box" data-live-account="{{ $account }}">
                     <div class="live-status-head">
                         <span class="live-avatar" aria-hidden="true">{{ strtoupper(substr(str_replace(['_', '-'], '', $account), 0, 2)) }}</span>
@@ -205,6 +205,8 @@
         </div>
     </div>
     @php
+        $liveVisibleAccounts = array_values(array_diff($accounts, ['leo_kitty', 'villanelle_l']));
+        $liveUploadAccounts = array_values(array_diff($accounts, ['leo_kitty']));
         $liveStatusInitialData = [
             'accounts' => array_values(array_unique(array_merge(
                 ['villanelle_l'],
@@ -231,7 +233,7 @@
         <form id="live-manual-upload">
             <label>Account
                 <select id="live-upload-account" required>
-                    @foreach(array_diff($accounts, ['leo_kitty']) as $account)
+                    @foreach($liveUploadAccounts as $account)
                         <option value="{{ $account }}" @selected($account === 'knock1knock')>{{ '@' . $account }}</option>
                     @endforeach
                 </select>
