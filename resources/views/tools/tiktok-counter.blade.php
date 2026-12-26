@@ -2423,16 +2423,15 @@
         var reels;
         var needsBuild;
         var fragment;
+        var digitPosition;
+        var oldReels;
+        var oldIndex;
         var i;
         var digit;
         var cell;
         var reel;
         var face;
-        var targetIndex;
-        var delta;
-        var currentIndex;
-        var currentDigit;
-        var nextIndex;
+        var state;
 
         if (!element || !isFinite(numericValue)) {
             return;
@@ -2456,12 +2455,14 @@
         element.classList.add('ttc-odometer');
         element.style.setProperty('--odo-duration', '720ms');
 
+        oldReels = element._mashalRollingDigits || [];
         needsBuild = !element._mashalRollingDigits
-            || element._mashalRollingDigits.length !== digits.length;
+            || oldReels.length !== digits.length;
 
         if (needsBuild) {
             fragment = document.createDocumentFragment();
             reels = [];
+            digitPosition = 0;
 
             for (i = 0; i < formatted.length; i += 1) {
                 if (formatted.charAt(i) < '0' || formatted.charAt(i) > '9') {
@@ -2472,89 +2473,106 @@
                     continue;
                 }
 
+                // Keep existing wheels aligned from the right. When a number
+                // gains a digit, only the newly added place starts at zero;
+                // the existing trailing digits keep their current positions.
+                oldIndex = oldReels.length - (digits.length - digitPosition);
+                state = oldIndex >= 0 && oldIndex < oldReels.length
+                    ? oldReels[oldIndex]
+                    : null;
+
                 cell = document.createElement('span');
                 cell.className = 'ttc-odo-digit';
                 cell.setAttribute('aria-hidden', 'true');
 
-                reel = document.createElement('span');
-                reel.className = 'ttc-odo-reel';
+                if (state) {
+                    reel = state.reel;
+                } else {
+                    reel = document.createElement('span');
+                    reel.className = 'ttc-odo-reel';
 
-                // Five cycles let each digit roll smoothly through 9 -> 0 and 0 -> 9.
-                for (var cycle = 0; cycle < 5; cycle += 1) {
-                    for (digit = 0; digit <= 9; digit += 1) {
-                        face = document.createElement('span');
-                        face.className = 'ttc-odo-number';
-                        face.textContent = String(digit);
-                        reel.appendChild(face);
+                    // Five cycles allow smooth rolling through 9 -> 0 and 0 -> 9.
+                    for (var cycle = 0; cycle < 5; cycle += 1) {
+                        for (digit = 0; digit <= 9; digit += 1) {
+                            face = document.createElement('span');
+                            face.className = 'ttc-odo-number';
+                            face.textContent = String(digit);
+                            reel.appendChild(face);
+                        }
                     }
+
+                    state = {
+                        reel: reel,
+                        currentDigit: 0,
+                        currentIndex: 20
+                    };
+                    reel.style.transition = 'none';
+                    reel.style.transform = 'translate3d(0, -20em, 0)';
                 }
 
                 cell.appendChild(reel);
                 fragment.appendChild(cell);
-                reels.push({
-                    reel: reel,
-                    currentDigit: 0,
-                    currentIndex: 20
-                });
+                reels.push(state);
+                digitPosition += 1;
             }
 
             element.replaceChildren(fragment);
             element._mashalRollingDigits = reels;
+        } else {
+            reels = oldReels;
+        }
 
-            // Begin each wheel at zero, then animate to its first received digit.
-            for (i = 0; i < reels.length; i += 1) {
-                reels[i].reel.style.transition = 'none';
-                reels[i].reel.style.transform = 'translate3d(0, -20em, 0)';
+        function rollDigit(reelState, nextDigit) {
+            var delta = nextDigit - reelState.currentDigit;
+            var currentIndex = reelState.currentIndex;
+            var nextIndex;
+
+            // Unchanged places stay perfectly still.
+            if (delta === 0) {
+                return;
             }
 
+            // Always take the shortest wheel path.
+            if (delta > 5) {
+                delta -= 10;
+            } else if (delta < -5) {
+                delta += 10;
+            }
+
+            nextIndex = currentIndex + delta;
+
+            // Re-center the invisible wheel before it reaches either end.
+            if (nextIndex < 10 || nextIndex > 40) {
+                currentIndex = 20 + reelState.currentDigit;
+                reelState.reel.style.transition = 'none';
+                reelState.reel.style.transform =
+                    'translate3d(0, -' + currentIndex + 'em, 0)';
+                reelState.currentIndex = currentIndex;
+
+                void reelState.reel.offsetHeight;
+                reelState.reel.style.transition = '';
+                nextIndex = currentIndex + delta;
+            }
+
+            reelState.reel.style.transform =
+                'translate3d(0, -' + nextIndex + 'em, 0)';
+            reelState.currentDigit = nextDigit;
+            reelState.currentIndex = nextIndex;
+        }
+
+        if (needsBuild) {
+            // Let the new DOM settle, then roll only places whose value changed.
             window.requestAnimationFrame(function () {
                 window.requestAnimationFrame(function () {
                     for (var index = 0; index < reels.length; index += 1) {
-                        targetIndex = 20 + Number(digits.charAt(index));
                         reels[index].reel.style.transition = '';
-                        reels[index].reel.style.transform =
-                            'translate3d(0, -' + targetIndex + 'em, 0)';
-                        reels[index].currentDigit = Number(digits.charAt(index));
-                        reels[index].currentIndex = targetIndex;
+                        rollDigit(reels[index], Number(digits.charAt(index)));
                     }
                 });
             });
         } else {
-            reels = element._mashalRollingDigits;
-
             for (i = 0; i < reels.length; i += 1) {
-                currentDigit = reels[i].currentDigit;
-                currentIndex = reels[i].currentIndex;
-                digit = Number(digits.charAt(i));
-
-                // Take the shortest wheel path; 9 -> 0 and 0 -> 9 roll naturally.
-                delta = digit - currentDigit;
-                if (delta > 5) {
-                    delta -= 10;
-                } else if (delta < -5) {
-                    delta += 10;
-                }
-
-                nextIndex = currentIndex + delta;
-
-                // Re-center the invisible wheel before it reaches either end.
-                if (nextIndex < 10 || nextIndex > 40) {
-                    currentIndex = 20 + currentDigit;
-                    reels[i].reel.style.transition = 'none';
-                    reels[i].reel.style.transform =
-                        'translate3d(0, -' + currentIndex + 'em, 0)';
-                    reels[i].currentIndex = currentIndex;
-                    nextIndex = currentIndex + delta;
-
-                    // Force the re-centering to apply before restoring the roll transition.
-                    void reels[i].reel.offsetHeight;
-                    reels[i].reel.style.transition = '';
-                }
-
-                reels[i].reel.style.transform =
-                    'translate3d(0, -' + nextIndex + 'em, 0)';
-                reels[i].currentDigit = digit;
-                reels[i].currentIndex = nextIndex;
+                rollDigit(reels[i], Number(digits.charAt(i)));
             }
         }
 
