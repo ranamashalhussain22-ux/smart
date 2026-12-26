@@ -10,28 +10,73 @@
         .live-head { padding: 28px; background: #11151d; border: 1px solid #303542; border-radius: 22px; margin-bottom: 24px; }
         .live-head h1 { margin: 0 0 7px; font-size: clamp(24px, 3vw, 38px); }
         .live-head p { color: #afb7c6; margin: 0; line-height: 1.65; }
-        .live-status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 18px 0 25px; }
-        .live-status-box { position: relative; min-height: 205px; display: flex; flex-direction: column; border: 1px solid rgba(129, 140, 161, .22); border-radius: 16px; padding: 16px; background: linear-gradient(145deg, rgba(28, 34, 48, .96), rgba(16, 20, 29, .98)); box-shadow: 0 14px 34px rgba(2, 6, 23, .14); overflow: hidden; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
-        .live-status-box::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, rgba(148, 163, 184, .6), transparent); opacity: .65; }
-        .live-status-box:hover { transform: translateY(-3px); border-color: rgba(129, 140, 161, .42); box-shadow: 0 18px 38px rgba(2, 6, 23, .24); }
+        .live-react-root { margin: 18px 0 25px; }
+        .live-status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin: 0 0 25px; }
+        .live-status-box { position: relative; min-height: 245px; display: flex; flex-direction: column; border: 1px solid rgba(129, 140, 161, .2); border-radius: 17px; padding: 17px; background: radial-gradient(ellipse at 100% 0%, rgba(52, 67, 94, .2), transparent 48%), linear-gradient(145deg, rgba(27, 33, 46, .98), rgba(15, 19, 28, .99)); box-shadow: 0 14px 34px rgba(2, 6, 23, .16), inset 0 1px rgba(255, 255, 255, .025); overflow: hidden; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+        .live-status-box::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, rgba(148, 163, 184, .54), transparent); opacity: .65; }
+        .live-status-box:hover { transform: translateY(-3px); border-color: rgba(129, 140, 161, .42); box-shadow: 0 20px 42px rgba(2, 6, 23, .28), inset 0 1px rgba(255, 255, 255, .04); }
         .live-status-box[data-status="live"]::before, .live-status-box[data-status="recording"]::before { background: linear-gradient(90deg, transparent, #55d59a, transparent); }
         .live-status-box[data-status="live"], .live-status-box[data-status="recording"] { border-color: rgba(85, 213, 154, .34); }
+        .live-status-box[data-status="uploading"]::before { background: linear-gradient(90deg, transparent, #82b8ff, transparent); }
+        .live-status-box[data-status="uploading"] { border-color: rgba(130, 184, 255, .32); }
         .live-status-box[data-status="error"]::before, .live-status-box[data-status="needs_setup"]::before { background: linear-gradient(90deg, transparent, #ef9a8a, transparent); }
-        .live-status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin-bottom: 14px; }
-        .live-avatar { width: 36px; height: 36px; flex: 0 0 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; background: linear-gradient(145deg, #263044, #171b26); border: 1px solid rgba(164, 174, 194, .18); color: #e8edf7; font-size: 13px; font-weight: 850; letter-spacing: -.02em; box-shadow: inset 0 1px rgba(255, 255, 255, .04); }
-        .live-status-box strong { display: block; margin: 0 0 7px; font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
-        .live-status-box small { display: block; color: #aab4c4; line-height: 1.55; }
-        .live-status-message { min-height: 40px; }
-        .live-status-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(129, 140, 161, .12); }
-        .live-status-footer .live-muted { display: inline-flex; align-items: center; min-height: 28px; color: #94a3b8; text-decoration: none; font-weight: 700; transition: color .16s ease; }
+        .live-status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 17px; }
+        .live-avatar { width: 40px; height: 40px; flex: 0 0 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 13px; background: linear-gradient(145deg, #35435c, #1a2030); border: 1px solid rgba(164, 174, 194, .2); color: #eef4ff; font-size: 13px; font-weight: 850; letter-spacing: -.02em; box-shadow: inset 0 1px rgba(255, 255, 255, .06), 0 5px 14px rgba(0, 0, 0, .14); }
+        .live-status-box strong { display: block; margin: 0; font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
+        .live-account-title { min-width: 0; }
+        .live-account-caption { display: block; margin-top: 4px; color: #748198; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .live-status-message { display: -webkit-box; min-height: 39px; margin: 12px 0; overflow: hidden; color: #aab4c4; font-size: 12px; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+        .live-card-details { display: grid; gap: 9px; margin-top: auto; padding: 11px 0; border-top: 1px solid rgba(129, 140, 161, .12); }
+        .live-card-detail { display: flex; min-width: 0; align-items: center; gap: 9px; }
+        .live-detail-icon { display: inline-flex; width: 24px; height: 24px; flex: 0 0 24px; align-items: center; justify-content: center; border-radius: 8px; background: rgba(148, 163, 184, .08); color: #9caac0; font-size: 14px; font-weight: 800; }
+        .live-card-detail > span:last-child { display: block; min-width: 0; }
+        .live-card-detail small { display: block; color: #748198; font-size: 10px; line-height: 1.35; }
+        .live-card-detail strong { display: block; overflow: hidden; margin-top: 2px; color: #cbd5e1; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+        .live-recording-detail .live-detail-icon { background: rgba(92, 214, 158, .1); color: #77dfaa; }
+        .live-status-footer { margin-top: 0; padding-top: 10px; border-top: 1px solid rgba(129, 140, 161, .12); }
+        .live-status-footer .live-muted { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; color: #aab7ca; font-size: 12px; font-weight: 700; text-decoration: none; transition: color .16s ease; }
         .live-status-footer .live-muted:hover { color: #dbeafe; }
-        .live-pill { font-size: 10px; line-height: 1; font-weight: 850; letter-spacing: .08em; padding: 7px 9px; border: 1px solid rgba(156, 163, 175, .38); border-radius: 999px; color: #cbd2df; background: rgba(148, 163, 184, .08); display: inline-flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
+        .live-pill { font-size: 9px; line-height: 1; font-weight: 850; letter-spacing: .08em; padding: 7px 9px; border: 1px solid rgba(156, 163, 175, .38); border-radius: 999px; color: #cbd2df; background: rgba(148, 163, 184, .08); display: inline-flex; align-items: center; gap: 6px; margin: 0; white-space: nowrap; }
         .live-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #9aa3b2; box-shadow: 0 0 0 3px rgba(154, 163, 178, .08); }
         .live-pill.recording, .live-pill.live { border-color: rgba(92, 214, 158, .42); color: #86efbd; background: rgba(92, 214, 158, .08); }
         .live-pill.recording::before, .live-pill.live::before { background: #5cd69e; box-shadow: 0 0 0 3px rgba(92, 214, 158, .12); }
+        .live-pill.uploading { border-color: rgba(130, 184, 255, .38); color: #a9ccff; background: rgba(130, 184, 255, .08); }
+        .live-pill.uploading::before { background: #82b8ff; box-shadow: 0 0 0 3px rgba(130, 184, 255, .11); }
         .live-pill.offline { border-color: rgba(138, 146, 163, .38); }
         .live-pill.error, .live-pill.needs_setup { border-color: rgba(241, 156, 145, .42); color: #ffb5a8; background: rgba(241, 156, 145, .08); }
         .live-pill.error::before, .live-pill.needs_setup::before { background: #f19c91; box-shadow: 0 0 0 3px rgba(241, 156, 145, .10); }
+        .live-overview { margin: 0 0 16px; padding: 20px; border: 1px solid rgba(129, 140, 161, .18); border-radius: 19px; background: linear-gradient(145deg, rgba(22, 28, 40, .97), rgba(14, 18, 27, .98)); box-shadow: 0 16px 38px rgba(2, 6, 23, .16); }
+        .live-overview-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .live-section-kicker { color: #7d8ba2; font-size: 10px; font-weight: 850; letter-spacing: .16em; }
+        .live-overview-heading h2 { margin: 4px 0 0; color: #f1f5fb; font-size: 21px; letter-spacing: -.02em; }
+        .live-connection { display: inline-flex; align-items: center; gap: 8px; color: #8e9bb0; font-size: 11px; font-weight: 700; }
+        .live-connection-dot { width: 7px; height: 7px; border-radius: 50%; background: #9aa3b2; }
+        .live-connection.connected { color: #9bdfba; }
+        .live-connection.connected .live-connection-dot { background: #5cd69e; box-shadow: 0 0 0 4px rgba(92, 214, 158, .1); }
+        .live-connection.error { color: #f2a99d; }
+        .live-connection.error .live-connection-dot { background: #f19c91; }
+        .live-overview-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 17px; }
+        .live-stat-card { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; padding: 12px 14px; border: 1px solid rgba(129, 140, 161, .15); border-radius: 13px; background: rgba(255, 255, 255, .025); }
+        .live-stat-card > span { color: #9aa7ba; font-size: 11px; font-weight: 700; }
+        .live-stat-card > strong { grid-column: 2; grid-row: 1 / span 2; color: #ecf2fb; font-size: 24px; line-height: 1; }
+        .live-stat-card > small { margin-top: 3px; color: #657187; font-size: 10px; }
+        .live-stat-live { border-color: rgba(92, 214, 158, .2); }
+        .live-stat-live > strong { color: #80e6b1; }
+        .live-stat-attention > strong { color: #f1aa9d; }
+        .live-card-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+        .live-search { display: flex; min-width: min(100%, 260px); align-items: center; gap: 8px; padding: 0 11px; border: 1px solid rgba(129, 140, 161, .2); border-radius: 11px; background: rgba(7, 11, 18, .4); }
+        .live-search:focus-within { border-color: rgba(106, 190, 160, .6); box-shadow: 0 0 0 3px rgba(106, 190, 160, .08); }
+        .live-search-icon { color: #8694a9; font-size: 20px; line-height: 1; }
+        .live-search input { width: 100%; min-width: 0; height: 40px; border: 0; outline: 0; background: transparent; color: #eef3fb; font: inherit; font-size: 12px; }
+        .live-search input::placeholder { color: #6f7b8e; }
+        .live-search-clear { padding: 2px 5px; border: 0; background: transparent; color: #9eabc0; font-size: 19px; cursor: pointer; }
+        .live-filter-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .live-filter-button { min-height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #8d99ad; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; transition: color .16s ease, background .16s ease, border-color .16s ease; }
+        .live-filter-button:hover { color: #e2e8f0; background: rgba(255, 255, 255, .04); }
+        .live-filter-button.active { border-color: rgba(134, 239, 189, .2); background: rgba(92, 214, 158, .09); color: #a2edc5; }
+        .live-result-label { margin: 0 0 10px 2px; color: #8290a5; font-size: 11px; font-weight: 700; }
+        .live-filter-empty { margin-bottom: 25px; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
         .live-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
         .live-item { border: 1px solid #303542; border-radius: 18px; background: #11151d; overflow: hidden; }
         .live-item video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #080b10; }
@@ -46,12 +91,19 @@
         .live-video-error[data-visible="true"] { display: block; }
         @media (max-width: 640px) {
             .live-head { padding: 18px; }
+            .live-overview { padding: 15px; }
+            .live-overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .live-card-toolbar { align-items: stretch; flex-direction: column; }
+            .live-search { min-width: 100%; }
+            .live-filter-list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+            .live-filter-button { flex: 0 0 auto; }
             .live-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-            .live-status-box { min-height: 196px; padding: 13px; }
+            .live-status-box { min-height: 236px; padding: 13px; }
             .live-status-head { gap: 6px; }
             .live-avatar { width: 32px; height: 32px; flex-basis: 32px; border-radius: 9px; }
             .live-pill { font-size: 9px; padding: 6px 7px; }
             .live-status-box strong { font-size: 15px; }
+            .live-account-caption { font-size: 9px; }
             .live-body { padding: 14px; }
             .live-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
             .live-actions .live-btn { width: 100%; min-height: 48px; text-align: center; }
@@ -60,7 +112,8 @@
         }
         @media (max-width: 420px) {
             .live-status-grid { grid-template-columns: 1fr; }
-            .live-status-box { min-height: 188px; }
+            .live-status-box { min-height: 218px; }
+            .live-overview-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
         }
         .live-empty { padding: 28px; border: 1px dashed #3d4350; border-radius: 18px; color: #b9c2cf; }
         .live-upload { border: 1px solid #303542; background: #11151d; border-radius: 18px; padding: 20px; margin-bottom: 24px; }
@@ -116,39 +169,42 @@
         <p role="alert" style="padding:12px;border:1px solid #f19c91;border-radius:12px;color:#ffab9d;">{{ $archiveError }}</p>
     @endif
 
-    <div class="live-status-grid">
-        {{-- Pinned account card: keep villanelle_l visible even if the monitored list is changed later. --}}
-        <div class="live-status-box" data-live-account="villanelle_l">
-            <div class="live-status-head">
-                <span class="live-avatar" aria-hidden="true">VL</span>
-                <span class="live-pill unknown" data-live-state>ONBEKEND</span>
-            </div>
-            <strong>@villanelle_l</strong>
-            <small class="live-status-message" data-live-message>Account toegevoegd aan SmartDesk Live.</small>
-            <small class="live-last-check" data-live-checked>Nog geen actuele controle</small>
-            <small class="live-last-saved" data-live-saved></small>
-            <div class="live-status-footer">
-                <a href="https://chaturbate.com/villanelle_l/" target="_blank" rel="noopener noreferrer" class="live-muted">Bekijk bronpagina ↗</a>
-            </div>
-        </div>
-        @foreach(array_diff($accounts, ['leo_kitty', 'villanelle_l']) as $account)
-            <div class="live-status-box" data-live-account="{{ $account }}">
+    <div class="live-react-root" id="live-status-react" data-status-url="{{ route('live.status') }}">
+        <div class="live-status-grid">
+            {{-- Pinned account card: keep villanelle_l visible even if the monitored list is changed later. --}}
+            <div class="live-status-box" data-live-account="villanelle_l">
                 <div class="live-status-head">
-                    <span class="live-avatar" aria-hidden="true">{{ strtoupper(substr(str_replace(['_', '-'], '', $account), 0, 2)) }}</span>
-                    <span class="live-pill {{ $statuses[$account]['status'] ?? 'unknown' }}" data-live-state>
-                        {{ strtoupper($statuses[$account]['status'] ?? 'unknown') }}
-                    </span>
+                    <span class="live-avatar" aria-hidden="true">VL</span>
+                    <span class="live-pill unknown" data-live-state>ONBEKEND</span>
                 </div>
-                <strong>{{ '@' . $account }}</strong>
-                <small class="live-status-message" data-live-message>{{ $statuses[$account]['message'] ?? '' }}</small>
-                <small class="live-last-check" data-live-checked>@if(!empty($statuses[$account]['checked_at']))Laatst gecontroleerd: {{ $statuses[$account]['checked_at'] }}@else Nog geen actuele controle @endif</small>
-                <small class="live-last-saved" data-live-saved>@if(!empty($statuses[$account]['last_saved']))Laatst opgeslagen: {{ $statuses[$account]['last_saved'] }}@endif</small>
+                <strong>@villanelle_l</strong>
+                <small class="live-status-message" data-live-message>Account toegevoegd aan SmartDesk Live.</small>
+                <small class="live-last-check" data-live-checked>Nog geen actuele controle</small>
+                <small class="live-last-saved" data-live-saved></small>
                 <div class="live-status-footer">
-                    <a href="https://chaturbate.com/{{ $account }}/" target="_blank" rel="noopener noreferrer" class="live-muted">{{ __("Bekijk bronpagina ↗") }}</a>
+                    <a href="https://chaturbate.com/villanelle_l/" target="_blank" rel="noopener noreferrer" class="live-muted">Bekijk bronpagina ↗</a>
                 </div>
             </div>
-        @endforeach
+            @foreach(array_diff($accounts, ['leo_kitty', 'villanelle_l']) as $account)
+                <div class="live-status-box" data-live-account="{{ $account }}">
+                    <div class="live-status-head">
+                        <span class="live-avatar" aria-hidden="true">{{ strtoupper(substr(str_replace(['_', '-'], '', $account), 0, 2)) }}</span>
+                        <span class="live-pill {{ $statuses[$account]['status'] ?? 'unknown' }}" data-live-state>
+                            {{ strtoupper($statuses[$account]['status'] ?? 'unknown') }}
+                        </span>
+                    </div>
+                    <strong>{{ '@' . $account }}</strong>
+                    <small class="live-status-message" data-live-message>{{ $statuses[$account]['message'] ?? '' }}</small>
+                    <small class="live-last-check" data-live-checked>@if(!empty($statuses[$account]['checked_at']))Laatst gecontroleerd: {{ $statuses[$account]['checked_at'] }}@else Nog geen actuele controle @endif</small>
+                    <small class="live-last-saved" data-live-saved>@if(!empty($statuses[$account]['last_saved']))Laatst opgeslagen: {{ $statuses[$account]['last_saved'] }}@endif</small>
+                    <div class="live-status-footer">
+                        <a href="https://chaturbate.com/{{ $account }}/" target="_blank" rel="noopener noreferrer" class="live-muted">{{ __("Bekijk bronpagina ↗") }}</a>
+                    </div>
+                </div>
+            @endforeach
+        </div>
     </div>
+    <script type="application/json" id="live-status-initial-data">@json(['accounts' => array_values(array_unique(array_merge(['villanelle_l'], array_diff($accounts, ['leo_kitty', 'villanelle_l'])))), 'statuses' => $statuses])</script>
 
     <details class="live-capture">
         <summary id="live-capture-title">Extra optie: handmatige 30-secondenopname (niet nodig voor automatische opnames)</summary>
@@ -214,47 +270,7 @@
         <div class="live-empty">{{ __("Nog geen voltooide MP4-opnames. Controleer de recorderstatus en of de livestream toegankelijk is.") }}</div>
     @endforelse
 </div>
-<script>
-    (() => {
-        document.querySelectorAll('.live-item video').forEach(video => {
-            video.addEventListener('error', () => {
-                const error = video.closest('.live-item')?.querySelector('[data-video-error]');
-                if (error) error.dataset.visible = 'true';
-            });
-        });
-        const url = @json(route('live.status'));
-        const labels = { recording: 'OPNAME LOOPT', uploading: 'BEZIG MET OPSLAAN', live: 'LIVE', offline: 'OFFLINE', unknown: 'ONBEKEND', error: 'FOUT', needs_setup: 'INSTELLEN' };
-        async function refresh() {
-            try {
-                const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
-                if (!response.ok) return;
-                const statuses = await response.json();
-                document.querySelectorAll('[data-live-account]').forEach(card => {
-                    const status = statuses[card.dataset.liveAccount];
-                    if (!status) return;
-                    card.dataset.status = status.status;
-                    const pill = card.querySelector('[data-live-state]');
-                    pill.className = 'live-pill ' + status.status;
-                    pill.textContent = labels[status.status] || 'ONBEKEND';
-                    card.querySelector('[data-live-message]').textContent = status.message || '';
-                    const checked = card.querySelector('[data-live-checked]');
-                    checked.textContent = status.checked_at
-                        ? 'Laatst gecontroleerd: ' + new Date(status.checked_at).toLocaleString('nl-NL')
-                        : 'Nog geen actuele controle';
-                    const saved = card.querySelector('[data-live-saved]');
-                    saved.textContent = status.last_saved ? 'Laatst opgeslagen: ' + status.last_saved : '';
-                    // Status polling must never reload the whole page. The archive list
-                    // is rendered independently; refreshing a status must not interrupt
-                    // playback or create a reload loop when a new filename appears.
-                });
-            } catch (_error) {
-                // Keep previous status; do not falsely report OFFLINE on network failure.
-            }
-        }
-        refresh();
-        setInterval(refresh, 15000);
-    })();
-</script>
+@vite('resources/js/live-recording-cards-react.js')
 <script>
     (() => {
         const base = @json(route('live.upload.begin'));
