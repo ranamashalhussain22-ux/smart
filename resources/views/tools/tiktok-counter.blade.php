@@ -883,8 +883,8 @@
         will-change: transform;
         transform: translate3d(0, 0, 0);
         transition-property: transform;
-        transition-duration: var(--odo-duration, 620ms);
-        transition-timing-function: cubic-bezier(.22, .61, .36, 1);
+        transition-duration: var(--odo-duration, 2600ms);
+        transition-timing-function: cubic-bezier(.4, 0, .2, 1);
     }
 
     .ttc-odo-number {
@@ -2474,7 +2474,7 @@
                 slot._odoPlace = chars.length - i - 1;
                 reel.style.setProperty(
                     '--odo-duration',
-                    '1100ms'
+                    '2600ms'
                 );
                 reel.style.transform = 'translate3d(0,' + (-slot._odoIndex) + 'em,0)';
 
@@ -2546,7 +2546,7 @@
                 : currentIndex - ((currentDigit - newDigit + 10) % 10);
         }
 
-        reel.style.transitionDelay = String(Math.min(170, order * 85)) + 'ms';
+        reel.style.transitionDelay = String(Math.min(360, order * 120)) + 'ms';
         reel.style.transform = 'translate3d(0,' + (-targetIndex) + 'em,0)';
 
         slot._odoIndex = targetIndex;
