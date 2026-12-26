@@ -2416,174 +2416,210 @@
     var livecountsRequestInFlight = false;
 
 
+    function odometerFormatted(value) {
+        var number = Number(value);
+
+        if (!isFinite(number)) {
+            return null;
+        }
+
+        try {
+            return Math.max(0, Math.round(number)).toLocaleString('nl-NL');
+        } catch (error) {
+            return String(Math.max(0, Math.round(number)));
+        }
+    }
+
+    function buildOdometer(element, formatted, numericValue, animateInitial) {
+        var chars = formatted.split('');
+        var digitCount = 0;
+        var fragment = document.createDocumentFragment();
+        var digitSlots = [];
+        var i;
+        var ch;
+        var slot;
+        var reel;
+        var n;
+        var startDigit;
+
+        element.textContent = '';
+        element.classList.add('ttc-odometer');
+        element.setAttribute('aria-label', formatted);
+
+        for (i = 0; i < chars.length; i += 1) {
+            ch = chars[i];
+
+            if (/\d/.test(ch)) {
+                slot = document.createElement('span');
+                slot.className = 'ttc-odo-digit';
+                slot.setAttribute('aria-hidden', 'true');
+
+                reel = document.createElement('span');
+                reel.className = 'ttc-odo-reel';
+
+                for (n = 0; n < 40; n += 1) {
+                    var digit = document.createElement('span');
+                    digit.className = 'ttc-odo-number';
+                    digit.textContent = String(n % 10);
+                    reel.appendChild(digit);
+                }
+
+                slot.appendChild(reel);
+                fragment.appendChild(slot);
+
+                startDigit = Number(ch);
+                slot._odoIndex = animateInitial ? 10 : 10 + startDigit;
+                slot._odoDigit = animateInitial ? 0 : startDigit;
+                slot._odoReel = reel;
+                slot._odoPlace = chars.length - i - 1;
+                reel.style.setProperty(
+                    '--odo-duration',
+                    String(480 + Math.min(7, digitCount) * 42) + 'ms'
+                );
+                reel.style.transform = 'translate3d(0,' + (-slot._odoIndex) + 'em,0)';
+
+                digitSlots.push({
+                    slot: slot,
+                    target: startDigit
+                });
+                digitCount += 1;
+            } else {
+                var separator = document.createElement('span');
+                separator.className = 'ttc-odo-separator';
+                separator.setAttribute('aria-hidden', 'true');
+                separator.textContent = ch;
+                fragment.appendChild(separator);
+            }
+        }
+
+        element.appendChild(fragment);
+        element._odoFormatted = formatted;
+        element._odoValue = numericValue;
+        element._odoSlots = digitSlots.map(function (item) {
+            return item.slot;
+        });
+
+        if (animateInitial) {
+            window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                    for (var j = 0; j < digitSlots.length; j += 1) {
+                        moveOdometerDigit(
+                            digitSlots[j].slot,
+                            digitSlots[j].target,
+                            true,
+                            j
+                        );
+                    }
+                });
+            });
+        }
+    }
+
+    function moveOdometerDigit(slot, newDigit, goingUp, order) {
+        var currentIndex = Number(slot._odoIndex);
+        var currentDigit = Number(slot._odoDigit);
+        var delta;
+        var targetIndex;
+        var reel = slot._odoReel;
+
+        if (!reel || !isFinite(currentIndex)) {
+            return;
+        }
+
+        if (goingUp) {
+            delta = (newDigit - currentDigit + 10) % 10;
+            targetIndex = currentIndex + delta;
+        } else {
+            delta = (currentDigit - newDigit + 10) % 10;
+            targetIndex = currentIndex - delta;
+        }
+
+        if (targetIndex < 2 || targetIndex > 37) {
+            reel.style.transition = 'none';
+            currentIndex = 10 + currentDigit;
+            slot._odoIndex = currentIndex;
+            reel.style.transform = 'translate3d(0,' + (-currentIndex) + 'em,0)';
+            reel.offsetHeight;
+            reel.style.transition = '';
+            targetIndex = goingUp
+                ? currentIndex + ((newDigit - currentDigit + 10) % 10)
+                : currentIndex - ((currentDigit - newDigit + 10) % 10);
+        }
+
+        reel.style.transitionDelay = String(Math.min(180, order * 24)) + 'ms';
+        reel.style.transform = 'translate3d(0,' + (-targetIndex) + 'em,0)';
+
+        slot._odoIndex = targetIndex;
+        slot._odoDigit = newDigit;
+    }
+
     function animateOdometer(element, value) {
         var numericValue = Number(value);
         var formatted;
-        var digits;
-        var reels;
-        var needsBuild;
-        var fragment;
-        var digitPosition;
-        var oldReels;
-        var oldIndex;
+        var oldFormatted;
+        var oldValue;
+        var oldDigits;
+        var newDigits;
+        var goingUp;
+        var slots;
         var i;
-        var digit;
-        var cell;
-        var reel;
-        var face;
-        var state;
 
         if (!element || !isFinite(numericValue)) {
             return;
         }
 
         numericValue = Math.max(0, Math.round(numericValue));
+        formatted = odometerFormatted(numericValue);
 
-        try {
-            formatted = numericValue.toLocaleString('en-US');
-        } catch (error) {
-            formatted = String(numericValue);
-        }
-
-        if (element.getAttribute('data-rolling-value') === formatted) {
+        if (formatted === null) {
             return;
         }
 
-        digits = formatted.replace(/\\D/g, '');
+        oldFormatted = element._odoFormatted;
+        oldValue = Number(element._odoValue);
+
+        if (!oldFormatted || !Array.isArray(element._odoSlots)) {
+            buildOdometer(element, formatted, numericValue, true);
+            element.classList.remove('ttc-loading');
+            return;
+        }
+
+        if (oldValue === numericValue) {
+            element.classList.remove('ttc-loading');
+            return;
+        }
+
+        oldDigits = oldFormatted.replace(/\D/g, '');
+        newDigits = formatted.replace(/\D/g, '');
+
+        if (oldDigits.length !== newDigits.length) {
+            buildOdometer(element, formatted, numericValue, false);
+            element.classList.remove('ttc-loading');
+            element.classList.remove('ttc-odo-flash');
+            element.offsetHeight;
+            element.classList.add('ttc-odo-flash');
+            return;
+        }
+
+        slots = element._odoSlots;
+        goingUp = !isFinite(oldValue) || numericValue >= oldValue;
+
+        for (i = 0; i < slots.length && i < newDigits.length; i += 1) {
+            moveOdometerDigit(
+                slots[i],
+                Number(newDigits.charAt(i)),
+                goingUp,
+                i
+            );
+        }
+
+        element._odoFormatted = formatted;
+        element._odoValue = numericValue;
         element.setAttribute('aria-label', formatted);
         element.classList.remove('ttc-loading');
-        element.classList.add('ttc-odometer');
-        // Restore the earlier smooth Live Count roll speed.
-        element.style.setProperty('--odo-duration', '550ms');
-
-        oldReels = element._mashalRollingDigits || [];
-        needsBuild = !element._mashalRollingDigits
-            || oldReels.length !== digits.length;
-
-        if (needsBuild) {
-            fragment = document.createDocumentFragment();
-            reels = [];
-            digitPosition = 0;
-
-            for (i = 0; i < formatted.length; i += 1) {
-                if (formatted.charAt(i) < '0' || formatted.charAt(i) > '9') {
-                    cell = document.createElement('span');
-                    cell.className = 'ttc-odo-separator';
-                    cell.textContent = formatted.charAt(i);
-                    fragment.appendChild(cell);
-                    continue;
-                }
-
-                // Keep existing wheels aligned from the right. When a number
-                // gains a digit, only the newly added place starts at zero;
-                // the existing trailing digits keep their current positions.
-                oldIndex = oldReels.length - (digits.length - digitPosition);
-                state = oldIndex >= 0 && oldIndex < oldReels.length
-                    ? oldReels[oldIndex]
-                    : null;
-
-                cell = document.createElement('span');
-                cell.className = 'ttc-odo-digit';
-                cell.setAttribute('aria-hidden', 'true');
-
-                if (state) {
-                    reel = state.reel;
-                } else {
-                    reel = document.createElement('span');
-                    reel.className = 'ttc-odo-reel';
-
-                    // Five cycles allow smooth rolling through 9 -> 0 and 0 -> 9.
-                    for (var cycle = 0; cycle < 5; cycle += 1) {
-                        for (digit = 0; digit <= 9; digit += 1) {
-                            face = document.createElement('span');
-                            face.className = 'ttc-odo-number';
-                            face.textContent = String(digit);
-                            reel.appendChild(face);
-                        }
-                    }
-
-                    state = {
-                        reel: reel,
-                        currentDigit: 0,
-                        currentIndex: 20
-                    };
-                    reel.style.transition = 'none';
-                    reel.style.transform = 'translate3d(0, -20em, 0)';
-                }
-
-                cell.appendChild(reel);
-                fragment.appendChild(cell);
-                reels.push(state);
-                digitPosition += 1;
-            }
-
-            element.replaceChildren(fragment);
-            element._mashalRollingDigits = reels;
-        } else {
-            reels = oldReels;
-        }
-
-        function rollDigit(reelState, nextDigit, forceRoll) {
-            var delta = nextDigit - reelState.currentDigit;
-            var currentIndex = reelState.currentIndex;
-            var nextIndex;
-
-            // The final three places always make a visible full roll,
-            // even when a digit's displayed value is unchanged.
-            if (delta === 0 && forceRoll) {
-                delta = 10;
-            } else if (delta === 0) {
-                return;
-            }
-
-            // Changed digits take the shortest path; forced full rolls
-            // keep their complete revolution.
-            if (!(forceRoll && delta === 10)) {
-                if (delta > 5) {
-                    delta -= 10;
-                } else if (delta < -5) {
-                    delta += 10;
-                }
-            }
-
-            nextIndex = currentIndex + delta;
-
-            // Re-center the invisible wheel before it reaches either end.
-            if (nextIndex < 10 || nextIndex > 40) {
-                currentIndex = 20 + reelState.currentDigit;
-                reelState.reel.style.transition = 'none';
-                reelState.reel.style.transform =
-                    'translate3d(0, -' + currentIndex + 'em, 0)';
-                reelState.currentIndex = currentIndex;
-
-                void reelState.reel.offsetHeight;
-                reelState.reel.style.transition = '';
-                nextIndex = currentIndex + delta;
-            }
-
-            reelState.reel.style.transform =
-                'translate3d(0, -' + nextIndex + 'em, 0)';
-            reelState.currentDigit = nextDigit;
-            reelState.currentIndex = nextIndex;
-        }
-
-        if (needsBuild) {
-            // Let the new DOM settle, then roll only places whose value changed.
-            window.requestAnimationFrame(function () {
-                window.requestAnimationFrame(function () {
-                    for (var index = 0; index < reels.length; index += 1) {
-                        reels[index].reel.style.transition = '';
-                        rollDigit(reels[index], Number(digits.charAt(index)), index >= reels.length - 3);
-                    }
-                });
-            });
-        } else {
-            for (i = 0; i < reels.length; i += 1) {
-                rollDigit(reels[i], Number(digits.charAt(i)), i >= reels.length - 3);
-            }
-        }
-
-        element.setAttribute('data-rolling-value', formatted);
+        element.classList.remove('ttc-odo-flash');
+        element.offsetHeight;
+        element.classList.add('ttc-odo-flash');
     }
 
     function formatCount(value) {
