@@ -923,11 +923,9 @@
         }
     }
 
+    /* Keep the requested rolling-digit motion active on mobile too.
+       Only suppress the decorative flash for reduced-motion preferences. */
     @media (prefers-reduced-motion: reduce) {
-        .ttc-odo-reel {
-            transition: none !important;
-        }
-
         .ttc-odo-flash {
             animation: none !important;
         }
