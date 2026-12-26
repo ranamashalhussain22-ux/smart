@@ -1381,6 +1381,653 @@
         box-shadow: none !important;
     }
 
+    .ttc-page {
+        --ttc-accent: #9c8cff;
+        --ttc-cyan: #74d8f2;
+        --ttc-line: rgba(224,228,255,.1);
+        padding: 34px 0 100px;
+        background:
+            radial-gradient(ellipse at 82% 4%, rgba(116,103,255,.17), transparent 40rem),
+            radial-gradient(ellipse at 6% 34%, rgba(66,171,222,.07), transparent 34rem),
+            linear-gradient(180deg, #090a11 0%, #06070b 72%);
+    }
+
+    .ttc-page::before {
+        opacity: .8;
+        background-size: 68px 68px;
+        mask-image: linear-gradient(to bottom, black 0%, transparent 76%);
+    }
+
+    .ttc-shell {
+        width: min(calc(100% - 56px), 1280px);
+    }
+
+    .ttc-hero {
+        display: grid;
+        max-width: none;
+        min-height: 392px;
+        grid-template-columns: minmax(0,1.02fr) minmax(320px,.98fr);
+        align-items: center;
+        gap: clamp(32px,6vw,84px);
+        margin: 0 auto 34px;
+        text-align: left;
+    }
+
+    .ttc-hero-copy { position: relative; z-index: 1; }
+
+    .ttc-eyebrow {
+        gap: 10px;
+        padding: 8px 12px;
+        border-color: rgba(156,140,255,.25);
+        border-radius: 6px;
+        color: #c8c0ff;
+        background: rgba(156,140,255,.06);
+        font-size: 9px;
+        letter-spacing: .15em;
+    }
+
+    .ttc-eyebrow-dot {
+        width: 7px;
+        height: 7px;
+        background: #7de6b2;
+        box-shadow: 0 0 0 4px rgba(125,230,178,.1), 0 0 12px rgba(125,230,178,.55);
+    }
+
+    .ttc-title {
+        margin-top: 28px;
+        font-size: clamp(76px,9vw,126px);
+        line-height: .78;
+        font-weight: 790;
+        letter-spacing: -.105em;
+        text-wrap: balance;
+    }
+
+    .ttc-title span {
+        display: inline-block;
+        margin-top: 12px;
+        color: transparent;
+        background: linear-gradient(105deg,#b2a7ff 0%,#8d8cff 52%,#6fd7ed 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+    }
+
+    .ttc-subtitle {
+        max-width: 530px;
+        margin: 25px 0 0;
+        color: #a0a5b4;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .ttc-hero-art {
+        position: relative;
+        display: grid;
+        min-height: 306px;
+        grid-template-rows: auto minmax(0,1fr) auto;
+        overflow: hidden;
+        padding: 17px 19px 14px;
+        border: 1px solid rgba(164,151,255,.2);
+        border-radius: 13px;
+        background:
+            radial-gradient(ellipse at 50% 48%,rgba(113,99,231,.19),transparent 58%),
+            linear-gradient(145deg,rgba(23,24,40,.96),rgba(9,11,18,.96));
+        box-shadow: 0 28px 80px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.04);
+    }
+
+    .ttc-hero-art-top,
+    .ttc-hero-art-bottom {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: #9ea3b3;
+        font-size: 8px;
+        font-weight: 850;
+        letter-spacing: .15em;
+    }
+
+    .ttc-art-live {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #a8edc8;
+    }
+
+    .ttc-art-live::before {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #7de6b2;
+        box-shadow: 0 0 10px rgba(125,230,178,.6);
+        content: "";
+    }
+
+    .ttc-hero-art-field {
+        position: relative;
+        display: grid;
+        min-height: 214px;
+        place-items: center;
+        overflow: hidden;
+        background:
+            linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+            linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+        background-size: 100% 42px, 52px 100%;
+    }
+
+    .ttc-art-frame {
+        position: absolute;
+        inset: 20px 13%;
+        border: 1px solid rgba(180,170,255,.14);
+        border-radius: 9px;
+        transform: skewY(-5deg);
+    }
+
+    .ttc-art-frame::before,
+    .ttc-art-frame::after {
+        position: absolute;
+        inset: 12px;
+        border: 1px solid rgba(255,255,255,.045);
+        border-radius: 5px;
+        content: "";
+    }
+
+    .ttc-art-frame::after {
+        inset: 24px;
+        border-style: dashed;
+        border-color: rgba(115,215,255,.11);
+    }
+
+    .ttc-hero-art-field svg {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        max-height: 168px;
+        overflow: visible;
+    }
+
+    .ttc-art-trace {
+        fill: none;
+        stroke: rgba(172,162,255,.22);
+        stroke-width: 1;
+        stroke-dasharray: 4 7;
+    }
+
+    .ttc-art-wave {
+        fill: none;
+        stroke: url(#ttc-wave-gradient);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        filter: drop-shadow(0 0 8px rgba(147,131,255,.68));
+        stroke-dasharray: 8 10;
+        animation: ttcSignalTravel 14s linear infinite;
+    }
+
+    @keyframes ttcSignalTravel {
+        to { stroke-dashoffset: -180; }
+    }
+
+    .ttc-art-play {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        left: 50%;
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        padding-left: 2px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 50%;
+        background: rgba(11,12,22,.72);
+        color: #f3f1ff;
+        font-size: 13px;
+        box-shadow: 0 0 28px rgba(138,121,255,.25);
+        transform: translate(-50%,-50%);
+    }
+
+    .ttc-art-index {
+        position: absolute;
+        z-index: 2;
+        right: 3px;
+        bottom: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 8px;
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 4px;
+        background: rgba(8,9,16,.85);
+        color: #c5bfff;
+        font-size: 7px;
+        font-weight: 850;
+        letter-spacing: .12em;
+    }
+
+    .ttc-art-index i {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--ttc-cyan);
+        box-shadow: 0 0 8px var(--ttc-cyan);
+    }
+
+    .ttc-hero-art-bottom {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 7px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .ttc-hero-art-bottom span {
+        padding: 6px 8px;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 4px;
+        color: #b6bbca;
+        background: rgba(255,255,255,.025);
+        font-size: 7px;
+    }
+
+    .ttc-search-wrap {
+        position: relative;
+        max-width: 1040px;
+        margin: 0 auto 25px;
+        padding: 15px;
+        border: 1px solid rgba(164,151,255,.2);
+        border-radius: 13px;
+        background:
+            linear-gradient(110deg,rgba(24,25,42,.92),rgba(12,14,22,.95));
+        box-shadow: 0 24px 64px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);
+    }
+
+    .ttc-search-wrap::before { content: none; }
+
+    .ttc-search-wrap::after {
+        position: absolute;
+        top: -1px;
+        left: 24px;
+        width: 76px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg,#9b8cff,#74d8f2);
+        content: "";
+    }
+
+    .ttc-search-heading {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 0 5px 13px;
+    }
+
+    .ttc-search-index {
+        color: #a89cff;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -.08em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ttc-search-heading strong,
+    .ttc-search-heading span:not(.ttc-search-index) { display: block; }
+
+    .ttc-search-heading strong {
+        color: #f1f0f8;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .ttc-search-heading div > span {
+        margin-top: 3px;
+        color: #8d93a2;
+        font-size: 9px;
+    }
+
+    .ttc-search {
+        gap: 10px;
+        padding: 7px;
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 9px;
+        background: rgba(5,7,12,.72);
+        box-shadow: none;
+    }
+
+    .ttc-input-shell {
+        min-height: 54px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        transition: border-color .18s ease,background .18s ease;
+    }
+
+    .ttc-input-shell:focus-within {
+        border-color: rgba(156,140,255,.48);
+        background: rgba(156,140,255,.045);
+    }
+
+    .ttc-input-icon {
+        border-color: rgba(156,140,255,.15);
+        color: #b6adff;
+        background: rgba(156,140,255,.07);
+    }
+
+    .ttc-search input {
+        height: 52px;
+        color: #f1f0f8;
+        font-size: 12px;
+    }
+
+    .ttc-search input::placeholder { color: #72798a; }
+
+    .ttc-button {
+        min-height: 52px;
+        padding: 0 20px;
+        border: 1px solid rgba(190,180,255,.4);
+        border-radius: 7px;
+        background: linear-gradient(110deg,#897aff,#685be8);
+        box-shadow: 0 8px 24px rgba(111,92,235,.24),inset 0 1px rgba(255,255,255,.2);
+        font-size: 11px;
+        letter-spacing: .015em;
+    }
+
+    .ttc-button:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.12);
+        box-shadow: 0 12px 30px rgba(111,92,235,.34),inset 0 1px rgba(255,255,255,.25);
+    }
+
+    .ttc-button:focus-visible,
+    .ttc-play:focus-visible {
+        outline: 2px solid var(--ttc-cyan);
+        outline-offset: 3px;
+    }
+
+    .ttc-error {
+        max-width: 1040px;
+        margin: -10px auto 22px;
+        border-color: rgba(255,128,149,.28);
+        border-radius: 8px;
+        background: rgba(255,128,149,.07);
+    }
+
+    .ttc-empty {
+        position: relative;
+        display: grid;
+        max-width: 1040px;
+        min-height: 150px;
+        grid-template-columns: 58px minmax(0,1fr);
+        align-content: center;
+        align-items: center;
+        column-gap: 18px;
+        margin: 0 auto;
+        padding: 25px 28px;
+        border: 1px solid var(--ttc-line);
+        border-radius: 12px;
+        background:
+            radial-gradient(ellipse at 0% 50%,rgba(123,112,255,.08),transparent 45%),
+            rgba(14,16,24,.76);
+        text-align: left;
+    }
+
+    .ttc-empty::after {
+        position: absolute;
+        right: 24px;
+        bottom: 0;
+        width: 120px;
+        height: 1px;
+        background: linear-gradient(90deg,transparent,rgba(156,140,255,.48));
+        content: "";
+    }
+
+    .ttc-empty-icon {
+        grid-row: 1 / span 2;
+        width: 54px;
+        height: 54px;
+        margin: 0;
+        border-color: rgba(156,140,255,.26);
+        border-radius: 12px;
+        color: #c2b9ff;
+        background: linear-gradient(145deg,rgba(156,140,255,.13),rgba(116,216,242,.045));
+        font-size: 20px;
+    }
+
+    .ttc-empty strong {
+        color: #f0eff7;
+        font-size: 16px;
+        letter-spacing: -.02em;
+    }
+
+    .ttc-empty span {
+        max-width: 660px;
+        margin: 6px 0 0;
+        color: #9298a7;
+        font-size: 10px;
+        line-height: 1.65;
+    }
+
+    .ttc-result {
+        grid-template-columns: minmax(270px,.68fr) minmax(0,1.32fr);
+        align-items: start;
+        gap: 14px;
+    }
+
+    .ttc-card {
+        border-color: var(--ttc-line);
+        border-radius: 13px;
+        background: linear-gradient(155deg,rgba(19,21,31,.96),rgba(9,11,17,.97));
+        box-shadow: 0 24px 68px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.03);
+    }
+
+    .ttc-preview { padding: 11px; }
+
+    .ttc-preview-player {
+        width: 100%;
+        height: min(72vh,720px);
+        min-height: 530px;
+        border-radius: 9px;
+    }
+
+    .ttc-video-meta { padding: 13px 5px 3px; }
+    .ttc-author { color: #b4aaff; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .ttc-video-title { color: #a7adba; font-size: 10px; }
+    .ttc-dashboard { min-width: 0; padding: 15px; }
+
+    .ttc-dashboard-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 13px;
+        padding: 2px 3px 14px;
+        border-bottom: 1px solid var(--ttc-line);
+    }
+
+    .ttc-dashboard-label > span {
+        display: block;
+        margin-bottom: 5px;
+        color: #a89cff;
+        font-size: 8px;
+        font-weight: 850;
+        letter-spacing: .16em;
+    }
+
+    .ttc-dashboard-label strong {
+        color: #f0eff7;
+        font-size: 14px;
+        font-weight: 760;
+        letter-spacing: -.025em;
+    }
+
+    .ttc-dashboard-meta {
+        display: grid;
+        justify-items: end;
+        gap: 5px;
+        max-width: 52%;
+        color: #8c93a2;
+        font-size: 8px;
+        text-align: right;
+    }
+
+    .ttc-dashboard-sync {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #c4c7d2;
+        font-size: 9px;
+        font-weight: 750;
+    }
+
+    .ttc-dashboard-sync i {
+        width: 7px;
+        height: 7px;
+        flex: 0 0 7px;
+        border-radius: 50%;
+        background: #e6bd67;
+        box-shadow: 0 0 10px rgba(230,189,103,.42);
+    }
+
+    .ttc-dashboard-meta > span { color: #7d8492; }
+
+    .ttc-stats {
+        grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr);
+        grid-template-rows: repeat(3,minmax(0,1fr));
+        gap: 10px;
+    }
+
+    .ttc-stat {
+        --metric-accent: #9c8cff;
+        position: relative;
+        min-width: 0;
+        min-height: 130px;
+        padding: 17px;
+        border: 1px solid rgba(255,255,255,.085);
+        border-radius: 10px;
+        background: linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+        box-shadow: inset 0 1px rgba(255,255,255,.025);
+        transition: border-color .2s ease,transform .2s ease,background .2s ease;
+    }
+
+    .ttc-stat::before {
+        position: absolute;
+        top: 0;
+        left: 17px;
+        width: 35px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--metric-accent);
+        box-shadow: 0 0 12px color-mix(in srgb,var(--metric-accent) 48%,transparent);
+        content: "";
+    }
+
+    .ttc-stat:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb,var(--metric-accent) 42%,rgba(255,255,255,.12));
+    }
+
+    .ttc-stat--views { --metric-accent: #a99bff; }
+    .ttc-stat--likes { --metric-accent: #ff6d8b; }
+    .ttc-stat--comments { --metric-accent: #69c5ff; }
+    .ttc-stat--shares { --metric-accent: #70dfb0; }
+
+    .ttc-stat--views {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+        min-height: 412px;
+        justify-content: flex-start;
+        background:
+            radial-gradient(ellipse at 100% 0%,rgba(132,116,255,.2),transparent 50%),
+            linear-gradient(155deg,rgba(30,29,53,.96),rgba(13,15,23,.98));
+    }
+
+    .ttc-stat--likes { grid-column: 2; grid-row: 1; }
+    .ttc-stat--comments { grid-column: 2; grid-row: 2; }
+    .ttc-stat--shares { grid-column: 2; grid-row: 3; }
+
+    .ttc-stat-head { margin: 0 0 12px; }
+
+    .ttc-stat-label {
+        color: #a4a9b7;
+        font-size: 9px;
+        letter-spacing: .16em;
+    }
+
+    .ttc-stat--views .ttc-stat-label { color: #c0b9ff; }
+
+    .ttc-stat-value {
+        margin: 0;
+        color: #f7f6fc;
+        font-size: clamp(32px,3.8vw,52px) !important;
+        line-height: .95;
+        font-weight: 790;
+        letter-spacing: -.055em;
+    }
+
+    .ttc-stat--views .ttc-stat-value {
+        margin-top: 38px;
+        font-size: clamp(48px,5.6vw,76px) !important;
+    }
+
+    .ttc-stat--likes .ttc-stat-value,
+    .ttc-stat--comments .ttc-stat-value,
+    .ttc-stat--shares .ttc-stat-value { font-size: clamp(28px,3vw,40px) !important; }
+
+    @media (max-width: 980px) {
+        .ttc-shell { width: min(calc(100% - 40px), 860px); }
+        .ttc-hero { grid-template-columns: minmax(0,1fr) minmax(280px,.8fr); gap: 30px; min-height: 350px; }
+        .ttc-title { font-size: clamp(70px,9.5vw,104px); }
+        .ttc-result { grid-template-columns: 1fr; }
+        .ttc-preview { display: grid; grid-template-columns: minmax(220px,.58fr) minmax(0,1fr); align-items: center; gap: 16px; }
+        .ttc-preview-player { height: min(62vh,560px); min-height: 420px; }
+        .ttc-video-meta { align-self: center; padding: 12px; }
+        .ttc-stats { grid-template-columns: minmax(0,1.2fr) minmax(0,.8fr); }
+    }
+
+    @media (max-width: 680px) {
+        .ttc-page { padding: 24px 0 70px; }
+        .ttc-shell { width: min(calc(100% - 30px), 540px); }
+        .ttc-hero { grid-template-columns: 1fr; gap: 24px; min-height: 0; margin-bottom: 24px; }
+        .ttc-title { margin-top: 23px; font-size: clamp(68px,15vw,94px); }
+        .ttc-subtitle { margin-top: 20px; font-size: 12px; }
+        .ttc-hero-art { min-height: 250px; padding: 14px; }
+        .ttc-hero-art-field { min-height: 170px; }
+        .ttc-hero-art-field svg { max-height: 140px; }
+        .ttc-search-wrap { margin-bottom: 18px; padding: 11px; }
+        .ttc-search-heading { padding-bottom: 10px; }
+        .ttc-search { grid-template-columns: 1fr; padding: 6px; }
+        .ttc-input-shell { min-height: 50px; padding: 0 10px; }
+        .ttc-search input { height: 48px; font-size: 11px; }
+        .ttc-button { width: 100%; min-height: 48px; }
+        .ttc-empty { min-height: 130px; grid-template-columns: 46px minmax(0,1fr); gap: 12px; padding: 20px 16px; }
+        .ttc-empty-icon { width: 44px; height: 44px; font-size: 17px; }
+        .ttc-empty strong { font-size: 14px; }
+        .ttc-empty span { font-size: 9px; }
+        .ttc-preview { display: block; }
+        .ttc-preview-player { height: min(72vh,600px); min-height: 430px; }
+        .ttc-video-meta { padding: 12px 5px 4px; }
+        .ttc-dashboard { padding: 11px; }
+        .ttc-dashboard-header { align-items: flex-start; flex-direction: column; gap: 10px; }
+        .ttc-dashboard-meta { justify-items: start; max-width: 100%; text-align: left; }
+        .ttc-stats { grid-template-columns: 1fr; grid-template-rows: auto; gap: 9px; }
+        .ttc-stat--views,
+        .ttc-stat--likes,
+        .ttc-stat--comments,
+        .ttc-stat--shares { grid-column: 1; grid-row: auto; min-height: 138px; }
+        .ttc-stat--views { min-height: 170px; }
+        .ttc-stat--views .ttc-stat-value { margin-top: 18px; font-size: clamp(44px,12vw,66px) !important; }
+        .ttc-stat--likes .ttc-stat-value,
+        .ttc-stat--comments .ttc-stat-value,
+        .ttc-stat--shares .ttc-stat-value { font-size: clamp(32px,9vw,42px) !important; }
+        .ttc-empty::after { right: 14px; width: 72px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ttc-art-wave { animation: none; }
+        .ttc-button,
+        .ttc-stat { transition: none; }
+    }
+
 </style>
 @endpush
 
@@ -1388,26 +2035,61 @@
 <section class="ttc-page">
     <div class="ttc-shell">
         <header class="ttc-hero">
-            <div class="ttc-eyebrow">
-                <span class="ttc-eyebrow-dot"></span>
-                Mashal Studio · Social Intelligence
+            <div class="ttc-hero-copy">
+                <div class="ttc-eyebrow">
+                    <span class="ttc-eyebrow-dot"></span>
+                    Mashal Studio · Social Intelligence
+                </div>
+
+                <h1 class="ttc-title">
+                    {{ __('Live') }}<br><span>{{ __('Count.') }}</span>
+                </h1>
+
+                <p class="ttc-subtitle">
+                    {{ __('Volg publieke TikTok views, likes, comments en shares in één realtime dashboard. Nieuwe data wordt automatisch opnieuw opgehaald.') }}
+                </p>
             </div>
 
-            <h1 class="ttc-title">
-                {{ __('Live') }} <span>{{ __('Count.') }}</span>
-            </h1>
-
-            <p class="ttc-subtitle">
-                {{ __('Volg publieke TikTok views, likes, comments en shares in één realtime dashboard. Nieuwe data wordt automatisch opnieuw opgehaald.') }}
-            </p>
+            <div class="ttc-hero-art" aria-hidden="true">
+                <div class="ttc-hero-art-top">
+                    <span>PUBLIC VIDEO SIGNAL</span>
+                    <span class="ttc-art-live">LIVE COUNT</span>
+                </div>
+                <div class="ttc-hero-art-field">
+                    <div class="ttc-art-frame"></div>
+                    <svg viewBox="0 0 520 210" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="ttc-wave-gradient" x1="0" x2="1">
+                                <stop offset="0" stop-color="#75d9f2"/>
+                                <stop offset=".52" stop-color="#9b8cff"/>
+                                <stop offset="1" stop-color="#e78bef"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="ttc-art-trace" d="M0 105H520"/>
+                        <path class="ttc-art-wave" d="M0 105C20 105 27 68 48 68S76 142 96 142 124 68 144 68 172 142 192 142 220 68 240 68 268 142 288 142 316 68 336 68 364 142 384 142 412 68 432 68 460 142 480 142 500 105 520 105"/>
+                    </svg>
+                    <span class="ttc-art-play">▶</span>
+                    <span class="ttc-art-index">01 <i></i> SIGNAL</span>
+                </div>
+                <div class="ttc-hero-art-bottom">
+                    <span>VIEWS</span><span>LIKES</span><span>COMMENTS</span><span>SHARES</span>
+                </div>
+            </div>
         </header>
 
         <div class="ttc-search-wrap">
+            <div class="ttc-search-heading">
+                <span class="ttc-search-index">01</span>
+                <div>
+                    <strong>{{ __('Start met een openbare video') }}</strong>
+                    <span>{{ __('Plak de TikTok-link en open je live dashboard.') }}</span>
+                </div>
+            </div>
             <form class="ttc-search" method="POST" action="{{ route('tiktok-counter.lookup') }}">
                 @csrf
 
                 <label class="ttc-input-shell">
-                    <span class="ttc-input-icon">↗</span>
+                    <span class="ttc-input-icon" aria-hidden="true">↗</span>
                     <input
                         type="url"
                         name="url"
@@ -1480,6 +2162,19 @@
                 </aside>
 
                 <div class="ttc-card ttc-dashboard">
+                                                            <header class="ttc-dashboard-header">
+                                                                <div class="ttc-dashboard-label">
+                                                                    <span>LIVE SESSION / 01</span>
+                                                                    <strong>{{ __('Public video metrics') }}</strong>
+                                                                </div>
+                                                                <div class="ttc-dashboard-meta">
+                                                                    <div class="ttc-dashboard-sync" aria-label="{{ __('Live Count status') }}">
+                                                                        <i id="ttc-status-dot"></i>
+                                                                        <span id="ttc-status-text">{{ __('Gegevens ophalen…') }}</span>
+                                                                    </div>
+                                                                    <span id="ttc-updated">{{ __('Wachten op eerste update') }}</span>
+                                                                </div>
+                                                            </header>
                                                             <div class="ttc-stats" id="ttc-livecounts-cards">
                         <div class="ttc-stat ttc-stat--views">
                             <div class="ttc-stat-head">
@@ -1526,7 +2221,7 @@
             </div>
         @else
             <div class="ttc-empty">
-                <div class="ttc-empty-icon">◉</div>
+                <div class="ttc-empty-icon" aria-hidden="true">◉</div>
                 <strong>{{ __('Start een nieuwe Live Count') }}</strong>
                 <span>
                     {{ __('Plak hierboven een openbare TikTok-video. Mashal Studio opent daarna automatisch het live dashboard.') }}
