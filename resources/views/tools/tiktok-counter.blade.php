@@ -1204,17 +1204,19 @@
         overflow: visible;
         white-space: nowrap;
         line-height: .94;
+        letter-spacing: -.015em;
         font-variant-numeric: tabular-nums;
     }
 
     #ttc-livecounts-cards .ttc-odo-digit {
-        width: .56em;
+        width: .66em;
         height: 1em;
-        flex: 0 0 .56em;
+        flex: 0 0 .66em;
         position: relative;
         display: inline-block;
         overflow: hidden;
         vertical-align: top;
+        letter-spacing: 0;
         -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
         mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
     }
@@ -1240,9 +1242,9 @@
     }
 
     #ttc-livecounts-cards .ttc-odo-separator {
-        width: .22em;
+        width: .30em;
         height: 1em;
-        flex: 0 0 .22em;
+        flex: 0 0 .30em;
         display: inline-flex;
         align-items: center;
         justify-content: center;
