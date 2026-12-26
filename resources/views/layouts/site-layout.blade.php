@@ -7476,7 +7476,7 @@
             .msn-drawer-nav:has(.msn-drawer-link:hover) .msn-drawer-link:not(:hover) { opacity: 1 !important; }
         }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/mashal-navbar-polish.css') }}?v=1">
+    <link rel="stylesheet" href="{{ asset('css/mashal-navbar-polish.css') }}?v=4">
 
 </head>
 
@@ -7548,30 +7548,85 @@
                     </li>
 
                     <li>
-                        <a class="msn-nav-link" href="{{ route('video-optimizer.index') }}" @if (request()->routeIs('video-optimizer.*')) aria-current="page" @endif>{{ __('Video Optimizer') }}</a>
+                        <details class="msn-nav-dropdown-item">
+                            <summary
+                                class="msn-nav-link msn-nav-dropdown-trigger"
+                                @if (
+                                    request()->routeIs('video-optimizer.*')
+                                    || request()->routeIs('live-counts.*')
+                                    || request()->routeIs('tiktok-counter.*')
+                                    || request()->routeIs('tiktok-follower-counter.*')
+                                    || request()->routeIs('tiktok-studio.*')
+                                    || request()->routeIs('images.photext')
+                                ) aria-current="page" @endif
+                            >
+                                {{ __('Tools') }}
+                                <span class="msn-nav-chevron" aria-hidden="true">⌄</span>
+                            </summary>
+                            <div class="msn-nav-dropdown msn-nav-dropdown-tools">
+                                <span class="msn-nav-dropdown-heading">{{ __('Creative tools') }}</span>
+                                <div class="msn-nav-dropdown-grid">
+                                    <a class="msn-nav-dropdown-link" href="{{ route('video-optimizer.index') }}" @if (request()->routeIs('video-optimizer.*')) aria-current="page" @endif>
+                                        <span>{{ __('Video Optimizer') }}</span>
+                                        <b aria-hidden="true">↗</b>
+                                    </a>
+
+                                    @if ($hasLiveCounts)
+                                        <a class="msn-nav-dropdown-link" href="{{ route('live-counts.index') }}" @if (request()->routeIs('live-counts.*') || request()->routeIs('tiktok-counter.*') || request()->routeIs('tiktok-follower-counter.*')) aria-current="page" @endif>
+                                            <span>{{ __('Live Counts') }}</span>
+                                            <b aria-hidden="true">↗</b>
+                                        </a>
+                                    @endif
+
+                                    <a class="msn-nav-dropdown-link" href="{{ route('tiktok-studio.index') }}" @if (request()->routeIs('tiktok-studio.*')) aria-current="page" @endif>
+                                        <span>{{ __('TikTok Upload Studio') }}</span>
+                                        <b aria-hidden="true">↗</b>
+                                    </a>
+
+                                    @auth
+                                        @if (\Illuminate\Support\Facades\Route::has('images.photext'))
+                                            <a class="msn-nav-dropdown-link" href="{{ route('images.photext') }}" @if (request()->routeIs('images.photext')) aria-current="page" @endif>
+                                                <span>{{ __('AI Text Editor') }}</span>
+                                                <b aria-hidden="true">↗</b>
+                                            </a>
+                                        @endif
+                                    @endauth
+                                </div>
+                            </div>
+                        </details>
                     </li>
 
-                    @if ($hasLiveCounts)
+                    @if ($hasTikTokDownloader || $hasYouTubeDownloader)
                         <li>
-                            <a class="msn-nav-link" href="{{ route('live-counts.index') }}" @if (request()->routeIs('live-counts.*') || request()->routeIs('tiktok-counter.*') || request()->routeIs('tiktok-follower-counter.*')) aria-current="page" @endif>{{ __("Live Counts") }}</a>
+                            <details class="msn-nav-dropdown-item">
+                                <summary
+                                    class="msn-nav-link msn-nav-dropdown-trigger"
+                                    @if (request()->routeIs('tiktok-downloader.*') || request()->routeIs('youtube-downloader.*')) aria-current="page" @endif
+                                >
+                                    {{ __('Downloads') }}
+                                    <span class="msn-nav-chevron" aria-hidden="true">⌄</span>
+                                </summary>
+                                <div class="msn-nav-dropdown msn-nav-dropdown-downloads">
+                                    <span class="msn-nav-dropdown-heading">{{ __('Downloads') }}</span>
+                                    <div class="msn-nav-dropdown-grid">
+                                        @if ($hasTikTokDownloader)
+                                            <a class="msn-nav-dropdown-link" href="{{ route('tiktok-downloader.index') }}" @if (request()->routeIs('tiktok-downloader.*')) aria-current="page" @endif>
+                                                <span>{{ __('TikTok Downloader') }}</span>
+                                                <b aria-hidden="true">↗</b>
+                                            </a>
+                                        @endif
+
+                                        @if ($hasYouTubeDownloader)
+                                            <a class="msn-nav-dropdown-link" href="{{ route('youtube-downloader.index') }}" @if (request()->routeIs('youtube-downloader.*')) aria-current="page" @endif>
+                                                <span>{{ __('YouTube Downloader') }}</span>
+                                                <b aria-hidden="true">↗</b>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            </details>
                         </li>
                     @endif
-
-                    @if ($hasTikTokDownloader)
-                        <li>
-                            <a class="msn-nav-link" href="{{ route('tiktok-downloader.index') }}" @if (request()->routeIs('tiktok-downloader.*')) aria-current="page" @endif>TikTok Downloader</a>
-                        </li>
-                    @endif
-
-                    @if ($hasYouTubeDownloader)
-                        <li>
-                            <a class="msn-nav-link" href="{{ route('youtube-downloader.index') }}" @if (request()->routeIs('youtube-downloader.*')) aria-current="page" @endif>YouTube Downloader</a>
-                        </li>
-                    @endif
-
-                    <li>
-                        <a class="msn-nav-link" href="{{ route('tiktok-studio.index') }}" @if (request()->routeIs('tiktok-studio.*')) aria-current="page" @endif>TikTok Upload Studio</a>
-                    </li>
 
                     @auth
                         @if ($hasImagesIndex)
@@ -7582,12 +7637,6 @@
                                         <span class="msn-badge">{{ min($layoutImageCount, 999) }}</span>
                                     @endif
                                 </a>
-                            </li>
-                        @endif
-
-                        @if (\Illuminate\Support\Facades\Route::has('images.photext'))
-                            <li>
-                                <a class="msn-nav-link" href="{{ route('images.photext') }}" @if (request()->routeIs('images.photext')) aria-current="page" @endif>AI Text Editor</a>
                             </li>
                         @endif
                     @endauth
@@ -7606,6 +7655,8 @@
                     title="{{ __('Ga naar…') }} (Ctrl K)"
                 >
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+                    <span class="msn-search-label">{{ __('Zoeken') }}</span>
+                    <kbd aria-hidden="true">Ctrl K</kbd>
                 </button>
 
                 <a
@@ -7760,6 +7811,89 @@
             </div>
         </div>
     </header>
+
+    <script>
+        (() => {
+            const dropdowns = [...document.querySelectorAll('#studioHeader .msn-nav-dropdown-item')];
+            const dropdownCloseTimers = new WeakMap();
+
+            function closeDropdown(dropdown, restoreFocus = false) {
+                dropdown.open = false;
+
+                if (restoreFocus) {
+                    dropdown.querySelector('summary')?.focus();
+                }
+            }
+
+            dropdowns.forEach((dropdown) => {
+                const panel = dropdown.querySelector('.msn-nav-dropdown');
+                const hoverTargets = [dropdown, panel].filter(Boolean);
+
+                hoverTargets.forEach((target) => {
+                    target.addEventListener('pointerenter', (event) => {
+                        if (
+                            event.pointerType === 'mouse'
+                            && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+                        ) {
+                            window.clearTimeout(dropdownCloseTimers.get(dropdown));
+                            dropdown.open = true;
+                        }
+                    });
+
+                    target.addEventListener('pointerleave', () => {
+                        if (
+                            window.matchMedia('(hover: hover) and (pointer: fine)').matches
+                            && !panel?.querySelector('.msn-nav-dropdown-link')?.contains(document.activeElement)
+                        ) {
+                            dropdownCloseTimers.set(dropdown, window.setTimeout(() => {
+                                if (
+                                    !dropdown.matches(':hover')
+                                    && !panel?.matches(':hover')
+                                    && !panel?.querySelector('.msn-nav-dropdown-link')?.contains(document.activeElement)
+                                ) {
+                                    closeDropdown(dropdown);
+                                }
+                            }, 140));
+                        }
+                    });
+                });
+
+                dropdown.querySelector('summary')?.addEventListener('click', (event) => {
+                    if (
+                        event.detail > 0
+                        && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+                    ) {
+                        event.preventDefault();
+                        dropdown.open = true;
+                    }
+                });
+
+                dropdown.addEventListener('focusout', (event) => {
+                    if (!dropdown.contains(event.relatedTarget)) {
+                        closeDropdown(dropdown);
+                    }
+                });
+            });
+
+            document.addEventListener('click', (event) => {
+                dropdowns.forEach((dropdown) => {
+                    if (!dropdown.contains(event.target)) {
+                        closeDropdown(dropdown);
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    dropdowns.forEach((dropdown) => {
+                        if (dropdown.open) {
+                            closeDropdown(dropdown, true);
+                        }
+                    });
+                }
+            });
+        })();
+    </script>
 
     <div
         class="expert-command-overlay"

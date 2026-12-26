@@ -224,6 +224,44 @@ function HomePage({ config }) {
     const accountUrl = config.isAuthenticated ? config.urls.library : config.urls.register;
 
     useEffect(() => {
+        const siteHeader = document.querySelector('#studioHeader');
+
+        if (!(siteHeader instanceof HTMLElement)) return undefined;
+
+        const previousHeight = document.body.style.getPropertyValue('--mh-site-header-height');
+        const updateHeaderHeight = () => {
+            document.body.style.setProperty('--mh-site-header-height', `${Math.ceil(siteHeader.getBoundingClientRect().height)}px`);
+        };
+
+        updateHeaderHeight();
+
+        if ('ResizeObserver' in window) {
+            const observer = new ResizeObserver(updateHeaderHeight);
+            observer.observe(siteHeader);
+
+            return () => {
+                observer.disconnect();
+                if (previousHeight) {
+                    document.body.style.setProperty('--mh-site-header-height', previousHeight);
+                } else {
+                    document.body.style.removeProperty('--mh-site-header-height');
+                }
+            };
+        }
+
+        window.addEventListener('resize', updateHeaderHeight);
+
+        return () => {
+            window.removeEventListener('resize', updateHeaderHeight);
+            if (previousHeight) {
+                document.body.style.setProperty('--mh-site-header-height', previousHeight);
+            } else {
+                document.body.style.removeProperty('--mh-site-header-height');
+            }
+        };
+    }, []);
+
+    useEffect(() => {
         const slides = pageRef.current?.querySelectorAll('.mh-slide');
 
         if (!slides?.length || !('IntersectionObserver' in window)) return undefined;
@@ -256,11 +294,7 @@ function HomePage({ config }) {
 
     return (
         <div className="mh-home" ref={pageRef}>
-            <nav className="mh-deck-bar" aria-label="Homepage navigatie">
-                <a className="mh-deck-brand" href="#top">
-                    <span className="mh-deck-mark" aria-hidden="true">M</span>
-                    <span>MASHAL <b>STUDIO</b></span>
-                </a>
+            <nav className="mh-deck-bar" aria-label="Presentatienavigatie">
                 <div className="mh-deck-progress">
                     <span>STUDIO / PRESENTATIE</span>
                     <strong>0{activeSlide + 1}<i>/</i>0{slideIds.length}</strong>
