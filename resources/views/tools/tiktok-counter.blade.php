@@ -2502,7 +2502,7 @@
         if (animateInitial) {
             window.requestAnimationFrame(function () {
                 window.requestAnimationFrame(function () {
-                    for (var j = Math.max(0, digitSlots.length - 3); j < digitSlots.length; j += 1) {
+                    for (var j = 0; j < digitSlots.length; j += 1) {
                         moveOdometerDigit(
                             digitSlots[j].slot,
                             digitSlots[j].target,
@@ -2604,7 +2604,7 @@
         slots = element._odoSlots;
         goingUp = !isFinite(oldValue) || numericValue >= oldValue;
 
-        for (i = Math.max(0, slots.length - 3); i < slots.length && i < newDigits.length; i += 1) {
+        for (i = 0; i < slots.length && i < newDigits.length; i += 1) {
             moveOdometerDigit(
                 slots[i],
                 Number(newDigits.charAt(i)),
@@ -2637,7 +2637,7 @@
         if (livecountsTimer !== null) {
             window.clearTimeout(livecountsTimer);
         }
-        livecountsTimer = window.setTimeout(loadLivecountsCards, 8000);
+        livecountsTimer = window.setTimeout(loadLivecountsCards, 15000);
     }
 
     function applyLivecountsPayload(data) {
