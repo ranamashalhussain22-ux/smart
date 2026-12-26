@@ -60,6 +60,15 @@
         .live-stat-card { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 8px; padding: 12px 14px; border: 1px solid rgba(129, 140, 161, .15); border-radius: 13px; background: rgba(255, 255, 255, .025); }
         .live-stat-card > span { color: #9aa7ba; font-size: 11px; font-weight: 700; }
         .live-stat-card > strong { grid-column: 2; grid-row: 1 / span 2; color: #ecf2fb; font-size: 24px; line-height: 1; }
+        .live-stat-card > .live-stat-number.odometer { display: block; width: auto; position: relative; vertical-align: baseline; overflow: visible; font-variant-numeric: tabular-nums; }
+        .live-stat-card > .live-stat-number.odometer .odometer-inside { display: inline-block; white-space: nowrap; font: inherit; line-height: inherit; }
+        .live-stat-card > .live-stat-number.odometer .odometer-digit,
+        .live-stat-card > .live-stat-number.odometer .odometer-digit-spacer { vertical-align: middle; }
+        .live-stat-card > .live-stat-number.odometer .odometer-value { font: inherit; line-height: inherit; text-align: center; }
+        .live-stat-card > .live-stat-number.odometer .odometer-formatting-mark { margin: 0 .025em; color: rgba(255,255,255,.72); font-size: .72em; font-weight: 800; }
+        .live-stat-card > .live-stat-number.odometer.odometer-animating-up .odometer-ribbon-inner,
+        .live-stat-card > .live-stat-number.odometer.odometer-animating-down.odometer-animating .odometer-ribbon-inner { transition-duration: 550ms !important; transition-timing-function: cubic-bezier(.16,1,.3,1); }
+        @media (prefers-reduced-motion: reduce) { .live-stat-card > .live-stat-number.odometer .odometer-ribbon-inner { transition-duration: 0s !important; } }
         .live-stat-card > small { margin-top: 3px; color: #657187; font-size: 10px; }
         .live-stat-live { border-color: rgba(92, 214, 158, .2); }
         .live-stat-live > strong { color: #80e6b1; }
@@ -557,6 +566,9 @@
         <div class="live-empty">{{ __("Nog geen voltooide MP4-opnames. Controleer de recorderstatus en of de livestream toegankelijk is.") }}</div>
     @endforelse
 </div>
+<link rel="stylesheet" href="/vendor/odometer/odometer-theme-minimal.css?v=20261007-2">
+<script>window.odometerOptions = { auto: false };</script>
+<script src="/vendor/odometer/odometer.min.js?v=20261007-2"></script>
 @vite('resources/js/live-recording-cards-react.js')
 <script>
     (() => {
