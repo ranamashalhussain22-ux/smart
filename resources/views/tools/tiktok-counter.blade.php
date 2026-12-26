@@ -1932,6 +1932,8 @@
     .ttc-stat--shares { --metric-accent: #70dfb0; }
 
     .ttc-stat--views {
+        display: flex;
+        flex-direction: column;
         grid-column: 1;
         grid-row: 1 / span 3;
         min-height: 412px;
@@ -1944,6 +1946,46 @@
     .ttc-stat--likes { grid-column: 2; grid-row: 1; }
     .ttc-stat--comments { grid-column: 2; grid-row: 2; }
     .ttc-stat--shares { grid-column: 2; grid-row: 3; }
+
+    .ttc-stat--likes {
+        background:
+            radial-gradient(ellipse at 100% 0%,rgba(255,91,126,.13),transparent 58%),
+            linear-gradient(145deg,rgba(31,18,29,.94),rgba(14,12,18,.98));
+    }
+
+    .ttc-stat--comments {
+        background:
+            radial-gradient(ellipse at 100% 0%,rgba(84,181,255,.14),transparent 58%),
+            linear-gradient(145deg,rgba(17,26,38,.96),rgba(11,14,20,.98));
+    }
+
+    .ttc-stat--shares {
+        background:
+            radial-gradient(ellipse at 100% 0%,rgba(83,220,165,.13),transparent 58%),
+            linear-gradient(145deg,rgba(17,30,30,.96),rgba(10,15,17,.98));
+    }
+
+    .ttc-view-motif {
+        display: grid;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255,255,255,.09);
+    }
+
+    .ttc-view-motif > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: #8d93a7;
+        font-size: 7px;
+        font-weight: 850;
+        letter-spacing: .15em;
+    }
+
+    .ttc-view-motif > div span:last-child { color: #c4bdff; }
+    .ttc-view-motif svg { width: 100%; height: 94px; overflow: visible; opacity: .8; }
+    .ttc-view-motif path { fill: none; stroke: url(#ttc-view-gradient); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 7px rgba(151,133,255,.48)); }
 
     .ttc-stat-head { margin: 0 0 12px; }
 
@@ -1958,20 +2000,64 @@
     .ttc-stat-value {
         margin: 0;
         color: #f7f6fc;
-        font-size: clamp(32px,3.8vw,52px) !important;
-        line-height: .95;
+        font-size: clamp(32px,3.8vw,46px) !important;
+        line-height: 1;
         font-weight: 790;
         letter-spacing: -.055em;
+        white-space: nowrap;
+        overflow: visible;
     }
 
     .ttc-stat--views .ttc-stat-value {
         margin-top: 38px;
-        font-size: clamp(48px,5.6vw,76px) !important;
+        font-size: clamp(36px,4.2vw,52px) !important;
     }
 
     .ttc-stat--likes .ttc-stat-value,
     .ttc-stat--comments .ttc-stat-value,
-    .ttc-stat--shares .ttc-stat-value { font-size: clamp(28px,3vw,40px) !important; }
+    .ttc-stat--shares .ttc-stat-value { font-size: clamp(26px,2.8vw,34px) !important; }
+
+    .ttc-stat--views .ttc-stat-badge img { filter: brightness(0) invert(1) !important; }
+
+    .ttc-stat-value.odometer {
+        height: 1em;
+        line-height: 1;
+        overflow: visible;
+    }
+
+    .ttc-stat-value.odometer .odometer-inside {
+        display: inline-block;
+        height: 1em;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .ttc-stat-value.odometer .odometer-digit,
+    .ttc-stat-value.odometer .odometer-digit-spacer {
+        height: 1em;
+        line-height: 1;
+        vertical-align: middle;
+    }
+
+    .ttc-stat-value.odometer .odometer-ribbon,
+    .ttc-stat-value.odometer .odometer-ribbon-inner,
+    .ttc-stat-value.odometer .odometer-value {
+        line-height: 1;
+    }
+
+    .ttc-stat-value.odometer .odometer-formatting-mark {
+        margin: 0 .025em;
+        font-size: .64em;
+        line-height: 1;
+        vertical-align: middle;
+        transform: translateY(.02em);
+    }
+
+    .ttc-stat-value.odometer.odometer-animating-up .odometer-ribbon-inner,
+    .ttc-stat-value.odometer.odometer-animating-down.odometer-animating .odometer-ribbon-inner {
+        transition-duration: 550ms !important;
+        transition-timing-function: cubic-bezier(.16,1,.3,1);
+    }
 
     @media (max-width: 980px) {
         .ttc-shell { width: min(calc(100% - 40px), 860px); }
@@ -2015,10 +2101,12 @@
         .ttc-stat--comments,
         .ttc-stat--shares { grid-column: 1; grid-row: auto; min-height: 138px; }
         .ttc-stat--views { min-height: 170px; }
-        .ttc-stat--views .ttc-stat-value { margin-top: 18px; font-size: clamp(44px,12vw,66px) !important; }
+        .ttc-stat--views .ttc-stat-value { margin-top: 18px; font-size: clamp(36px,9vw,50px) !important; }
+        .ttc-view-motif { gap: 8px; padding-top: 14px; }
+        .ttc-view-motif svg { height: 48px; }
         .ttc-stat--likes .ttc-stat-value,
         .ttc-stat--comments .ttc-stat-value,
-        .ttc-stat--shares .ttc-stat-value { font-size: clamp(32px,9vw,42px) !important; }
+        .ttc-stat--shares .ttc-stat-value { font-size: clamp(26px,7vw,34px) !important; }
         .ttc-empty::after { right: 14px; width: 72px; }
     }
 
@@ -2184,6 +2272,19 @@
                                 </div>
                             </div>
                             <div class="ttc-stat-value ttc-loading" data-livecounts-stat="views">0</div>
+                            <div class="ttc-view-motif" aria-hidden="true">
+                                <div><span>COUNTER PULSE</span><span>LIVE SIGNAL</span></div>
+                                <svg viewBox="0 0 420 90" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="ttc-view-gradient" x1="0" x2="1">
+                                            <stop offset="0" stop-color="#75d9f2"/>
+                                            <stop offset=".52" stop-color="#9b8cff"/>
+                                            <stop offset="1" stop-color="#e78bef"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M0 45h28l12-1 9-12 9 25 12-36 13 48 11-25 12 1h34l12-1 9-10 9 19 11-31 13 43 12-20 12 1h34l12-1 9-13 9 22 12-35 13 48 11-24 13 1h28l12-1 9-11 9 20 11-30 13 40 11-18 12 1h18"/>
+                                </svg>
+                            </div>
                         </div>
 
                         <div class="ttc-stat ttc-stat--likes">
@@ -2292,7 +2393,7 @@
                 value: 0,
                 format: '(,ddd)',
                 theme: 'minimal',
-                duration: 900
+                duration: 550
             });
 
             window.requestAnimationFrame(function () {
