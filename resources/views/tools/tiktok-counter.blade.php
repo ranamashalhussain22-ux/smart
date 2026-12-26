@@ -2421,150 +2421,20 @@
             return null;
         }
 
-        try {
-            return Math.max(0, Math.round(number)).toLocaleString('nl-NL');
-        } catch (error) {
-            return String(Math.max(0, Math.round(number)));
-        }
+        return Math.max(0, Math.round(number)).toLocaleString('en-US');
     }
 
-    function buildOdometer(element, formatted, numericValue, animateInitial) {
-        var chars = formatted.split('');
-        var digitCount = 0;
-        var fragment = document.createDocumentFragment();
-        var digitSlots = [];
-        var i;
-        var ch;
-        var slot;
-        var reel;
-        var n;
-        var startDigit;
-        var totalDigitCount = formatted.replace(/\D/g, '').length;
-
-        element.textContent = '';
-        element.classList.add('ttc-odometer');
-        element.setAttribute('aria-label', formatted);
-
-        for (i = 0; i < chars.length; i += 1) {
-            ch = chars[i];
-
-            if (/\d/.test(ch)) {
-                slot = document.createElement('span');
-                slot.className = 'ttc-odo-digit';
-                slot.setAttribute('aria-hidden', 'true');
-
-                reel = document.createElement('span');
-                reel.className = 'ttc-odo-reel';
-
-                for (n = 0; n < 40; n += 1) {
-                    var digit = document.createElement('span');
-                    digit.className = 'ttc-odo-number';
-                    digit.textContent = String(n % 10);
-                    reel.appendChild(digit);
-                }
-
-                slot.appendChild(reel);
-                fragment.appendChild(slot);
-
-                startDigit = Number(ch);
-                var shouldRollInitially = animateInitial && digitCount >= totalDigitCount - 3;
-                slot._odoIndex = shouldRollInitially ? 10 : 10 + startDigit;
-                slot._odoDigit = shouldRollInitially ? 0 : startDigit;
-                slot._odoReel = reel;
-                slot._odoPlace = chars.length - i - 1;
-                reel.style.setProperty(
-                    '--odo-duration',
-                    '2600ms'
-                );
-                reel.style.transform = 'translate3d(0,' + (-slot._odoIndex) + 'em,0)';
-
-                digitSlots.push({
-                    slot: slot,
-                    target: startDigit
-                });
-                digitCount += 1;
-            } else {
-                var separator = document.createElement('span');
-                separator.className = 'ttc-odo-separator';
-                separator.setAttribute('aria-hidden', 'true');
-                separator.textContent = ch;
-                fragment.appendChild(separator);
-            }
-        }
-
-        element.appendChild(fragment);
-        element._odoFormatted = formatted;
-        element._odoValue = numericValue;
-        element._odoSlots = digitSlots.map(function (item) {
-            return item.slot;
-        });
-
-        if (animateInitial) {
-            window.requestAnimationFrame(function () {
-                window.requestAnimationFrame(function () {
-                    for (var j = 0; j < digitSlots.length; j += 1) {
-                        moveOdometerDigit(
-                            digitSlots[j].slot,
-                            digitSlots[j].target,
-                            true,
-                            j
-                        );
-                    }
-                });
-            });
-        }
-    }
-
-    function moveOdometerDigit(slot, newDigit, goingUp, order) {
-        var currentIndex = Number(slot._odoIndex);
-        var currentDigit = Number(slot._odoDigit);
-        var delta;
-        var targetIndex;
-        var reel = slot._odoReel;
-
-        if (!reel || !isFinite(currentIndex)) {
-            return;
-        }
-
-        if (goingUp) {
-            delta = (newDigit - currentDigit + 10) % 10;
-            targetIndex = currentIndex + delta;
-        } else {
-            delta = (currentDigit - newDigit + 10) % 10;
-            targetIndex = currentIndex - delta;
-        }
-
-        if (targetIndex < 2 || targetIndex > 37) {
-            reel.style.transition = 'none';
-            currentIndex = 10 + currentDigit;
-            slot._odoIndex = currentIndex;
-            reel.style.transform = 'translate3d(0,' + (-currentIndex) + 'em,0)';
-            reel.offsetHeight;
-            reel.style.transition = '';
-            targetIndex = goingUp
-                ? currentIndex + ((newDigit - currentDigit + 10) % 10)
-                : currentIndex - ((currentDigit - newDigit + 10) % 10);
-        }
-
-        reel.style.transitionDelay = String(Math.min(360, order * 120)) + 'ms';
-        reel.style.transform = 'translate3d(0,' + (-targetIndex) + 'em,0)';
-
-        slot._odoIndex = targetIndex;
-        slot._odoDigit = newDigit;
-    }
-
+    /*
+     * Use the project's bundled HubSpot Odometer 0.4.8 ribbon engine.
+     * The previous custom ttc-odo-reel implementation duplicated the
+     * animation and overrode the bundled engine's timing and digit layout.
+     */
     function animateOdometer(element, value) {
         var numericValue = Number(value);
         var formatted;
-        var oldFormatted;
-        var oldValue;
-        var oldDigits;
-        var newDigits;
-        var goingUp;
-        var slots;
-        var i;
+        var odometer;
 
-        if (!element || !isFinite(numericValue)) {
+        if (!element || !isFinite(numericValue) || typeof window.Odometer !== 'function') {
             return;
         }
 
@@ -2575,51 +2445,37 @@
             return;
         }
 
-        oldFormatted = element._odoFormatted;
-        oldValue = Number(element._odoValue);
+        odometer = element.odometer || element._livecountsOdometer;
 
-        if (!oldFormatted || !Array.isArray(element._odoSlots)) {
-            buildOdometer(element, formatted, numericValue, true);
+        if (!odometer) {
+            element.textContent = formatted;
+            element.classList.remove('ttc-odometer');
+            element.classList.add('odometer', 'odometer-theme-minimal');
+            element.setAttribute('aria-label', formatted);
+
+            odometer = new window.Odometer({
+                el: element,
+                value: numericValue,
+                format: '(,ddd)',
+                theme: 'minimal',
+                duration: 2000
+            });
+
+            element._livecountsOdometer = odometer;
+            element._livecountsValue = numericValue;
             element.classList.remove('ttc-loading');
             return;
         }
 
-        if (oldValue === numericValue) {
+        if (Number(element._livecountsValue) === numericValue) {
             element.classList.remove('ttc-loading');
             return;
         }
 
-        oldDigits = oldFormatted.replace(/\D/g, '');
-        newDigits = formatted.replace(/\D/g, '');
-
-        if (oldDigits.length !== newDigits.length) {
-            buildOdometer(element, formatted, numericValue, true);
-            element.classList.remove('ttc-loading');
-            element.classList.remove('ttc-odo-flash');
-            element.offsetHeight;
-            element.classList.add('ttc-odo-flash');
-            return;
-        }
-
-        slots = element._odoSlots;
-        goingUp = !isFinite(oldValue) || numericValue >= oldValue;
-
-        for (i = 0; i < slots.length && i < newDigits.length; i += 1) {
-            moveOdometerDigit(
-                slots[i],
-                Number(newDigits.charAt(i)),
-                goingUp,
-                i
-            );
-        }
-
-        element._odoFormatted = formatted;
-        element._odoValue = numericValue;
+        odometer.update(numericValue);
+        element._livecountsValue = numericValue;
         element.setAttribute('aria-label', formatted);
         element.classList.remove('ttc-loading');
-        element.classList.remove('ttc-odo-flash');
-        element.offsetHeight;
-        element.classList.add('ttc-odo-flash');
     }
 
     function formatCount(value) {
