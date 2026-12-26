@@ -360,11 +360,70 @@
         display: none !important;
     }
 
+    #studioHeader .msn-desktop-only {
+        display: none !important;
+    }
+
+    #studioHeader .msn-account-trigger {
+        display: none !important;
+    }
+
     #studioHeader .msn-actions {
         display: flex !important;
         align-items: center !important;
         gap: 7px !important;
         margin-inline-start: auto !important;
+        flex: 0 0 auto !important;
+    }
+
+    #studioHeader .msn-burger {
+        display: inline-grid !important;
+        width: 42px !important;
+        height: 42px !important;
+        flex: 0 0 42px !important;
+        place-items: center !important;
+    }
+
+    #studioHeader .msn-burger-lines {
+        position: relative !important;
+        display: block !important;
+        width: 20px !important;
+        height: 14px !important;
+    }
+
+    #studioHeader .msn-burger-lines i {
+        position: absolute !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 2px !important;
+        border-radius: 2px !important;
+        background: #62d6c3 !important;
+        transition: transform .18s ease, opacity .18s ease !important;
+    }
+
+    #studioHeader .msn-burger-lines i:nth-child(1) {
+        top: 0 !important;
+    }
+
+    #studioHeader .msn-burger-lines i:nth-child(2) {
+        top: 6px !important;
+        width: 70% !important;
+    }
+
+    #studioHeader .msn-burger-lines i:nth-child(3) {
+        top: 12px !important;
+    }
+
+    #studioHeader .msn-burger[aria-expanded="true"] i:nth-child(1) {
+        transform: translateY(6px) rotate(45deg) !important;
+    }
+
+    #studioHeader .msn-burger[aria-expanded="true"] i:nth-child(2) {
+        opacity: 0 !important;
+    }
+
+    #studioHeader .msn-burger[aria-expanded="true"] i:nth-child(3) {
+        transform: translateY(-6px) rotate(-45deg) !important;
     }
 }
 
@@ -374,17 +433,23 @@
     }
 
     #studioHeader .msn-brand {
+        min-width: max-content !important;
+        flex: 0 0 auto !important;
         gap: 9px !important;
     }
 
     #studioHeader .msn-brand-mark {
         width: 38px !important;
         height: 38px !important;
-        flex-basis: 38px !important;
+        flex: 0 0 38px !important;
     }
 
     #studioHeader .msn-brand-copy strong {
         font-size: 14px !important;
+    }
+
+    #studioHeader .msn-upload {
+        display: none !important;
     }
 
     #studioHeader .msn-search {
@@ -397,6 +462,14 @@
     #studioHeader .msn-search-label,
     #studioHeader .msn-search kbd {
         display: none !important;
+    }
+}
+
+@media (max-width: 420px) {
+    #studioHeader .msn-brand-copy small {
+        display: block !important;
+        font-size: 7px !important;
+        letter-spacing: .12em !important;
     }
 }
 
