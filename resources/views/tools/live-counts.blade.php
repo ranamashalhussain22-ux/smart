@@ -176,6 +176,7 @@
         align-items: center;
         gap: 7px;
         color: #a8f0ca;
+        white-space: nowrap;
     }
 
     .livehub-console-status::before {
@@ -247,7 +248,8 @@
     .livehub-platforms {
         position: relative;
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
+        gap: 8px;
         padding-top: 13px;
         border-top: 1px solid rgba(255,255,255,.08);
         color: #8d92a3;
@@ -256,10 +258,34 @@
         letter-spacing: .16em;
     }
 
+    .livehub-platforms span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 9px;
+        border: 1px solid rgba(255,255,255,.09);
+        border-radius: 4px;
+        background: rgba(255,255,255,.025);
+    }
+
+    .livehub-platforms span::before {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #72d9ed;
+        box-shadow: 0 0 9px rgba(114,217,237,.45);
+        content: "";
+    }
+
+    .livehub-platforms span:last-child::before {
+        background: #ff6878;
+        box-shadow: 0 0 9px rgba(255,104,120,.45);
+    }
+
     .livehub-features {
         display: grid;
         grid-template-columns: repeat(3, minmax(0,1fr));
-        margin: 0 0 12px;
+        margin: 0;
         border-top: 1px solid var(--hub-line);
         border-bottom: 1px solid var(--hub-line);
     }
@@ -267,27 +293,31 @@
     .livehub-feature {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 17px 24px;
+        gap: 16px;
+        padding: 19px 24px;
         border-right: 1px solid var(--hub-line);
     }
 
     .livehub-feature:last-child { border-right: 0; }
 
     .livehub-feature-index {
-        color: #c1b9ff;
-        font-size: 22px;
+        color: transparent;
+        background: linear-gradient(135deg,#d2ccff,#8ca4ff 70%,#76d7f0);
+        background-clip: text;
+        -webkit-background-clip: text;
+        font-size: clamp(29px,3vw,36px);
         line-height: 1;
-        font-weight: 850;
-        letter-spacing: -.06em;
+        font-weight: 780;
+        letter-spacing: -.09em;
+        font-variant-numeric: tabular-nums;
     }
 
     .livehub-feature strong {
         display: block;
-        color: #ececf4;
-        font-size: 9px;
-        font-weight: 800;
-        letter-spacing: .13em;
+        color: #f0eff7;
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: .15em;
     }
 
     .livehub-feature-copy {
@@ -299,7 +329,7 @@
         display: block;
         margin-top: 3px;
         color: #898e9c;
-        font-size: 9px;
+        font-size: 10px;
         line-height: 1.55;
     }
 
@@ -891,7 +921,7 @@
             <div class="livehub-hero-aside" aria-hidden="true">
                 <div class="livehub-console-top">
                     <span>MS / SIGNAL DESK</span>
-                    <span class="livehub-console-status">10 TOOLS</span>
+                    <span class="livehub-console-status">LIVE COUNTERS</span>
                 </div>
                 <div class="livehub-console-art">
                     <svg viewBox="0 0 540 190" preserveAspectRatio="none">
@@ -902,11 +932,11 @@
                                 <stop offset="1" stop-color="#df8cff"/>
                             </linearGradient>
                         </defs>
-                        <path class="signal-trace" d="M0 94H540M0 48H540M0 142H540"/>
-                        <path class="signal-glow" d="M0 97h64l18-2 12-10 10 20 18-56 17 89 19-44 12 4h39l20-2 12-11 13 24 12-42 17 60 17-28 15-2h49l16-1 14-13 12 21 15-39 16 62 14-28 13-2h43"/>
-                        <circle cx="426" cy="107" r="4" fill="#d2c8ff"/>
+                        <path class="signal-trace" d="M0 95H540"/>
+                        <path class="signal-glow" d="M0 95C18 95 25 58 45 58S72 132 90 132 117 58 135 58 162 132 180 132 207 58 225 58 252 132 270 132 297 58 315 58 342 132 360 132 387 58 405 58 432 132 450 132 477 58 495 58 522 95 540 95"/>
+                        <circle cx="405" cy="58" r="4" fill="#d2c8ff"/>
                     </svg>
-                    <span class="livehub-console-label">PUBLIC SIGNAL / 01</span>
+                    <span class="livehub-console-label">SIGNAL / TOOL MAP</span>
                 </div>
                 <div class="livehub-platforms"><span>01 / TIKTOK</span><span>02 / YOUTUBE</span></div>
             </div>
@@ -916,21 +946,21 @@
             <div class="livehub-feature">
                 <span class="livehub-feature-index">10</span>
                 <div class="livehub-feature-copy">
-                    <strong>{{ __('10 TOOLS') }}</strong>
+                    <strong>{{ __('SOCIAL TOOLS') }}</strong>
                     <span>{{ __('Eén plek voor je social workflow.') }}</span>
                 </div>
             </div>
             <div class="livehub-feature">
                 <span class="livehub-feature-index">02</span>
                 <div class="livehub-feature-copy">
-                    <strong>{{ __('2 PLATFORMS') }}</strong>
+                    <strong>{{ __('PLATFORMS') }}</strong>
                     <span>{{ __('TikTok en YouTube naast elkaar.') }}</span>
                 </div>
             </div>
             <div class="livehub-feature">
                 <span class="livehub-feature-index">03</span>
                 <div class="livehub-feature-copy">
-                    <strong>{{ __('3 WORKFLOWS') }}</strong>
+                    <strong>{{ __('WORKFLOWS') }}</strong>
                     <span>{{ __('Volgen, maken en verbeteren.') }}</span>
                 </div>
             </div>
