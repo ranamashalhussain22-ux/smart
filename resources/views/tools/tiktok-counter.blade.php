@@ -1196,6 +1196,59 @@
     }
 
 
+    /* Stable Livecounts-style vertical digit reels for the four public video metrics. */
+    #ttc-livecounts-cards .ttc-stat-value.ttc-odometer {
+        display: inline-flex;
+        align-items: flex-start;
+        max-width: 100%;
+        overflow: visible;
+        white-space: nowrap;
+        line-height: .94;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #ttc-livecounts-cards .ttc-odo-digit {
+        width: .56em;
+        height: 1em;
+        flex: 0 0 .56em;
+        position: relative;
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+
+    #ttc-livecounts-cards .ttc-odo-reel {
+        position: absolute;
+        inset: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        will-change: transform;
+        backface-visibility: hidden;
+        transition: transform var(--odo-duration, 680ms) cubic-bezier(.16, 1, .3, 1);
+    }
+
+    #ttc-livecounts-cards .ttc-odo-number {
+        width: 100%;
+        height: 1em;
+        flex: 0 0 1em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+
+    #ttc-livecounts-cards .ttc-odo-separator {
+        width: .22em;
+        height: 1em;
+        flex: 0 0 .22em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+
     /* HubSpot Odometer integration: same ribbon/slide engine used for the live counter feel. */
     .ttc-stat-value.odometer {
         display: block;
@@ -2364,6 +2417,20 @@
     function animateOdometer(element, value) {
         var numericValue = Number(value);
         var formatted;
+        var previous = element ? element.getAttribute('data-rolling-value') : null;
+        var previousFormatted = previous === null ? null : String(previous);
+        var needsBuild;
+        var fragment;
+        var characters;
+        var i;
+        var character;
+        var digit;
+        var cell;
+        var reel;
+        var face;
+        var currentDigit;
+        var targetDigit;
+        var reels;
 
         if (!element || !isFinite(numericValue)) {
             return;
@@ -2379,33 +2446,80 @@
 
         element.setAttribute('aria-label', formatted);
         element.classList.remove('ttc-loading');
+        element.classList.add('ttc-odometer');
+        element.style.setProperty('--odo-duration', '680ms');
 
-        if (!window.Odometer) {
-            element.textContent = formatted;
-            return;
-        }
+        needsBuild = !element._mashalRollingDigits
+            || !previousFormatted
+            || previousFormatted.length !== formatted.length;
 
-        if (!element._mashalOdometer) {
-            element.textContent = '0';
+        if (needsBuild) {
+            fragment = document.createDocumentFragment();
+            characters = formatted.split('');
+            reels = [];
 
-            element._mashalOdometer = new window.Odometer({
-                el: element,
-                value: 0,
-                format: '(,ddd)',
-                theme: 'minimal',
-                duration: 550
-            });
+            for (i = 0; i < characters.length; i += 1) {
+                character = characters[i];
+
+                if (character < '0' || character > '9') {
+                    cell = document.createElement('span');
+                    cell.className = 'ttc-odo-separator';
+                    cell.textContent = character;
+                    fragment.appendChild(cell);
+                    continue;
+                }
+
+                cell = document.createElement('span');
+                cell.className = 'ttc-odo-digit';
+                cell.setAttribute('aria-hidden', 'true');
+
+                reel = document.createElement('span');
+                reel.className = 'ttc-odo-reel';
+
+                for (digit = 0; digit <= 9; digit += 1) {
+                    face = document.createElement('span');
+                    face.className = 'ttc-odo-number';
+                    face.textContent = String(digit);
+                    reel.appendChild(face);
+                }
+
+                cell.appendChild(reel);
+                fragment.appendChild(cell);
+                reels.push({ reel: reel, target: Number(character) });
+            }
+
+            element.replaceChildren(fragment);
+            element._mashalRollingDigits = reels;
+
+            // Start new reels at zero, then roll them into the received value.
+            for (i = 0; i < reels.length; i += 1) {
+                reels[i].reel.style.transition = 'none';
+                reels[i].reel.style.transform = 'translate3d(0, 0, 0)';
+            }
 
             window.requestAnimationFrame(function () {
                 window.requestAnimationFrame(function () {
-                    element._mashalOdometer.update(numericValue);
+                    for (var index = 0; index < reels.length; index += 1) {
+                        reels[index].reel.style.transition = '';
+                        reels[index].reel.style.transform =
+                            'translate3d(0, -' + reels[index].target + 'em, 0)';
+                    }
                 });
             });
+        } else {
+            reels = element._mashalRollingDigits || [];
+            characters = formatted.replace(/,/g, '').split('');
+            currentDigit = 0;
 
-            return;
+            for (i = 0; i < reels.length; i += 1) {
+                targetDigit = Number(characters[currentDigit]);
+                reels[i].reel.style.transform =
+                    'translate3d(0, -' + targetDigit + 'em, 0)';
+                currentDigit += 1;
+            }
         }
 
-        element._mashalOdometer.update(numericValue);
+        element.setAttribute('data-rolling-value', formatted);
     }
 
     function formatCount(value) {
