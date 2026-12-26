@@ -1226,7 +1226,7 @@
         flex-direction: column;
         will-change: transform;
         backface-visibility: hidden;
-        transition: transform var(--odo-duration, 680ms) cubic-bezier(.16, 1, .3, 1);
+        transition: transform var(--odo-duration, 900ms) cubic-bezier(.16, 1, .3, 1);
     }
 
     #ttc-livecounts-cards .ttc-odo-number {
@@ -2439,6 +2439,7 @@
         var reel;
         var n;
         var startDigit;
+        var totalDigitCount = formatted.replace(/\\D/g, '').length;
 
         element.textContent = '';
         element.classList.add('ttc-odometer');
@@ -2466,13 +2467,14 @@
                 fragment.appendChild(slot);
 
                 startDigit = Number(ch);
-                slot._odoIndex = animateInitial ? 10 : 10 + startDigit;
-                slot._odoDigit = animateInitial ? 0 : startDigit;
+                var shouldRollInitially = animateInitial && digitCount >= totalDigitCount - 3;
+                slot._odoIndex = shouldRollInitially ? 10 : 10 + startDigit;
+                slot._odoDigit = shouldRollInitially ? 0 : startDigit;
                 slot._odoReel = reel;
                 slot._odoPlace = chars.length - i - 1;
                 reel.style.setProperty(
                     '--odo-duration',
-                    String(480 + Math.min(7, digitCount) * 42) + 'ms'
+                    '900ms'
                 );
                 reel.style.transform = 'translate3d(0,' + (-slot._odoIndex) + 'em,0)';
 
@@ -2500,7 +2502,7 @@
         if (animateInitial) {
             window.requestAnimationFrame(function () {
                 window.requestAnimationFrame(function () {
-                    for (var j = 0; j < digitSlots.length; j += 1) {
+                    for (var j = Math.max(0, digitSlots.length - 3); j < digitSlots.length; j += 1) {
                         moveOdometerDigit(
                             digitSlots[j].slot,
                             digitSlots[j].target,
@@ -2544,7 +2546,7 @@
                 : currentIndex - ((currentDigit - newDigit + 10) % 10);
         }
 
-        reel.style.transitionDelay = String(Math.min(180, order * 24)) + 'ms';
+        reel.style.transitionDelay = String(Math.min(170, order * 85)) + 'ms';
         reel.style.transform = 'translate3d(0,' + (-targetIndex) + 'em,0)';
 
         slot._odoIndex = targetIndex;
@@ -2602,7 +2604,7 @@
         slots = element._odoSlots;
         goingUp = !isFinite(oldValue) || numericValue >= oldValue;
 
-        for (i = 0; i < slots.length && i < newDigits.length; i += 1) {
+        for (i = Math.max(0, slots.length - 3); i < slots.length && i < newDigits.length; i += 1) {
             moveOdometerDigit(
                 slots[i],
                 Number(newDigits.charAt(i)),
