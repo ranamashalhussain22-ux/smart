@@ -1,6 +1,7 @@
 @extends('layouts.admin-layout')
 @section('title', 'SmartDesk | Privé livestreamopnames')
 @section('page-title', 'Live-opnames')
+@section('page-subtitle', 'Volg recorderstatus en beheer je privéopnames.')
 
 @section('content')
 <div class="live-library">
@@ -84,8 +85,8 @@
         .live-body h3 { overflow-wrap: anywhere; margin: 0 0 8px; font-size: 16px; }
         .live-muted { font-size: 13px; color: #aeb8c5; }
         .live-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
-        .live-btn { display: inline-flex; align-items: center; justify-content: center; background: #7767e9; border-radius: 10px; border: 0; padding: 10px 14px; text-decoration: none; color: white; font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
-        .live-btn.danger { background: #513037; }
+        .live-btn { display: inline-flex; align-items: center; justify-content: center; background: #c4a27c; border-radius: 999px; border: 1px solid rgba(211, 177, 138, .28); padding: 10px 14px; text-decoration: none; color: #191510; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+        .live-btn.danger { background: rgba(220, 126, 112, .1); color: #f0aaa0; }
         .live-item video { min-height: 180px; }
         .live-video-error { display: none; padding: 10px 0; font-size: 13px; color: #ffb3a7; }
         .live-video-error[data-visible="true"] { display: block; }
@@ -137,36 +138,304 @@
         .live-automatic-facts span { padding: 7px 11px; background: #233b32; border-radius: 9px; font-size: 13px; color: #d7f5e5; }
         .live-last-check { display: block; margin-top: 8px; color: #8c9bad; font-size: 12px; }
         .live-last-saved { display: block; margin-top: 6px; color: #a5f0c9; font-size: 12px; overflow-wrap: anywhere; }
-        .live-capture summary { cursor: pointer; color: #c6d1f5; font-weight: 650; }
+        .live-capture summary { cursor: pointer; color: #e2c6a2; font-weight: 750; }
         .live-capture .live-capture-inner { padding-top: 14px; }
+
+        .live-library {
+            --live-bg: #0a0b0c;
+            --live-panel: #111315;
+            --live-panel-raised: #17191b;
+            --live-line: rgba(255, 255, 255, .09);
+            --live-line-accent: rgba(196, 157, 111, .34);
+            --live-text: #f3efe9;
+            --live-muted: #a19b93;
+            --live-bronze: #d3b18a;
+            color: var(--live-text);
+            max-width: 1480px;
+        }
+        .live-library a { color: inherit; }
+        .live-library button { font: inherit; }
+        .live-head {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(24px, 4vw, 38px);
+            border: 1px solid var(--live-line);
+            border-left: 3px solid var(--live-bronze);
+            border-radius: 14px;
+            background: #111313;
+            box-shadow: none;
+        }
+        .live-head::after {
+            content: none;
+        }
+        .live-eyebrow, .live-section-eyebrow {
+            color: var(--live-bronze);
+            font-size: 9px;
+            font-weight: 850;
+            letter-spacing: .17em;
+            text-transform: uppercase;
+        }
+        .live-head h2 {
+            position: relative;
+            z-index: 1;
+            margin: 11px 0 9px;
+            color: var(--live-text);
+            font-size: clamp(28px, 4vw, 42px);
+            letter-spacing: -.05em;
+            line-height: 1.05;
+        }
+        .live-head p {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            color: var(--live-muted);
+            font-size: 13px;
+        }
+        .live-feature-grid {
+            display: grid;
+            grid-template-columns: minmax(250px, .7fr) minmax(0, 1.3fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .live-pinned, .live-automatic {
+            min-width: 0;
+            margin: 0;
+            padding: 24px;
+            border: 1px solid var(--live-line);
+            border-radius: 14px;
+            background: #121414;
+            box-shadow: none;
+        }
+        .live-pinned {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            border-left: 3px solid var(--live-bronze);
+        }
+        .live-automatic { border-left: 3px solid #917353; }
+        .live-pinned-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--live-bronze);
+            font-size: 9px;
+            font-weight: 850;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+        .live-pinned-name {
+            color: var(--live-text);
+            font-size: 21px;
+            font-weight: 850;
+            letter-spacing: -.03em;
+        }
+        .live-pinned-note {
+            margin-top: 5px;
+            color: var(--live-muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .live-library .live-pinned-link {
+            flex: 0 0 auto;
+            display: inline-flex;
+            min-height: 40px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 14px;
+            border: 1px solid rgba(211, 177, 138, .35);
+            border-radius: 8px;
+            background: transparent;
+            color: #ead4b9;
+            font-size: 10px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: background .18s ease, transform .18s ease;
+        }
+        .live-library .live-pinned-link:hover { transform: translateY(-1px); background: rgba(211, 177, 138, .08); }
+        .live-automatic h2 { margin: 0 0 8px; color: #e6c494; font-size: 16px; letter-spacing: -.02em; }
+        .live-automatic p { margin: 0; color: #b6b0a7; font-size: 11px; line-height: 1.7; }
+        .live-automatic-facts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+        .live-automatic-facts span {
+            padding: 7px 10px;
+            border: 1px solid rgba(211, 177, 138, .15);
+            border-radius: 999px;
+            background: rgba(211, 177, 138, .055);
+            color: #d4c2aa;
+            font-size: 9px;
+            font-weight: 700;
+        }
+        .live-overview {
+            padding: 22px;
+            border-color: var(--live-line);
+            border-radius: 14px;
+            background: #111313;
+            box-shadow: none;
+        }
+        .live-react-root { margin: 0 0 20px; }
+        .live-section-kicker { color: var(--live-bronze); }
+        .live-overview-heading h2 { color: var(--live-text); font-size: 23px; }
+        .live-stat-card { border-color: var(--live-line); border-radius: 10px; background: #171918; }
+        .live-stat-card > span { color: #b5afa7; }
+        .live-stat-card > strong { color: var(--live-text); }
+        .live-stat-total > strong, .live-stat-offline > strong { color: #e3c9a7; }
+        .live-search { border-color: var(--live-line); border-radius: 12px; background: rgba(0, 0, 0, .2); }
+        .live-search:focus-within { border-color: rgba(211, 177, 138, .55); box-shadow: 0 0 0 3px rgba(211, 177, 138, .08); }
+        .live-filter-button.active { border-color: rgba(211, 177, 138, .25); background: rgba(211, 177, 138, .1); color: #ead4b9; }
+        .live-status-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 13px; }
+        .live-status-box {
+            min-height: 218px;
+            padding: 17px;
+            border-color: var(--live-line);
+            border-radius: 14px;
+            background: #121414;
+            box-shadow: none;
+        }
+        .live-status-box:hover { transform: none; border-color: var(--live-line-accent); box-shadow: none; }
+        .live-status-box::before { inset: 12px auto 12px 0; width: 2px; height: auto; background: #7d684f; opacity: 1; }
+        .live-status-box[data-status="live"]::before, .live-status-box[data-status="recording"]::before { background: #55d59a; }
+        .live-status-box[data-status="uploading"]::before { background: #82b8ff; }
+        .live-status-box[data-status="error"]::before, .live-status-box[data-status="needs_setup"]::before { background: #ef9a8a; }
+        .live-avatar { width: 36px; height: 36px; flex-basis: 36px; border-radius: 10px; border-color: rgba(211, 177, 138, .23); background: #29241d; color: #f0dfc8; box-shadow: none; }
+        .live-status-box strong { color: var(--live-text); }
+        .live-account-caption, .live-card-detail small { color: #89847d; }
+        .live-status-message { color: #b4aea6; }
+        .live-card-details, .live-status-footer { border-color: rgba(255, 255, 255, .075); }
+        .live-detail-icon { background: rgba(255, 255, 255, .045); color: #c1b19b; }
+        .live-status-footer .live-muted { color: #c8b394; }
+        .live-status-footer .live-muted:hover { color: #f2dfc5; }
+        .live-pill { border-color: rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .035); color: #c7c0b7; }
+        .live-pill.offline { border-color: rgba(255, 255, 255, .11); color: #c4beb5; }
+        .live-pill.unknown, .live-pill.needs_setup { border-color: rgba(211, 177, 138, .28); background: rgba(211, 177, 138, .08); color: #e0c49f; }
+        .live-pill.unknown::before, .live-pill.needs_setup::before { background: #d3b18a; box-shadow: 0 0 0 3px rgba(211, 177, 138, .1); }
+        .live-library .live-btn {
+            min-height: 40px;
+            padding: 0 15px;
+            border: 1px solid rgba(211, 177, 138, .28);
+            border-radius: 8px;
+            background: #c4a27c;
+            color: #191510;
+            font-size: 11px;
+            font-weight: 850;
+            transition: transform .18s ease, background .18s ease, border-color .18s ease;
+        }
+        .live-library .live-btn:hover { transform: translateY(-1px); background: #d4b48e; }
+        .live-library .live-btn:focus-visible, .live-filter-button:focus-visible, .live-library .live-pinned-link:focus-visible, .live-capture summary:focus-visible {
+            outline: 2px solid #e3c9a7;
+            outline-offset: 3px;
+        }
+        .live-library .live-btn.danger { border-color: rgba(220, 126, 112, .25); background: rgba(220, 126, 112, .1); color: #f0aaa0; }
+        .live-library .live-btn.danger:hover { background: rgba(220, 126, 112, .17); }
+        .live-capture, .live-upload {
+            padding: 22px;
+            border: 1px solid var(--live-line);
+            border-radius: 14px;
+            background: #111313;
+        }
+        .live-capture { margin-bottom: 16px; }
+        .live-capture summary { display: flex; align-items: center; gap: 12px; color: #e2c6a2; font-size: 12px; }
+        .live-capture summary::-webkit-details-marker { display: none; }
+        .live-capture summary::after { margin-left: auto; color: #c4a27c; content: "+"; font-size: 20px; line-height: 1; }
+        .live-capture[open] summary::after { content: "−"; }
+        .live-capture p, .live-upload p { color: var(--live-muted); font-size: 11px; line-height: 1.7; }
+        .live-capture a { color: #e0c49f; }
+        .live-upload { margin-bottom: 22px; }
+        .live-upload h2, .live-section-heading h2 { margin: 0; color: var(--live-text); font-size: 21px; letter-spacing: -.035em; }
+        .live-upload form {
+            display: grid;
+            grid-template-columns: minmax(150px, .65fr) minmax(220px, 1.4fr) auto;
+            align-items: end;
+            gap: 12px;
+        }
+        .live-upload label { gap: 7px; color: #c9c1b7; font-size: 10px; font-weight: 750; }
+        .live-upload input, .live-upload select {
+            width: 100%;
+            min-height: 42px;
+            border-color: rgba(255, 255, 255, .12);
+            border-radius: 11px;
+            background: #1b1d1e;
+            color: var(--live-text);
+            font-size: 11px;
+        }
+        .live-upload input:focus, .live-upload select:focus { outline: 2px solid rgba(211, 177, 138, .55); outline-offset: 1px; }
+        .live-upload input[type="file"] { padding: 8px; }
+        .live-upload input[type="file"]::file-selector-button {
+            margin-right: 10px;
+            padding: 6px 10px;
+            border: 1px solid var(--live-line-accent);
+            border-radius: 8px;
+            background: rgba(211, 177, 138, .1);
+            color: #ead4b9;
+            cursor: pointer;
+        }
+        .live-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 28px 0 14px; }
+        .live-archive-count { color: var(--live-muted); font-size: 10px; font-weight: 750; }
+        .live-items { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+        .live-item { border-color: var(--live-line); border-radius: 14px; background: #121414; box-shadow: none; }
+        .live-item video { aspect-ratio: 16 / 9; background: #080909; }
+        .live-body { padding: 17px; }
+        .live-body h3 { color: #e9e3da; font-size: 13px; line-height: 1.5; }
+        .live-muted { color: #a39d94; font-size: 10px; line-height: 1.6; }
+        .live-actions { gap: 8px; }
+        .live-empty { border-color: rgba(211, 177, 138, .2); background: rgba(211, 177, 138, .035); color: #b9b1a6; }
+        .live-video-error[data-visible="true"] { color: #f0aaa0; }
+        .live-success { color: #a8d7b8; }
+        .live-error { margin: 0 0 20px; padding: 12px; border: 1px solid rgba(220, 126, 112, .25); border-radius: 12px; color: #f0aaa0; }
+        @media (max-width: 780px) {
+            .live-feature-grid { grid-template-columns: 1fr; }
+            .live-upload form { grid-template-columns: 1fr 1fr; }
+            .live-upload form .live-btn { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+            .live-head { padding: 22px 18px; }
+            .live-feature-grid { gap: 10px; }
+            .live-pinned, .live-automatic, .live-overview, .live-capture, .live-upload { padding: 17px; }
+            .live-pinned { align-items: flex-start; flex-direction: column; }
+            .live-library .live-pinned-link { width: 100%; }
+            .live-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            .live-status-box { min-height: 220px; padding: 12px; }
+            .live-upload form { grid-template-columns: 1fr; }
+            .live-upload form .live-btn { grid-column: auto; width: 100%; }
+            .live-section-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+            .live-actions { display: grid; grid-template-columns: 1fr 1fr; }
+            .live-actions .live-btn { width: 100%; min-height: 42px; }
+            .live-actions form { grid-column: 1 / -1; }
+            .live-actions form button { width: 100%; }
+        }
+        @media (max-width: 420px) {
+            .live-status-grid { grid-template-columns: 1fr; }
+        }
     </style>
 
     <div class="live-head">
-        <h1>{{ __("Privé livestreamarchief") }}</h1>
-        <p>Bekijk de statuscontrole en beheer MP4-bestanden in je privéarchief. De statuscontrole is geen opnameworker: er wordt alleen automatisch opgenomen als een afzonderlijke, actieve recorderworker correct is ingericht en draait.</p>
+        <span class="live-eyebrow">SmartDesk Live · Privéarchief</span>
+        <h2>{{ __("Privé livestreamarchief") }}</h2>
+        <p>Monitor accountstatus en beheer je opgeslagen MP4-opnames. Automatisch opnemen vereist een afzonderlijke, actieve recorderworker.</p>
     </div>
 
-    <section aria-label="Vast account" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 22px;margin:0 0 20px;background:#211b16;border:2px solid #b98a52;border-radius:16px;color:#fff;">
-        <div>
-            <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d9b78e;font-weight:800;margin-bottom:5px;">JOUW CHaturbate-account</div>
-            <div style="font-size:22px;font-weight:850;line-height:1.2;">@villanelle_l</div>
-            <div style="font-size:13px;color:#d7c8b8;margin-top:5px;">Vast toegevoegd aan SmartDesk Live · blijft zichtbaar wanneer offline</div>
-        </div>
-        <a href="https://chaturbate.com/villanelle_l/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:10px;background:#b98a52;color:#17120e;text-decoration:none;font-weight:800;">Open Chaturbate ↗</a>
-    </section>
+    <div class="live-feature-grid">
+        <section class="live-pinned" aria-label="Vast account">
+            <div>
+                <span class="live-pinned-label">Vast gevolgd account</span>
+                <div class="live-pinned-name">@villanelle_l</div>
+                <div class="live-pinned-note">Blijft zichtbaar in SmartDesk Live, ook wanneer offline.</div>
+            </div>
+            <a class="live-pinned-link" href="https://chaturbate.com/villanelle_l/" target="_blank" rel="noopener noreferrer">Open Chaturbate <span aria-hidden="true">&nbsp;↗</span></a>
+        </section>
 
-    <section class="live-automatic" aria-label="Status automatische opname">
-        <h2>{{ __("Automatische opname: worker niet bevestigd") }}</h2>
-        <p>SmartDesk toont de status van de ingestelde Chaturbate-accounts, waaronder <strong>cleopatra_sinns</strong> en <strong>villanelle_l</strong>. Een zichtbare accountkaart bevestigt op zichzelf nog niet dat de opnameworker actief is of dat een MP4 is opgeslagen. De recorderstatus wordt afzonderlijk gecontroleerd; pas een bevestigde opname en opgeslagen MP4 gelden als bewijs van een werkende opname.</p>
-        <div class="live-automatic-facts">
-            <span>{{ __("Statusweergave ververst: 15 sec.") }}</span>
-            <span>{{ __("Opnameworker: niet bevestigd") }}</span>
-            <span>{{ __("Privéarchief: bestaande MP4-bestanden") }}</span>
-        </div>
-    </section>
+        <section class="live-automatic" aria-label="Status automatische opname">
+            <span class="live-section-eyebrow">Opnamestatus</span>
+            <h2>{{ __("Automatische opname: worker niet bevestigd") }}</h2>
+            <p>Een accountkaart toont alleen de gecontroleerde streamstatus. Automatische opname wordt pas bevestigd wanneer een actieve recorderworker een MP4 opslaat.</p>
+            <div class="live-automatic-facts">
+                <span>{{ __("Status ververst elke 15 sec.") }}</span>
+                <span>{{ __("Worker niet bevestigd") }}</span>
+                <span>{{ __("Archief: bestaande MP4's") }}</span>
+            </div>
+        </section>
+    </div>
 
-        @if(!empty($archiveError))
-        <p role="alert" style="padding:12px;border:1px solid #f19c91;border-radius:12px;color:#ffab9d;">{{ $archiveError }}</p>
+    @if(!empty($archiveError))
+        <p class="live-error" role="alert">{{ $archiveError }}</p>
     @endif
 
     @php
@@ -248,15 +517,21 @@
         <p id="live-upload-message" class="live-upload-message" role="status" aria-live="polite"></p>
     </section>
 
-    <h2 style="font-size:22px;margin:0 0 15px;">Opgeslagen video's ({{ count($recordings) }})</h2>
+    <div class="live-section-heading">
+        <div>
+            <span class="live-section-eyebrow">Privéarchief</span>
+            <h2>Opgeslagen video's</h2>
+        </div>
+        <span class="live-archive-count">{{ count($recordings) }} {{ count($recordings) === 1 ? 'video' : 'video’s' }}</span>
+    </div>
     @if(session('success'))
-        <p role="status" style="color:#7ee6b3;">{{ session('success') }}</p>
+        <p class="live-success" role="status">{{ session('success') }}</p>
     @endif
 
     @forelse($recordings as $recording)
         @if($loop->first)<div class="live-items">@endif
         <article class="live-item">
-            <video controls preload="metadata" playsinline webkit-playsinline controlslist="nodownload"
+            <video controls preload="none" playsinline webkit-playsinline controlslist="nodownload"
                 src="{{ route('live.play', ['account' => $recording['account'], 'filename' => $recording['filename'], 'object_key' => rtrim(strtr(base64_encode($recording['key'] ?? ''), '+/', '-_'), '=')]) }}"
                 aria-label="Privéopname van {{ $recording['account'] }}"></video>
             <div class="live-body">
