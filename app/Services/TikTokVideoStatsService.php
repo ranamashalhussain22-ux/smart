@@ -408,7 +408,7 @@ class TikTokVideoStatsService
                 }
             }
 
-            Cache::put($cacheKey, $stats, now()->addSeconds(5));
+            Cache::put($cacheKey, $stats, now()->addSeconds(2));
 
             return $stats;
         } finally {
