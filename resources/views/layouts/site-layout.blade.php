@@ -7476,6 +7476,7 @@
             .msn-drawer-nav:has(.msn-drawer-link:hover) .msn-drawer-link:not(:hover) { opacity: 1 !important; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/mashal-navbar-polish.css') }}?v=1">
 
 </head>
 

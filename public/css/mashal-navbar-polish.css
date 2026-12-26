@@ -1,0 +1,176 @@
+#studioHeader.msn-header {
+    color: #f7f1e8 !important;
+    background: linear-gradient(135deg, #2a2119, #17120e) !important;
+    border-bottom: 1px solid rgba(218, 183, 142, .2) !important;
+    box-shadow: 0 12px 32px rgba(27, 18, 11, .2) !important;
+}
+
+#studioHeader.msn-header::after {
+    background: linear-gradient(90deg, transparent, rgba(211, 177, 138, .62), transparent) !important;
+}
+
+#studioHeader .msn-brand-mark {
+    border-color: rgba(231, 199, 163, .5) !important;
+    background: linear-gradient(145deg, #ead2b1, #b58b63) !important;
+    color: #21170f !important;
+    box-shadow: 0 7px 20px rgba(10, 7, 4, .22), inset 0 1px rgba(255, 255, 255, .4) !important;
+}
+
+#studioHeader .msn-brand-copy strong {
+    color: #fbf5ed !important;
+    font-size: 15px !important;
+    letter-spacing: -.035em !important;
+}
+
+#studioHeader .msn-brand-copy small {
+    color: #b6a48f !important;
+    font-size: 8px !important;
+    letter-spacing: .16em !important;
+}
+
+#studioHeader .msn-nav {
+    border-color: rgba(235, 222, 207, .1) !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, .025) !important;
+    box-shadow: inset 0 1px rgba(255, 255, 255, .025) !important;
+}
+
+#studioHeader .msn-nav-list {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+}
+
+#studioHeader .msn-nav-link {
+    min-height: 38px !important;
+    padding-inline: clamp(8px, .8vw, 13px) !important;
+    border-radius: 9px !important;
+    color: #c9bcad !important;
+    font-size: 11px !important;
+    font-weight: 650 !important;
+    transition: color .18s ease, background .18s ease, border-color .18s ease !important;
+}
+
+#studioHeader .msn-nav-link:hover,
+#studioHeader .msn-nav-link[aria-current="page"] {
+    border-color: rgba(211, 177, 138, .16) !important;
+    color: #fff8ef !important;
+    background: rgba(211, 177, 138, .08) !important;
+}
+
+#studioHeader .msn-nav-link::before {
+    filter: sepia(1) saturate(.55) brightness(1.35) !important;
+}
+
+#studioHeader .msn-nav-link[aria-current="page"]::after {
+    background: linear-gradient(90deg, transparent, #d3b18a, transparent) !important;
+}
+
+#studioHeader .msn-icon-btn,
+#studioHeader .msn-burger {
+    border-color: rgba(235, 222, 207, .16) !important;
+    color: #eee2d3 !important;
+    background: rgba(255, 255, 255, .035) !important;
+}
+
+#studioHeader .msn-icon-btn:hover,
+#studioHeader .msn-burger:hover {
+    border-color: rgba(211, 177, 138, .42) !important;
+    background: rgba(211, 177, 138, .1) !important;
+}
+
+#studioHeader .msn-upload,
+#studioHeader .msn-btn-solid {
+    border-color: rgba(231, 199, 163, .35) !important;
+    color: #21170f !important;
+    background: linear-gradient(135deg, #e6c9a6, #bd9369) !important;
+    box-shadow: 0 6px 16px rgba(13, 9, 5, .18) !important;
+}
+
+#studioHeader .msn-account-trigger {
+    border-color: rgba(235, 222, 207, .15) !important;
+    background: rgba(255, 255, 255, .025) !important;
+}
+
+#studioHeader .msn-account-trigger:hover,
+#studioHeader .msn-account-trigger[aria-expanded="true"] {
+    border-color: rgba(211, 177, 138, .36) !important;
+    background: rgba(211, 177, 138, .07) !important;
+}
+
+#studioHeader .msn-avatar {
+    border-color: rgba(231, 199, 163, .45) !important;
+    color: #21170f !important;
+    background: linear-gradient(145deg, #e6c9a6, #bd9369) !important;
+}
+
+@media (min-width: 1101px) and (max-width: 1499px) {
+    #studioHeader .msn-bar {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-areas:
+            "brand actions"
+            "nav nav" !important;
+        column-gap: 22px !important;
+        row-gap: 12px !important;
+        min-height: 0 !important;
+        padding-block: 12px !important;
+    }
+
+    #studioHeader .msn-brand {
+        grid-area: brand !important;
+    }
+
+    #studioHeader .msn-nav {
+        grid-area: nav !important;
+        justify-self: stretch !important;
+        width: 100% !important;
+    }
+
+    #studioHeader .msn-actions {
+        grid-area: actions !important;
+        justify-self: end !important;
+        gap: 8px !important;
+    }
+
+    #studioHeader .msn-burger {
+        display: none !important;
+    }
+}
+
+@media (min-width: 1500px) {
+    #studioHeader .msn-bar {
+        display: grid !important;
+        grid-template-columns: minmax(185px, 230px) minmax(0, 1fr) auto !important;
+        gap: clamp(12px, 1.4vw, 22px) !important;
+    }
+
+    #studioHeader .msn-burger {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1100px) {
+    #studioHeader .msn-burger {
+        display: inline-grid !important;
+    }
+}
+
+@media (max-width: 760px) {
+    #studioHeader .msn-brand {
+        gap: 10px !important;
+    }
+
+    #studioHeader .msn-brand-copy strong {
+        font-size: 14px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #studioHeader *,
+    #studioHeader *::before,
+    #studioHeader *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
