@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/admin-live-chat-react.js',
                 'resources/js/live-recording-cards-react.js',
+                'resources/js/homepage-react.jsx',
             ],
             refresh: true,
             fonts: [
