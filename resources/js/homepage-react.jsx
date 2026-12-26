@@ -201,32 +201,85 @@ function UploadPanel({ config }) {
 
 function ToolCard({ tool, index }) {
     return (
-        <a className="mh-tool-card home:flex home:flex-col" href={tool.url}>
-            <div className="mh-tool-card-top">
-                <span className="mh-tool-icon" aria-hidden="true">{tool.icon}</span>
-                <span className="mh-tool-index">0{index + 1}</span>
-            </div>
-            <span className="mh-tool-eyebrow">{tool.eyebrow}</span>
-            <h3>{tool.name}</h3>
-            <p>{tool.description}</p>
-            <span className="mh-tool-link">{tool.openLabel} <b aria-hidden="true">↗</b></span>
+        <a className="mh-tool-row" href={tool.url}>
+            <span className="mh-tool-row-index">0{index + 1}</span>
+            <span className="mh-tool-row-icon" aria-hidden="true">{tool.icon}</span>
+            <span className="mh-tool-row-copy">
+                <span className="mh-tool-eyebrow">{tool.eyebrow}</span>
+                <strong>{tool.name}</strong>
+                <span className="mh-tool-row-description">{tool.description}</span>
+            </span>
+            <span className="mh-tool-row-cta">
+                <span>{tool.openLabel}</span>
+                <b aria-hidden="true">↗</b>
+            </span>
         </a>
     );
 }
 
 function HomePage({ config }) {
+    const slideIds = ['top', 'upload', 'tools', 'workflow', 'faq', 'final'];
+    const pageRef = useRef(null);
+    const [activeSlide, setActiveSlide] = useState(0);
     const accountUrl = config.isAuthenticated ? config.urls.library : config.urls.register;
 
+    useEffect(() => {
+        const slides = pageRef.current?.querySelectorAll('.mh-slide');
+
+        if (!slides?.length || !('IntersectionObserver' in window)) return undefined;
+
+        const observer = new IntersectionObserver((entries) => {
+            const mostVisible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0];
+
+            if (mostVisible) {
+                setActiveSlide(Number(mostVisible.target.dataset.slideIndex));
+            }
+        }, { threshold: [0.35, 0.6, 0.85] });
+
+        slides.forEach((slide) => observer.observe(slide));
+
+        return () => observer.disconnect();
+    }, []);
+
+    function moveToSlide(direction) {
+        const nextIndex = (activeSlide + direction + slideIds.length) % slideIds.length;
+        const slides = pageRef.current?.querySelectorAll('.mh-slide');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        slides?.[nextIndex]?.scrollIntoView({
+            behavior: reduceMotion ? 'auto' : 'smooth',
+            block: 'start',
+        });
+    }
+
     return (
-        <div className="mh-home">
-            <section className="mh-hero" id="top">
+        <div className="mh-home" ref={pageRef}>
+            <nav className="mh-deck-bar" aria-label="Homepage navigatie">
+                <a className="mh-deck-brand" href="#top">
+                    <span className="mh-deck-mark" aria-hidden="true">M</span>
+                    <span>MASHAL <b>STUDIO</b></span>
+                </a>
+                <div className="mh-deck-progress">
+                    <span>STUDIO / PRESENTATIE</span>
+                    <strong>0{activeSlide + 1}<i>/</i>0{slideIds.length}</strong>
+                    <span className="mh-deck-track" aria-hidden="true">
+                        <i style={{ width: `${((activeSlide + 1) / slideIds.length) * 100}%` }} />
+                    </span>
+                </div>
+                <div className="mh-deck-controls">
+                    <button aria-label="Vorige sectie" onClick={() => moveToSlide(-1)} type="button">←</button>
+                    <button aria-label="Volgende sectie" onClick={() => moveToSlide(1)} type="button">→</button>
+                </div>
+            </nav>
+
+            <section className="mh-slide mh-hero" data-slide-index="0" id="top">
                 <div className="mh-hero-grid home:mx-auto home:w-full home:max-w-[1320px] home:px-6">
                     <div className="mh-hero-copy home:flex home:flex-col home:items-start">
                         <div className="mh-eyebrow"><span /> {config.copy.brandEyebrow}</div>
                         <h1>{config.copy.heroTitleStart}<br />{config.copy.heroTitlePrefix} <em>{config.copy.heroTitleEnd}</em></h1>
-                        <p className="mh-hero-description">
-                            {config.copy.heroDescription}
-                        </p>
+                        <p className="mh-hero-description">{config.copy.heroDescription}</p>
                         <div className="mh-hero-actions">
                             <a className="mh-button mh-button-primary" href="#upload">{config.copy.startWithImage} <span aria-hidden="true">↓</span></a>
                             {accountUrl && <a className="mh-button mh-button-outline" href={accountUrl}>{config.isAuthenticated ? config.copy.myLibrary : config.copy.createFreeAccount}</a>}
@@ -238,7 +291,35 @@ function HomePage({ config }) {
                         </div>
                     </div>
 
-                    <div className="mh-hero-art" id="upload">
+                    <div className="mh-cover-art" aria-hidden="true">
+                        <span className="mh-cover-art-index">IMAGE / 001</span>
+                        <div className="mh-cover-art-frame">
+                            <span>M</span>
+                            <i />
+                            <b />
+                        </div>
+                        <span className="mh-cover-art-caption">MAKE / KEEP / REPEAT</span>
+                    </div>
+                </div>
+                <div className="mh-hero-bottom home:mx-auto home:w-full home:max-w-[1320px] home:px-6">
+                    <span>{config.copy.independentWorkspace}</span>
+                    <a href="#upload">{config.copy.startWithImage} <b aria-hidden="true">↓</b></a>
+                </div>
+            </section>
+
+            <section className="mh-slide mh-upload-slide" data-slide-index="1" id="upload">
+                <div className="mh-upload-slide-grid mh-section-shell home:mx-auto home:w-full home:max-w-[1320px] home:px-6">
+                    <div className="mh-upload-intro">
+                        <span className="mh-section-kicker">{config.copy.imageWorkspace}</span>
+                        <h2>{config.copy.startWithImage}<br /><em>{config.copy.imageStudio}</em></h2>
+                        <p>{config.copy.imageStudioDescription}</p>
+                        <div className="mh-upload-specs">
+                            <span>JPG / PNG / WEBP</span>
+                            <span>{config.copy.maxFileSize}</span>
+                            <span>{config.copy.originalIntact}</span>
+                        </div>
+                    </div>
+                    <div className="mh-upload-stage">
                         <div className="mh-art-orbit mh-art-orbit-one" aria-hidden="true" />
                         <div className="mh-art-orbit mh-art-orbit-two" aria-hidden="true" />
                         <div className="mh-art-note mh-art-note-top"><span>01</span> {config.copy.makeSomethingGood}</div>
@@ -246,13 +327,10 @@ function HomePage({ config }) {
                         <div className="mh-art-note mh-art-note-bottom"><span /> {config.copy.workspaceInFocus}</div>
                     </div>
                 </div>
-                <div className="mh-hero-bottom home:mx-auto home:w-full home:max-w-[1320px] home:px-6">
-                    <span>{config.copy.independentWorkspace}</span>
-                    <a href="#tools">{config.copy.discoverStudio} <b aria-hidden="true">↓</b></a>
-                </div>
+                <span className="mh-slide-index" aria-hidden="true">02 / UPLOAD</span>
             </section>
 
-            <section className="mh-tools-section" id="tools">
+            <section className="mh-slide mh-tools-section" data-slide-index="2" id="tools">
                 <div className="mh-section-shell home:mx-auto home:w-full home:max-w-[1320px] home:px-6">
                     <div className="mh-section-heading">
                         <div>
@@ -261,24 +339,27 @@ function HomePage({ config }) {
                         </div>
                         <p>{config.copy.toolsDescription}</p>
                     </div>
-
                     <div className="mh-tool-grid">
                         <a className="mh-tool-card mh-tool-card-featured home:flex home:flex-col" href="#upload">
                             <div className="mh-tool-card-top">
                                 <span className="mh-tool-icon" aria-hidden="true">◇</span>
                                 <span className="mh-tool-index">01</span>
                             </div>
+                            <div className="mh-feature-art" aria-hidden="true"><span>MS</span><i /><b /></div>
                             <span className="mh-tool-eyebrow">{config.copy.imageWorkspace}</span>
                             <h3>{config.copy.imageStudio}</h3>
                             <p>{config.copy.imageStudioDescription}</p>
                             <span className="mh-tool-link">{config.copy.beginWithImage} <b aria-hidden="true">↗</b></span>
                         </a>
-                        {config.tools.map((tool, index) => <ToolCard key={tool.name} index={index + 1} tool={tool} />)}
+                        <div className="mh-tool-list">
+                            {config.tools.map((tool, index) => <ToolCard key={tool.name} index={index + 1} tool={tool} />)}
+                        </div>
                     </div>
                 </div>
+                <span className="mh-slide-index" aria-hidden="true">03 / STUDIO</span>
             </section>
 
-            <section className="mh-workflow-section">
+            <section className="mh-slide mh-workflow-section" data-slide-index="3" id="workflow">
                 <div className="mh-section-shell mh-workflow-layout home:mx-auto home:w-full home:max-w-[1320px] home:px-6">
                     <div className="mh-workflow-intro">
                         <span className="mh-section-kicker">{config.copy.clearFlow}</span>
@@ -292,9 +373,10 @@ function HomePage({ config }) {
                         <article><span>03</span><div><h3>{config.copy.saveNewVersion}</h3><p>{config.copy.versionDescription}</p></div><b aria-hidden="true">↗</b></article>
                     </div>
                 </div>
+                <span className="mh-slide-index" aria-hidden="true">04 / PROCESS</span>
             </section>
 
-            <section className="mh-faq-section">
+            <section className="mh-slide mh-faq-section" data-slide-index="4" id="faq">
                 <div className="mh-section-shell mh-faq-layout home:mx-auto home:w-full home:max-w-[1320px] home:px-6">
                     <div className="mh-faq-intro">
                         <span className="mh-section-kicker">{config.copy.goodToKnow}</span>
@@ -316,9 +398,10 @@ function HomePage({ config }) {
                         </details>
                     </div>
                 </div>
+                <span className="mh-slide-index" aria-hidden="true">05 / NOTES</span>
             </section>
 
-            <section className="mh-final-section">
+            <section className="mh-slide mh-final-section" data-slide-index="5" id="final">
                 <div className="mh-final-card home:mx-auto home:w-full home:max-w-[1320px] home:px-6">
                     <div className="mh-final-content">
                         <span className="mh-section-kicker">{config.copy.finalEyebrow}</span>
@@ -328,6 +411,7 @@ function HomePage({ config }) {
                     </div>
                     <div className="mh-final-mark" aria-hidden="true"><span>M</span><i /><b /></div>
                 </div>
+                <span className="mh-slide-index" aria-hidden="true">06 / NEXT</span>
             </section>
         </div>
     );
