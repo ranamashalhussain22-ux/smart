@@ -2637,7 +2637,7 @@
         if (livecountsTimer !== null) {
             window.clearTimeout(livecountsTimer);
         }
-        livecountsTimer = window.setTimeout(loadLivecountsCards, 15000);
+        livecountsTimer = window.setTimeout(loadLivecountsCards, 2000);
     }
 
     function applyLivecountsPayload(data) {
