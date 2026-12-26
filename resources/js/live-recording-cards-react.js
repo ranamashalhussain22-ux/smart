@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const host = document.getElementById('live-status-react');
@@ -42,6 +42,50 @@ function formatCheckedAt(value) {
         hour: '2-digit',
         minute: '2-digit',
     }).format(date);
+}
+
+function AnimatedNumber({ value }) {
+    const elementRef = useRef(null);
+    const odometerRef = useRef(null);
+
+    useEffect(() => {
+        const element = elementRef.current;
+        const numericValue = Math.max(0, Math.round(Number(value) || 0));
+        if (!element) return;
+
+        element.setAttribute('aria-label', numericValue.toLocaleString('en-US'));
+
+        if (!window.Odometer) {
+            element.textContent = numericValue.toLocaleString('en-US');
+            return;
+        }
+
+        if (!odometerRef.current) {
+            element.textContent = '0';
+            odometerRef.current = new window.Odometer({
+                el: element,
+                value: 0,
+                format: '(,ddd)',
+                theme: 'minimal',
+                duration: 550,
+            });
+
+            window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(() => {
+                    odometerRef.current?.update(numericValue);
+                });
+            });
+            return;
+        }
+
+        odometerRef.current.update(numericValue);
+    }, [value]);
+
+    return React.createElement('strong', {
+        ref: elementRef,
+        className: 'live-stat-number odometer',
+        'aria-live': 'off',
+    });
 }
 
 function AccountCard({ account, status }) {
@@ -167,22 +211,22 @@ function LiveAccountCards({ accounts, initialStatuses, statusUrl }) {
             React.createElement('div', { className: 'live-overview-stats' },
                 React.createElement('div', { className: 'live-stat-card live-stat-total' },
                     React.createElement('span', null, 'Accounts'),
-                    React.createElement('strong', null, accounts.length),
+                    React.createElement(AnimatedNumber, { value: accounts.length }),
                     React.createElement('small', null, 'in monitoring'),
                 ),
                 React.createElement('div', { className: 'live-stat-card live-stat-live' },
                     React.createElement('span', null, 'Live'),
-                    React.createElement('strong', null, counts.live),
+                    React.createElement(AnimatedNumber, { value: counts.live }),
                     React.createElement('small', null, 'nu online'),
                 ),
                 React.createElement('div', { className: 'live-stat-card live-stat-offline' },
                     React.createElement('span', null, 'Offline'),
-                    React.createElement('strong', null, counts.offline),
+                    React.createElement(AnimatedNumber, { value: counts.offline }),
                     React.createElement('small', null, 'worden gevolgd'),
                 ),
                 React.createElement('div', { className: 'live-stat-card live-stat-attention' },
                     React.createElement('span', null, 'Aandacht'),
-                    React.createElement('strong', null, counts.attention),
+                    React.createElement(AnimatedNumber, { value: counts.attention }),
                     React.createElement('small', null, 'status onbekend of fout'),
                 ),
             ),
