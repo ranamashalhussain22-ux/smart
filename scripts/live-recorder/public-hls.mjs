@@ -73,9 +73,11 @@ export async function probePublicRoom(account, fetchPage = fetch) {
     if (['public', 'private', 'group'].includes(status) || liveFlag) {
       return { kind: 'live', detail: 'Chaturbate bevestigt dat de kamer LIVE is' };
     }
-    if (['offline', 'hidden'].includes(status) ||
-        /room is currently offline|model is offline|is currently offline/i.test(page)) {
-      return { kind: 'offline', detail: 'Chaturbate bevestigt dat de kamer offline is' };
+    // Chaturbate pages can contain generic "offline" copy even for a live
+    // room (for example in client-side fallback markup). Never infer OFFLINE
+    // from generic page text or "hidden"; require the explicit room_status.
+    if (status === 'offline') {
+      return { kind: 'offline', detail: 'Chaturbate room_status is expliciet offline' };
     }
     return { kind: 'unknown', detail: 'Geen expliciete openbare LIVE/OFFLINE-status gevonden' };
   } catch (error) {
@@ -118,9 +120,10 @@ export async function findPublicMedia(account, run = exec, fetchPage = fetch) {
       const page = await response.text();
       const roomStatus = page.match(/room_status\\?"?\s*:\s*\\?"?(public|private|group|offline|hidden|away)\\?"?/i)?.[1]?.toLowerCase();
       const liveFlag = /is_live\\?"?\s*:\s*true/i.test(page) || /is_online\\?"?\s*:\s*true/i.test(page);
-      if (roomStatus === 'offline' || roomStatus === 'hidden' ||
-          /room is currently offline|model is offline|is currently offline/i.test(page)) {
-        return { kind: 'offline', roomLive: false, detail: 'Chaturbate bevestigt dat de openbare kamer offline is' };
+      // Generic offline text also appears in fallback markup; only trust
+      // an explicit room_status=offline field.
+      if (roomStatus === 'offline') {
+        return { kind: 'offline', roomLive: false, detail: 'Chaturbate room_status is expliciet offline' };
       }
       if (['public', 'private', 'group'].includes(roomStatus) || liveFlag) {
         return {
