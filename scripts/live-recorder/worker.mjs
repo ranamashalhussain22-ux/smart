@@ -14,7 +14,7 @@ import { acceptAdultTerms, isAdultTermsScreen } from './age-consent.mjs';
 import { newNetworkSummary, recordHttpResponse, diagnoseAccess } from './access-diagnostics.mjs';
 import { findPublicMedia, hlsFfmpegArgs } from './public-hls.mjs';
 import { mergePlaybackStatus } from './playback-status.mjs';
-import { runHlsMonitor, reportHlsStatus } from './hls-monitor.mjs';
+import { runHlsMonitor, reportHlsStatus, pollManualStop } from './hls-monitor.mjs';
 import { runEmyiiOneShot } from './one-shot-emyii.mjs';
 
 const account = process.env.LIVE_ACCOUNT || 'knock1knock';
@@ -390,6 +390,7 @@ async function main() {
   attachNetworkDiagnostics(page);
   let offlineCount = 0;
   let playbackMissingCount = 0;
+  let pendingManualStop = false;
 
   while (!exiting) {
     const pollStartedAt = Date.now();
@@ -429,7 +430,21 @@ async function main() {
       }
 
       const recorderEnded = recording ? await recording.check() === 'ended' : false;
-      if (recorderEnded) {
+      if (recording && pendingManualStop) {
+        const done = recording;
+        recording = null;
+        pendingManualStop = false;
+        await update('uploading', 'Handmatig stoppen gekozen; huidige MP4 wordt opgeslagen');
+        const key = await done.stop();
+        if (result.kind === 'live') {
+          recording = await capture(publicMediaUrls);
+          offlineCount = 0;
+          playbackMissingCount = 0;
+          await update('recording', 'Fragment opgeslagen: ' + key.split('/').at(-1) + '; volgende opname loopt automatisch door');
+        } else {
+          await update('offline', 'Opname opgeslagen: ' + key.split('/').at(-1) + '; wachten op volgende live');
+        }
+      } else if (recorderEnded) {
         const done = recording;
         recording = null;
         await update('uploading', 'Stream gestopt; MP4 wordt gecontroleerd en opgeslagen');
@@ -493,7 +508,14 @@ async function main() {
       const testRemainingMs = recording && maxSeconds > 0
         ? maxSeconds * 1000 - (Date.now() - recording.started)
         : Infinity;
-      await pause(Math.max(1000, Math.min(nextCheckMs, testRemainingMs)));
+      const deadline = Date.now() + Math.max(1000, Math.min(nextCheckMs, testRemainingMs));
+      while (!exiting && Date.now() < deadline) {
+        await pause(Math.min(2500, deadline - Date.now()));
+        if (recording && await pollManualStop(account)) {
+          pendingManualStop = true;
+          break;
+        }
+      }
     }
   }
   if (recording) await recording.stop();
