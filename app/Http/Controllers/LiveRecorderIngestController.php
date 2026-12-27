@@ -118,13 +118,13 @@ class LiveRecorderIngestController extends Controller
         $size = number_format(((int) $validated['bytes']) / 1073741824, 2);
         $zipSize = number_format(((int) $validated['zip_bytes']) / 1073741824, 2);
         $expiresAt = now()->addDays(7)->format('d-m-Y H:i') . ' UTC';
-        $body = "Je livestreamopname is klaar.\\n\\n"
-            . "Account: {$account}\\n"
-            . "Bestand: {$validated['filename']}\\n"
-            . "Originele MP4: {$size} GB\\n"
-            . "ZIP-bestand: {$zipSize} GB\\n\\n"
-            . "Download de ZIP via deze beveiligde link (geldig tot {$expiresAt}):\\n"
-            . $downloadUrl . "\\n\\n"
+        $body = "Je livestreamopname is klaar.\n\n"
+            . "Account: {$account}\n"
+            . "Bestand: {$validated['filename']}\n"
+            . "Originele MP4: {$size} GB\n"
+            . "ZIP-bestand: {$zipSize} GB\n\n"
+            . "Download de ZIP via deze beveiligde link (geldig tot {$expiresAt}):\n"
+            . $downloadUrl . "\n\n"
             . "De originele MP4 is niet opnieuw gecodeerd of aangepast.";
 
         Mail::raw($body, function ($message) use ($recipient, $account): void {
