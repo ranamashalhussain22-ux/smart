@@ -26,7 +26,7 @@ export async function archiveAndEmailRecording({ s3, bucket, account, key }) {
   if (!input.Body) throw new Error('Could not read the completed MP4 from private storage');
 
   const output = new PassThrough();
-  const archive = archiver('zip', { store: true });
+  const archive = archiver('zip', { store: true, forceZip64: true });
   const upload = new Upload({
     client: s3,
     params: { Bucket: bucket, Key: zipKey, Body: output, ContentType: 'application/zip', CacheControl: 'private, no-store' },
