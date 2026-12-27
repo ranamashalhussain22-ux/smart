@@ -53,7 +53,7 @@ if (primary === 'knock1knock') {
 }
 
 const active = new Map();
-const configuredBase = process.env.LIVE_RECORDER_URL?.trim().replace(/\\/+$/, '').replace(/\\/api$/i, '');
+const configuredBase = process.env.LIVE_RECORDER_URL?.trim().replace(/\/+$/, '').replace(/\/api$/i, '');
 const secret = process.env.LIVE_RECORDER_SECRET;
 
 async function fetchAccounts() {
