@@ -133,7 +133,7 @@ class LiveRecordingsTest extends TestCase
         Storage::fake('local');
         Storage::disk('local')->put('live-recordings/knock1knock/clip.mp4', 'test');
 
-        $this->actingAs($admin)->get('/live')->assertOk()->assertSee('@knock1knock')->assertSee('Neem 30 seconden op en sla privé op')->assertSee('Automatisch de volledige livestream opnemen')->assertSee('Opnameduur: geen limiet van 30 sec.');
+        $this->actingAs($admin)->get('/live')->assertOk()->assertSee('@knock1knock')->assertSee('Start opname')->assertSee('Stoppen en opslaan')->assertDontSee('Neem 30 seconden op en sla privé op')->assertSee('Automatisch de volledige livestream opnemen')->assertSee('Opnameduur: geen limiet van 30 sec.');
         $this->actingAs($admin)->get('/live/knock1knock/clip.mp4/watch')->assertOk();
         $this->actingAs($admin)->get('/live/knock1knock/clip.mp4/download')->assertOk();
         $this->actingAs($admin)->delete('/live/knock1knock/clip.mp4')->assertRedirect('/live');
