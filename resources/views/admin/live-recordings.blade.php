@@ -463,7 +463,7 @@
         ];
     @endphp
 
-    <div class="live-react-root" id="live-status-react" data-status-url="{{ route('live.status') }}" data-stop-url="{{ url('/live') }}">
+    <div class="live-react-root" id="live-status-react" data-status-url="{{ route('live.status') }}" data-stop-url="{{ url('/live') }}" data-accounts-url="{{ route('live.accounts.add') }}">
         <div class="live-status-grid">
             {{-- Pinned account card: keep villanelle_l visible even if the monitored list is changed later. --}}
             <div class="live-status-box" data-live-account="villanelle_l">
