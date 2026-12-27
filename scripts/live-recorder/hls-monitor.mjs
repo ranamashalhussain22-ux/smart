@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { PutObjectCommand, HeadObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
-import { findPublicMedia, hlsFfmpegArgs } from './public-hls.mjs';
+import { findPublicMedia, probePublicRoom, hlsFfmpegArgs } from './public-hls.mjs';
 import { nextPollDelay } from './schedule.mjs';
 import { archiveAndEmailRecording } from './archive-email.mjs';
 
@@ -238,7 +238,20 @@ export async function runHlsMonitor({
   while (!signal.aborted) {
     const pollStarted = Date.now();
     try {
-      const source = await discover(account);
+      // Check the public room page first so dashboard status is not held
+      // hostage by slow yt-dlp/HLS extraction.
+      const room = await bounded(probePublicRoom(account), 10_000);
+      if (signal.aborted) break;
+      if (room.kind === 'live') {
+        await publish('live', 'Chaturbate bevestigt LIVE; controleren of opnamebron beschikbaar is');
+      } else if (room.kind === 'offline') {
+        await publish('offline', 'Chaturbate bevestigt dat de kamer offline is');
+      } else {
+        await publish('unknown', room.detail || 'Chaturbate-status niet bevestigd; automatische hercontrole');
+      }
+      let source = await bounded(discover(account), 35_000);
+      if (room.kind === 'live' && source?.roomLive !== true) source = { ...source, roomLive: true };
+      if (room.kind === 'offline' && source?.kind !== 'live') source = { ...source, kind: 'offline', roomLive: false };
       if (signal.aborted) break;
       const live = isPlayable(source);
       if (recording && pendingManualStop) {
