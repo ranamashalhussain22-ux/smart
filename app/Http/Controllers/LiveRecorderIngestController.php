@@ -148,19 +148,19 @@ class LiveRecorderIngestController extends Controller
                     'subject' => 'SmartDesk-opname klaar: ' . $account,
                     'textContent' => $body,
                 ]);
-        } catch (\\Throwable $exception) {
-            report(new \\RuntimeException('Brevo archive email request failed: ' . $exception->getMessage(), 0, $exception));
+        } catch (\Throwable $exception) {
+            report(new \RuntimeException('Brevo archive email request failed: ' . $exception->getMessage(), 0, $exception));
             abort(502, 'Brevo kon de opname-e-mail niet bereiken.');
         }
 
         if (! $response->successful()) {
-            report(new \\RuntimeException('Brevo archive email rejected with HTTP ' . $response->status()));
+            report(new \RuntimeException('Brevo archive email rejected with HTTP ' . $response->status()));
             abort(502, 'Brevo heeft de opname-e-mail geweigerd.');
         }
 
         $messageId = (string) ($response->json('messageId') ?? '');
         if ($messageId === '') {
-            report(new \\RuntimeException('Brevo accepted the request without returning a message ID.'));
+            report(new \RuntimeException('Brevo accepted the request without returning a message ID.'));
             abort(502, 'Brevo gaf geen bevestiging van de opname-e-mail terug.');
         }
 
