@@ -101,7 +101,7 @@ class LiveRecorderIngestController extends Controller
             $downloadUrl,
             '',
             'De link verloopt op: ' . $expiresAt . '.',
-            'De originele MP4 is ongewijzigd bewaard. De ZIP is opgeslagen zonder hercompressie.',
+            'De MP4 is ongewijzigd in de ZIP opgenomen en wordt na bevestigde e-mailverzending uit de opnamelijst verwijderd.',
         ]);
 
         try {
