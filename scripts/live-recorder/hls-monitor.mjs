@@ -242,6 +242,7 @@ export async function runHlsMonitor({
       // hostage by slow yt-dlp/HLS extraction.
       const room = await bounded(probePublicRoom(account), 10_000);
       if (signal.aborted) break;
+      console.log(account, 'public room probe:', room?.kind || 'unknown', room?.detail || 'no detail');
       if (room.kind === 'live') {
         await publish('live', 'Chaturbate bevestigt LIVE; controleren of opnamebron beschikbaar is');
       } else if (room.kind === 'offline') {
@@ -250,6 +251,8 @@ export async function runHlsMonitor({
         await publish('unknown', room.detail || 'Chaturbate-status niet bevestigd; automatische hercontrole');
       }
       let source = await bounded(discover(account), 35_000);
+      console.log(account, 'public HLS discovery:', source?.kind || 'unknown', source?.detail || 'no detail',
+        'tracks:', Array.isArray(source?.urls) ? source.urls.length : 0);
       if (room.kind === 'live' && source?.roomLive !== true) source = { ...source, roomLive: true };
       if (room.kind === 'offline' && source?.kind !== 'live') source = { ...source, kind: 'offline', roomLive: false };
       if (signal.aborted) break;
