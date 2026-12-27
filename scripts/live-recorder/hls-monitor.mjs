@@ -10,6 +10,7 @@ import { PutObjectCommand, HeadObjectCommand, DeleteObjectCommand } from '@aws-s
 import { Upload } from '@aws-sdk/lib-storage';
 import { findPublicMedia, hlsFfmpegArgs } from './public-hls.mjs';
 import { nextPollDelay } from './schedule.mjs';
+import { archiveAndEmailRecording } from './archive-email.mjs';
 
 const ALLOWED_EXTRA_ACCOUNTS = new Set(['cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'emyii', 'julesxdann', 'knock1knock', 'leo_kitty', 'ms_dira', 'kategoodg1rl', 'kyrrax23', 'villanelle_l', 'denobluora']);
 const POLL_MS = 60_000;
@@ -184,6 +185,8 @@ export async function startHlsCapture({ s3, bucket, account, urls }) {
           throw new Error('Recorded MP4 was too small');
         }
         console.log(new Date().toISOString(), account, 'S3_MP4_SAVED', filename, head.ContentLength, 'bytes');
+        try { await archiveAndEmailRecording({ s3, bucket, account, key }); }
+        catch (emailError) { console.error(account, 'ZIP/email delivery failed; original MP4 remains safe in private S3', safeErrorDetails(emailError)); }
         return key;
       } catch (error) {
         await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key })).catch(() => {});
