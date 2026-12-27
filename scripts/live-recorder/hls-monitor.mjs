@@ -204,7 +204,7 @@ export async function runHlsMonitor({
   discover = findPublicMedia, startCapture = startHlsCapture,
   report = reportHlsStatus, sleep = delay, intervalMs = POLL_MS, requestStop = pollManualStop,
 }) {
-  if (!ALLOWED_EXTRA_ACCOUNTS.has(account)) throw new Error('Unexpected extra account');
+  if (!isValidAccount(account)) throw new Error('Unexpected extra account');
   if (!signal) throw new Error('Abort signal required');
   let recording = null;
   let confirmedOffline = 0;
