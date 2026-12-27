@@ -141,14 +141,14 @@ final class LiveRecordingUploadController extends Controller
 
             // Transcoding may take longer than PHP's default web request limit.
             if (function_exists('set_time_limit')) {
-                @set_time_limit(150);
+                @set_time_limit(300);
             }
             // Browser screen recording is most reliably available as WebM.
             // Convert to an actual MP4 before it enters the private S3 archive.
             $convertedPath = $disk->path($directory.'/converted.mp4');
-            $result = Process::timeout(120)->run([
+            $result = Process::timeout(240)->run([
                 'ffmpeg', '-hide_banner', '-loglevel', 'error', '-nostdin', '-y',
-                '-i', $path, '-t', '30',
+                '-i', $path,
                 '-map', '0:v:0', '-map', '0:a:0?',
                 '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26',
                 '-pix_fmt', 'yuv420p', '-threads', '2',
