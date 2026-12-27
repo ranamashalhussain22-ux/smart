@@ -445,3 +445,33 @@ test('julesxdann records an entire playable live, finalizes the private MP4 and 
   assert.ok(states.some(item => item.state === 'uploading'));
   assert.ok(states.some(item => item.lastSaved === 'complete.mp4'));
 });
+
+
+test('manual stop saves the current account segment and immediately continues recording while still live', async () => {
+  const controller = new AbortController();
+  const states = [];
+  const saved = [];
+  let starts = 0;
+  let polls = 0;
+  await runHlsMonitor({
+    s3: {}, bucket: 'private', signal: controller.signal,
+    discover: async () => source,
+    startCapture: async () => {
+      const id = ++starts;
+      return {
+        check: async () => false,
+        stop: async () => { saved.push(id); return 'recordings/cutefacebigass/segment-' + id + '.mp4'; },
+      };
+    },
+    requestStop: async () => ++polls === 1,
+    report: async ({ state, lastSaved }) => states.push({ state, lastSaved }),
+    sleep: async () => {
+      if (starts >= 2 && saved.length === 0) return;
+      if (starts >= 2 && saved.length >= 1) controller.abort();
+    },
+  });
+  assert.equal(starts, 2);
+  assert.deepEqual(saved, [1]);
+  assert.ok(states.some(item => item.state === 'uploading'));
+  assert.ok(states.some(item => item.state === 'recording' && item.lastSaved === 'segment-1.mp4'));
+});
