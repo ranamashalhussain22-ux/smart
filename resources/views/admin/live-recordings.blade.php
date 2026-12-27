@@ -496,25 +496,15 @@
     </div>
     <script type="application/json" id="live-status-initial-data">@json($liveStatusInitialData)</script>
 
-    <section class="live-capture" aria-labelledby="live-capture-title">
+    <details class="live-capture">
+        <summary id="live-capture-title">Extra optie: handmatige 30-secondenopname (niet nodig voor automatische opnames)</summary>
         <div class="live-capture-inner">
-            <span class="live-section-eyebrow">Handmatige opname</span>
-            <h2 id="live-capture-title">Jij bepaalt wanneer de opname stopt</h2>
-            <p>Open de livestream in een Chrome-tab. Kies hieronder het account en klik op Start opname. Deel de Chrome-tab met tabgeluid. Klik zelf op Stoppen en opslaan wanneer je klaar bent. De tabdeling blijft actief, zodat je daarna direct een nieuw opnamefragment kunt starten.</p>
-            <label for="live-capture-account">Account</label>
-            <select id="live-capture-account">
-                @foreach($liveUploadAccounts as $account)
-                    <option value="{{ $account }}" @selected($account === 'knock1knock')>{{ '@' . $account }}</option>
-                @endforeach
-            </select>
-            <div class="live-actions">
-                <button id="live-capture-start" class="live-btn" type="button">Start opname</button>
-                <button id="live-capture-stop" class="live-btn danger" type="button" disabled>Stoppen en opslaan</button>
-            </div>
-            <progress id="live-capture-progress" value="0" max="100" hidden aria-label="Opname-uploadvoortgang"></progress>
-            <p id="live-capture-message" class="live-capture-message" role="status" aria-live="polite">Nog geen opname actief. Een opname wordt pas opgeslagen als je op Stoppen en opslaan drukt.</p>
+        <p>Alleen als reserveoptie; de automatische serverrecorder werkt zonder jouw browser. Open <a href="https://chaturbate.com/knock1knock/" target="_blank" rel="noopener noreferrer">{{ __("de knock1knock-stream") }}</a> in een andere Chrome-tab en zorg dat de video afspeelt en het geluid aan staat. Klik hieronder en kies bij het delen <strong>{{ __("Chrome-tab → knock1knock → Tabgeluid delen") }}</strong>. Je browser vraagt eerst toestemming; SmartDesk kan niet zelfstandig je scherm bekijken.</p>
+        <button id="live-capture-button" class="live-btn" type="button">{{ __("Neem 30 seconden op en sla privé op") }}</button>
+        <progress id="live-capture-progress" value="0" max="100" hidden aria-label="Opname-uploadvoortgang"></progress>
+        <p id="live-capture-message" class="live-capture-message" role="status" aria-live="polite">{{ __("Alleen jouw gekozen tab wordt opgenomen. Na 30 seconden wordt de opname als MP4 in het privéarchief opgeslagen.") }}</p>
         </div>
-    </section>
+    </details>
 
     <section class="live-upload" aria-labelledby="live-upload-title">
         <h2 id="live-upload-title">{{ __("MP4 privé toevoegen") }}</h2>
@@ -591,6 +581,7 @@
         const button = document.getElementById('live-upload-button');
         const progress = document.getElementById('live-upload-progress');
         const message = document.getElementById('live-upload-message');
+        const captureButton = document.getElementById('live-capture-button');
         const captureProgress = document.getElementById('live-capture-progress');
         const captureMessage = document.getElementById('live-capture-message');
 
@@ -663,109 +654,33 @@
             }
         });
 
-        const captureStartButton = document.getElementById('live-capture-start');
-        const captureStopButton = document.getElementById('live-capture-stop');
-        const captureAccount = document.getElementById('live-capture-account');
-        let captureStream = null;
-        let captureRecorder = null;
-        let captureChunks = [];
-        let captureStopped = null;
-        let captureSaving = false;
-        let captureBytes = 0;
-        const maxCaptureBytes = 230 * 1024 * 1024;
-
-        function updateCaptureControls() {
-            const recording = captureRecorder?.state === 'recording';
-            const hasPendingRecording = Boolean(captureRecorder && captureChunks.length);
-            captureStartButton.disabled = captureSaving || recording || hasPendingRecording;
-            captureStopButton.disabled = captureSaving || !hasPendingRecording;
-            captureAccount.disabled = captureSaving || Boolean(captureStream?.active);
-        }
-
-        async function finishCapture(sharingEnded = false, sizeLimitReached = false) {
-            if (captureSaving || !captureRecorder || !captureChunks.length) {
-                if (sharingEnded && !captureRecorder) {
-                    captureStream?.getTracks().forEach(track => track.stop());
-                    captureStream = null;
-                    updateCaptureControls();
-                }
-                return;
-            }
-
-            captureSaving = true;
-            updateCaptureControls();
-            try {
-                const recorder = captureRecorder;
-                if (recorder.state !== 'inactive') recorder.stop();
-                await captureStopped;
-                const recordedMime = recorder.mimeType || 'video/webm';
-                const format = recordedMime.startsWith('video/mp4') ? 'mp4' : 'webm';
-                const blob = new Blob(captureChunks, { type: recordedMime });
-                if (blob.size < 1024) throw new Error('De opname bevat te weinig gegevens om op te slaan.');
-                if (blob.size > 250 * 1024 * 1024) {
-                    throw new Error('Dit opnamefragment is groter dan 250 MB. Start een nieuw fragment en sla vaker op.');
-                }
-
-                captureProgress.hidden = false;
-                captureProgress.value = 0;
-                captureMessage.textContent = 'Opname gestopt. Fragment wordt als MP4 privé opgeslagen…';
-                await uploadPrivate(blob, captureAccount.value, format, (percent, stage) => {
-                    captureProgress.value = percent;
-                    captureMessage.textContent = stage + ': ' + percent + '%';
-                });
-
-                captureRecorder = null;
-                captureStopped = null;
-                captureChunks = [];
-                captureBytes = 0;
-                captureProgress.value = 100;
-                captureMessage.textContent = sizeLimitReached
-                    ? 'Fragment opgeslagen. Start opnieuw om verder op te nemen in een nieuw fragment.'
-                    : 'Opname opgeslagen in het privéarchief. Je kunt direct opnieuw starten.';
-                if (sharingEnded) {
-                    captureStream?.getTracks().forEach(track => track.stop());
-                    captureStream = null;
-                }
-            } catch (error) {
-                captureMessage.textContent = 'Opslaan niet gelukt: ' + (error?.message || 'onbekende fout') + ' Je opname blijft klaarstaan; druk opnieuw op Stoppen en opslaan om het nogmaals te proberen.';
-            } finally {
-                captureSaving = false;
-                updateCaptureControls();
-            }
-        }
-
-        captureStartButton?.addEventListener('click', async () => {
+        captureButton?.addEventListener('click', async () => {
             if (!navigator.mediaDevices?.getDisplayMedia || typeof MediaRecorder === 'undefined') {
                 captureMessage.textContent = 'Gebruik Chrome op een computer: deze browser ondersteunt geen tab-opname.';
                 return;
             }
-            captureStartButton.disabled = true;
+            captureButton.disabled = true;
+            captureProgress.hidden = true;
+            let stream = null;
+            let stopTimer = null;
+            let countdown = null;
             try {
-                if (!captureStream || !captureStream.active) {
-                    captureStream = await navigator.mediaDevices.getDisplayMedia({
-                        video: { frameRate: 25 },
-                        audio: { echoCancellation: false, noiseSuppression: false },
-                        systemAudio: 'include',
-                        preferCurrentTab: false,
-                        selfBrowserSurface: 'exclude',
-                    });
-                    const videoTrack = captureStream.getVideoTracks()[0];
-                    if (!videoTrack) throw new Error('Geen videotab geselecteerd.');
-                    const surface = videoTrack.getSettings()?.displaySurface;
-                    if (surface && surface !== 'browser') {
-                        throw new Error('Kies de Chrome-tab met de livestream, niet je hele scherm of venster.');
-                    }
-                    if (!captureStream.getAudioTracks().length) {
-                        throw new Error('Tabgeluid ontbreekt. Selecteer Chrome-tab en vink Tabgeluid delen aan.');
-                    }
-                    videoTrack.addEventListener('ended', () => {
-                        if (captureRecorder?.state === 'recording') {
-                            void finishCapture(true);
-                        } else {
-                            captureStream = null;
-                            updateCaptureControls();
-                        }
-                    }, { once: true });
+                // Browser permission is always user-initiated. Never auto-select or inspect tabs.
+                stream = await navigator.mediaDevices.getDisplayMedia({
+                    video: { frameRate: 25 },
+                    audio: { echoCancellation: false, noiseSuppression: false },
+                    systemAudio: 'include',
+                    preferCurrentTab: false,
+                    selfBrowserSurface: 'exclude',
+                });
+                const videoTrack = stream.getVideoTracks()[0];
+                if (!videoTrack) throw new Error('Geen videotab geselecteerd.');
+                const surface = videoTrack.getSettings()?.displaySurface;
+                if (surface && surface !== 'browser') {
+                    throw new Error('Kies de Chrome-tab met knock1knock, niet je hele scherm of venster.');
+                }
+                if (!stream.getAudioTracks().length) {
+                    throw new Error('Tabgeluid ontbreekt. Selecteer Chrome-tab en vink Tabgeluid delen aan.');
                 }
 
                 const mime = [
@@ -776,51 +691,59 @@
                     'video/mp4',
                 ].find(type => MediaRecorder.isTypeSupported(type));
                 if (!mime) throw new Error('Deze browser kan geen opnamebestand maken. Gebruik Chrome.');
-
-                captureChunks = [];
-                captureBytes = 0;
-                captureRecorder = new MediaRecorder(captureStream, {
+                const recorder = new MediaRecorder(stream, {
                     mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000,
                 });
-                captureStopped = new Promise((resolve, reject) => {
-                    captureRecorder.addEventListener('dataavailable', event => {
-                        if (event.data?.size) {
-                            captureChunks.push(event.data);
-                            captureBytes += event.data.size;
-                            if (captureBytes >= maxCaptureBytes && captureRecorder?.state === 'recording') {
-                                captureMessage.textContent = 'Dit fragment nadert de veilige bestandsgrootte en wordt automatisch opgeslagen. Daarna kun je direct opnieuw starten.';
-                                void finishCapture(false, true);
-                            }
-                        }
+                const chunks = [];
+                const stopped = new Promise((resolve, reject) => {
+                    recorder.addEventListener('dataavailable', event => {
+                        if (event.data?.size) chunks.push(event.data);
                     });
-                    captureRecorder.addEventListener('error', event => {
+                    recorder.addEventListener('error', event => {
                         reject(event.error || new Error('Opname gestopt door browserfout.'));
                     }, { once: true });
-                    captureRecorder.addEventListener('stop', resolve, { once: true });
+                    recorder.addEventListener('stop', resolve, { once: true });
                 });
-                captureRecorder.start(1000);
-                captureProgress.hidden = true;
+                videoTrack.addEventListener('ended', () => {
+                    if (recorder.state !== 'inactive') recorder.stop();
+                }, { once: true });
+                recorder.start(1000);
+                const started = performance.now();
+                captureMessage.textContent = 'Opname loopt: nog 30 seconden. Laat de knock1knock-tab afspelen.';
+                countdown = setInterval(() => {
+                    const remaining = Math.max(0, 30 - Math.floor((performance.now() - started) / 1000));
+                    captureMessage.textContent = 'Opname loopt: nog ' + remaining + ' seconden.';
+                }, 500);
+                stopTimer = setTimeout(() => {
+                    if (recorder.state !== 'inactive') recorder.stop();
+                }, 30000);
+                await stopped;
+                if (performance.now() - started < 28500) {
+                    throw new Error('Tabdeling voortijdig gestopt; geen onvolledige opname opgeslagen.');
+                }
+                const recordedMime = recorder.mimeType || mime;
+                const format = recordedMime.startsWith('video/mp4') ? 'mp4' : 'webm';
+                const blob = new Blob(chunks, { type: recordedMime });
+                captureProgress.hidden = false;
                 captureProgress.value = 0;
-                captureMessage.textContent = 'Opname loopt. Klik op Stoppen en opslaan wanneer je klaar bent. Daarna kun je opnieuw starten.';
-                updateCaptureControls();
+                captureMessage.textContent = '30 seconden opgenomen. MP4 wordt privé opgeslagen…';
+                await uploadPrivate(blob, 'knock1knock', format, (percent, stage) => {
+                    captureProgress.value = percent;
+                    captureMessage.textContent = stage + ': ' + percent + '%';
+                });
+                captureMessage.textContent = 'Opname opgeslagen. Privéarchief wordt vernieuwd…';
+                window.location.reload();
             } catch (error) {
                 captureMessage.textContent = error?.name === 'NotAllowedError'
-                    ? 'Geen tab gedeeld. Klik opnieuw en geef Chrome toestemming om de livestream-tab op te nemen.'
-                    : 'Opname niet gestart: ' + (error?.message || 'onbekende fout');
-                if (captureStream && !captureStream.active) {
-                    captureStream.getTracks().forEach(track => track.stop());
-                    captureStream = null;
-                }
-                captureStartButton.disabled = false;
-                updateCaptureControls();
+                    ? 'Geen tab gedeeld. Klik opnieuw en geef Chrome toestemming om de tab op te nemen.'
+                    : 'Geen opname opgeslagen: ' + (error?.message || 'onbekende fout');
+            } finally {
+                clearTimeout(stopTimer);
+                clearInterval(countdown);
+                stream?.getTracks().forEach(track => track.stop());
+                captureButton.disabled = false;
             }
         });
-
-        captureStopButton?.addEventListener('click', () => {
-            void finishCapture(false);
-        });
-
-        updateCaptureControls();
     })();
 </script>
 @endsection
