@@ -6,17 +6,32 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 
 class LiveRecorderIngestController extends Controller
 {
-    private const ACCOUNTS = ['knock1knock', 'emyii', 'cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'julesxdann', 'leo_kitty', 'ms_dira', 'villanelle_l', 'denobluora', 'kyrrax23'];
-
     private function authorizeWorker(Request $request, string $account): void
     {
-        abort_unless(in_array($account, self::ACCOUNTS, true), 404);
+        abort_unless(DB::table('live_recorder_accounts')->where('username', $account)->exists(), 404);
         $configured = (string) config('live_recorder.secret');
         $given = (string) ($request->bearerToken() ?? '');
         abort_unless(strlen($configured) >= 32 && hash_equals($configured, $given), 403);
+    }
+
+    public function accounts(Request $request): JsonResponse
+    {
+        $configured = (string) config('live_recorder.secret');
+        $given = (string) ($request->bearerToken() ?? '');
+        abort_unless(strlen($configured) >= 32 && hash_equals($configured, $given), 403);
+
+        $primary = (string) $request->query('worker', 'emyii');
+        abort_unless(in_array($primary, ['emyii', 'knock1knock'], true), 422);
+        $query = DB::table('live_recorder_accounts')->where('enabled', true)->orderBy('username');
+        if ($primary === 'knock1knock') $query->where('username', 'knock1knock');
+        else $query->where('username', '!=', 'knock1knock');
+
+        return response()->json(['accounts' => $query->pluck('username')->all()])
+            ->header('Cache-Control', 'no-store');
     }
 
     public function control(Request $request, string $account): JsonResponse
