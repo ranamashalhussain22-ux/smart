@@ -15,6 +15,7 @@ RUN npm install --omit=dev --no-audit --no-fund
 COPY scripts/live-recorder/public-hls.mjs /app/public-hls.mjs
 COPY scripts/live-recorder/schedule.mjs /app/schedule.mjs
 COPY scripts/live-recorder/hls-monitor.mjs /app/hls-monitor.mjs
+COPY scripts/live-recorder/archive-email.mjs /app/archive-email.mjs
 COPY scripts/live-recorder/status-worker.mjs /app/status-worker.mjs
 
 CMD ["node", "/app/status-worker.mjs"]
