@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->prefix('live')->group(function () {
     Route::get('/', [LiveRecordingController::class, 'index'])->name('live.index');
     Route::get('/status', [LiveRecordingController::class, 'status'])->name('live.status');
+    Route::post('/accounts', [LiveRecordingController::class, 'addAccount'])->middleware('throttle:20,1')->name('live.accounts.add');
+    Route::delete('/accounts/{account}', [LiveRecordingController::class, 'removeAccount'])->where('account', '[a-z0-9_]{1,30}')->middleware('throttle:20,1')->name('live.accounts.remove');
     Route::post('/{account}/stop', [LiveRecordingController::class, 'stopRecording'])
         ->middleware('throttle:20,1')->where('account', '[A-Za-z0-9_.-]{1,64}')
         ->name('live.stop');
