@@ -286,12 +286,17 @@ export async function runHlsMonitor({
               : 'Opname loopt; tijdelijke statusstoring (' + describePublicStreamIssue(source) + ')');
         }
       } else {
-        // An inaccessible public HLS source does not prove the broadcaster is offline.
+        // A public room status can confirm LIVE even when HLS tracks are hidden.
+        // Show that truth in the dashboard, but never start a recording without
+        // verified video and audio URLs.
         const offline = source?.kind === 'offline';
-        await publish(offline ? 'offline' : 'unknown',
+        const roomLive = source?.roomLive === true;
+        await publish(offline ? 'offline' : roomLive ? 'live' : 'unknown',
           offline ? 'Stream is offline; automatisch wachten op volgende live'
-            : 'Livestatus niet bevestigd: ' + describePublicStreamIssue(source) +
-              '; automatische hercontrole over een minuut');
+            : roomLive
+              ? 'Chaturbate bevestigt LIVE; publieke HLS-tracks ontbreken, recorder wacht op afspeelbare bron'
+              : 'Livestatus niet bevestigd: ' + describePublicStreamIssue(source) +
+                '; automatische hercontrole over een minuut');
       }
     } catch (error) {
       console.error(account, 'capture or status check failed; retrying', safeErrorDetails(error));
