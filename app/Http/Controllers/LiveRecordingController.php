@@ -68,6 +68,31 @@ class LiveRecordingController extends Controller
         return response()->json($this->statuses($archive))->header('Cache-Control', 'private, no-store');
     }
 
+    public function stopRecording(string $account)
+    {
+        $this->requireAdmin();
+        abort_unless(in_array($account, self::MONITORED_ACCOUNTS, true), 404);
+
+        $statusPath = "live-recordings/{$account}/status.json";
+        $status = Storage::disk('local')->exists($statusPath)
+            ? json_decode((string) Storage::disk('local')->get($statusPath), true)
+            : null;
+        abort_unless(is_array($status) && ($status['status'] ?? null) === 'recording', 409,
+            'Dit account heeft op dit moment geen actieve opname.');
+
+        $command = [
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'action' => 'stop_and_save',
+            'requested_at' => now()->toIso8601String(),
+        ];
+        Storage::disk('local')->put(
+            "live-recordings/{$account}/control.json",
+            json_encode($command, JSON_THROW_ON_ERROR)
+        );
+
+        return response()->json(['ok' => true], 202);
+    }
+
     public function play(Request $request, LiveArchiveS3 $archive, string $account, string $filename)
     {
         $this->requireAdmin();
