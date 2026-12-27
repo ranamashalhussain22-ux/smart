@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class LiveRecorderIngestController extends Controller
@@ -110,26 +110,27 @@ class LiveRecorderIngestController extends Controller
 
         $downloadUrl = (string) $validated['download_url'];
         abort_unless(parse_url($downloadUrl, PHP_URL_SCHEME) === 'https', 422);
-        abort_unless(! in_array(config('mail.default'), ['log', 'array'], true), 503, 'Mail delivery is not configured.');
+        // Send through Brevo's HTTPS API. Railway's SMTP egress to Brevo:587
+        // times out, while the HTTPS API uses the already-configured BREVO_API_KEY.
+        $apiKey = (string) config('services.brevo.api_key');
+        $senderEmail = (string) config('services.brevo.from_email');
+        $senderName = (string) config('services.brevo.from_name', config('mail.from.name', 'Mashal Studio'));
+        abort_unless($apiKey !== '' && filter_var($senderEmail, FILTER_VALIDATE_EMAIL), 503, 'Brevo API mail delivery is not configured.');
 
-        $recipient = (string) config('live_recorder.email_to');
-        abort_unless(filter_var($recipient, FILTER_VALIDATE_EMAIL), 503, 'Recording email recipient is not configured.');
+        $response = Http::acceptJson()
+            ->withHeaders(['api-key' => $apiKey])
+            ->timeout(25)
+            ->post(rtrim((string) config('services.brevo.base_url', 'https://api.brevo.com/v3'), '/') . '/smtp/email', [
+                'sender' => ['name' => $senderName, 'email' => $senderEmail],
+                'to' => [['email' => $recipient]],
+                'subject' => 'SmartDesk-opname klaar: ' . $account,
+                'textContent' => $body,
+            ]);
 
-        $size = number_format(((int) $validated['bytes']) / 1073741824, 2);
-        $zipSize = number_format(((int) $validated['zip_bytes']) / 1073741824, 2);
-        $expiresAt = now('UTC')->addDays(7)->format('d-m-Y H:i') . ' UTC';
-        $body = "Je livestreamopname is klaar.\n\n"
-            . "Account: {$account}\n"
-            . "Bestand: {$validated['filename']}\n"
-            . "Originele MP4: {$size} GB\n"
-            . "ZIP-bestand: {$zipSize} GB\n\n"
-            . "Download de ZIP via deze beveiligde link (geldig tot {$expiresAt}):\n"
-            . $downloadUrl . "\n\n"
-            . "De originele MP4 is niet opnieuw gecodeerd of aangepast.";
-
-        Mail::raw($body, function ($message) use ($recipient, $account): void {
-            $message->to($recipient)->subject('SmartDesk-opname klaar: ' . $account);
-        });
+        if (! $response->successful()) {
+            report(new \\RuntimeException('Brevo archive email failed with HTTP ' . $response->status()));
+            abort(502, 'The recording email could not be accepted by the mail provider.');
+        }
 
         return response()->json(['ok' => true]);
     }
