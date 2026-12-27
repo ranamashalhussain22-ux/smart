@@ -50,7 +50,7 @@ export async function archiveAndEmailRecording({ s3, bucket, account, key }) {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ filename: zipName, download_url: url, bytes, zip_bytes: zipped.ContentLength }),
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(45000),
     });
     if (!response.ok) throw new Error('SmartDesk could not send the recording email (HTTP ' + response.status + ')');
     console.log(new Date().toISOString(), account, 'LOSSLESS_ZIP_EMAILED', zipName, zipped.ContentLength, 'bytes; link expires in 7 days');
