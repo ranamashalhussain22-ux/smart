@@ -7,14 +7,20 @@ use App\Services\LiveArchiveS3;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class LiveRecordingController extends Controller
 {
-    private const ACCOUNTS = ['knock1knock', 'emyii', 'cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'julesxdann', 'leo_kitty', 'dellris', 'ms_dira', 'villanelle_l', 'denobluora'];
 
-    private const MONITORED_ACCOUNTS = ['knock1knock', 'emyii', 'cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'julesxdann', 'leo_kitty', 'ms_dira', 'villanelle_l', 'denobluora'];
+
+    private function accounts(bool $includeDisabled = false): array
+    {
+        $query = DB::table('live_recorder_accounts')->orderBy('username');
+        if (! $includeDisabled) $query->where('enabled', true);
+        return $query->pluck('username')->all();
+    }
 
     /** Only the existing SmartDesk admin account may access this controller. */
     private function requireAdmin(): void
@@ -25,17 +31,18 @@ class LiveRecordingController extends Controller
     public function index(LiveArchiveS3 $archive): View
     {
         $this->requireAdmin();
+        $accounts = $this->accounts();
 
         $recordings = [];
         $archiveError = null;
         if ($archive->configured()) {
             try {
-                $recordings = $archive->listVideosForAccounts(self::ACCOUNTS);
+                $recordings = $archive->listVideosForAccounts($accounts);
             } catch (\Throwable $exception) {
                 report($exception);
                 $archiveError = 'De privéopslag is tijdelijk niet bereikbaar.';
             }
-        } else foreach (self::ACCOUNTS as $account) {
+        } else foreach ($accounts as $account) {
             foreach (Storage::disk('local')->files("live-recordings/{$account}") as $path) {
                 $filename = basename($path);
                 if (! preg_match('/^[A-Za-z0-9_.-]+\.mp4$/', $filename)) {
@@ -55,8 +62,8 @@ class LiveRecordingController extends Controller
 
         return view('admin.live-recordings', [
             'recordings' => $recordings,
-            'accounts' => self::MONITORED_ACCOUNTS,
-            'statuses' => $this->statuses($archive),
+            'accounts' => $accounts,
+            'statuses' => $this->statuses($archive, $accounts),
             'archiveError' => $archiveError,
         ]);
     }
@@ -65,13 +72,13 @@ class LiveRecordingController extends Controller
     {
         $this->requireAdmin();
 
-        return response()->json($this->statuses($archive))->header('Cache-Control', 'private, no-store');
+        return response()->json($this->statuses($archive, $this->accounts()))->header('Cache-Control', 'private, no-store');
     }
 
     public function stopRecording(string $account)
     {
         $this->requireAdmin();
-        abort_unless(in_array($account, self::MONITORED_ACCOUNTS, true), 404);
+        abort_unless(in_array($account, $this->accounts(), true), 404);
 
         // The dashboard status can lag behind the recorder process. The worker is
         // authoritative: it only polls this command while a recording is active.
@@ -139,7 +146,7 @@ class LiveRecordingController extends Controller
 
     private function safePath(string $account, string $filename): string
     {
-        abort_unless(in_array($account, self::ACCOUNTS, true), 404);
+        abort_unless(in_array($account, $this->accounts(true), true), 404);
         abort_unless((bool) preg_match('/^[A-Za-z0-9_.-]+\.mp4$/D', $filename), 404);
 
         $path = "live-recordings/{$account}/{$filename}";
@@ -148,10 +155,10 @@ class LiveRecordingController extends Controller
         return Storage::disk('local')->path($path);
     }
 
-    private function statuses(LiveArchiveS3 $archive): array
+    private function statuses(LiveArchiveS3 $archive, array $accounts): array
     {
         $data = [];
-        foreach (self::MONITORED_ACCOUNTS as $account) {
+        foreach ($accounts as $account) {
             $path = "live-recordings/{$account}/status.json";
             $status = null;
             // Prefer worker status stored on the app's persistent private volume.
