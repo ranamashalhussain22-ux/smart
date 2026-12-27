@@ -136,7 +136,7 @@ function AccountCard({ account, status, onStop, stopping, onRemove, removing }) 
         ),
     ),
     React.createElement('div', { className: 'live-status-footer' },
-        React.createElement('button', { type: 'button', className: 'live-remove-account', disabled: removing || state === 'recording' || state === 'uploading', onClick: () => onRemove(account) }, removing ? 'Verwijderen…' : 'Account verwijderen'),
+        React.createElement('button', { type: 'button', className: 'live-remove-account', disabled: removing, onClick: () => onRemove(account) }, removing ? 'Verwijderen…' : 'Account verwijderen'),
         React.createElement('a', {
             className: 'live-muted',
             href: `https://chaturbate.com/${encodeURIComponent(account)}/`,
@@ -297,7 +297,7 @@ function LiveAccountCards({ accounts, initialStatuses, statusUrl, stopUrl, accou
             React.createElement('div', { className: 'live-overview-stats' },
                 React.createElement('div', { className: 'live-stat-card live-stat-total' },
                     React.createElement('span', null, 'Accounts'),
-                    React.createElement(AnimatedNumber, { value: accounts.length }),
+                    React.createElement(AnimatedNumber, { value: accountList.length }),
                     React.createElement('small', null, 'in monitoring'),
                 ),
                 React.createElement('div', { className: 'live-stat-card live-stat-live' },
