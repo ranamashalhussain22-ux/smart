@@ -1,11 +1,11 @@
 /**
  * Lossless, streaming ZIP delivery for completed live MP4s.
- * ZIP is stored (not recompressed); source MP4 is never modified or deleted.
+ * ZIP is stored (not recompressed); the source MP4 is deleted only after email acceptance.
  */
 import archiver from 'archiver';
 import { PassThrough } from 'node:stream';
 import { Upload } from '@aws-sdk/lib-storage';
-import { GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
+import { GetObjectCommand, HeadObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 const MAX_BYTES = 10 * 1024 * 1024 * 1024;
@@ -58,6 +58,19 @@ export async function archiveAndEmailRecording({ s3, bucket, account, key }) {
       signal: AbortSignal.timeout(90000),
     });
     if (!response.ok) throw new Error('SmartDesk could not send the recording email (HTTP ' + response.status + ')');
+    const delivery = await response.json().catch(() => ({}));
+    if (delivery?.ok !== true || !delivery?.message_id) {
+      throw new Error('SmartDesk did not confirm that the recording email was accepted');
+    }
+    // The private ZIP remains available for the 7-day email link. Remove the
+    // MP4 from recordings/ only after Brevo has accepted the email, so it no
+    // longer appears in SmartDesk's "Opgeslagen video's" list.
+    try {
+      await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+      console.log(new Date().toISOString(), account, 'SOURCE_MP4_DELETED_AFTER_EMAIL', filename);
+    } catch (deleteError) {
+      console.error(new Date().toISOString(), account, 'SOURCE_MP4_DELETE_FAILED', filename, deleteError?.name || 'S3Error');
+    }
     console.log(new Date().toISOString(), account, 'LOSSLESS_ZIP_EMAILED', zipName, zipped.ContentLength, 'bytes; link expires in 7 days');
     return zipKey;
   } catch (error) {
