@@ -110,29 +110,69 @@ class LiveRecorderIngestController extends Controller
 
         $downloadUrl = (string) $validated['download_url'];
         abort_unless(parse_url($downloadUrl, PHP_URL_SCHEME) === 'https', 422);
-        // Send through Brevo's HTTPS API. Railway's SMTP egress to Brevo:587
-        // times out, while the HTTPS API uses the already-configured BREVO_API_KEY.
+
+        $recipient = (string) config('live_recorder.email_to');
+        abort_unless(filter_var($recipient, FILTER_VALIDATE_EMAIL), 503, 'Recording email recipient is not configured.');
+
+        // Use Brevo HTTPS API; SMTP egress from Railway has timed out.
         $apiKey = (string) config('services.brevo.api_key');
         $senderEmail = (string) config('services.brevo.from_email');
         $senderName = (string) config('services.brevo.from_name', config('mail.from.name', 'Mashal Studio'));
         abort_unless($apiKey !== '' && filter_var($senderEmail, FILTER_VALIDATE_EMAIL), 503, 'Brevo API mail delivery is not configured.');
 
-        $response = Http::acceptJson()
-            ->withHeaders(['api-key' => $apiKey])
-            ->timeout(25)
-            ->post(rtrim((string) config('services.brevo.base_url', 'https://api.brevo.com/v3'), '/') . '/smtp/email', [
-                'sender' => ['name' => $senderName, 'email' => $senderEmail],
-                'to' => [['email' => $recipient]],
-                'subject' => 'SmartDesk-opname klaar: ' . $account,
-                'textContent' => $body,
-            ]);
+        $expiresAt = now()->utc()->addDays(7)->format('d-m-Y H:i') . ' UTC';
+        $originalMb = number_format(((int) $validated['bytes']) / 1048576, 1, ',', '.');
+        $zipMb = number_format(((int) $validated['zip_bytes']) / 1048576, 1, ',', '.');
+        $body = implode("\n", [
+            'Je SmartDesk-liveopname is klaar.',
+            '',
+            'Account: ' . $account,
+            'Bestand: ' . $validated['filename'],
+            'Originele MP4: ' . $originalMb . ' MB',
+            'Lossless ZIP: ' . $zipMb . ' MB',
+            '',
+            'Download de ZIP via deze beveiligde link:',
+            $downloadUrl,
+            '',
+            'De link verloopt op: ' . $expiresAt . '.',
+            'De originele MP4 is ongewijzigd bewaard. De ZIP is opgeslagen zonder hercompressie.',
+        ]);
 
-        if (! $response->successful()) {
-            report(new \\RuntimeException('Brevo archive email failed with HTTP ' . $response->status()));
-            abort(502, 'The recording email could not be accepted by the mail provider.');
+        try {
+            $response = Http::acceptJson()
+                ->withHeaders(['api-key' => $apiKey])
+                ->timeout(60)
+                ->post(rtrim((string) config('services.brevo.base_url', 'https://api.brevo.com/v3'), '/') . '/smtp/email', [
+                    'sender' => ['name' => $senderName, 'email' => $senderEmail],
+                    'to' => [['email' => $recipient]],
+                    'subject' => 'SmartDesk-opname klaar: ' . $account,
+                    'textContent' => $body,
+                ]);
+        } catch (\\Throwable $exception) {
+            report(new \\RuntimeException('Brevo archive email request failed: ' . $exception->getMessage(), 0, $exception));
+            abort(502, 'Brevo kon de opname-e-mail niet bereiken.');
         }
 
-        return response()->json(['ok' => true]);
+        if (! $response->successful()) {
+            report(new \\RuntimeException('Brevo archive email rejected with HTTP ' . $response->status()));
+            abort(502, 'Brevo heeft de opname-e-mail geweigerd.');
+        }
+
+        $messageId = (string) ($response->json('messageId') ?? '');
+        if ($messageId === '') {
+            report(new \\RuntimeException('Brevo accepted the request without returning a message ID.'));
+            abort(502, 'Brevo gaf geen bevestiging van de opname-e-mail terug.');
+        }
+
+        logger()->info('Live recording archive email accepted by Brevo', [
+            'account' => $account,
+            'filename' => $validated['filename'],
+            'recipient' => $recipient,
+            'message_id' => $messageId,
+            'zip_bytes' => (int) $validated['zip_bytes'],
+        ]);
+
+        return response()->json(['ok' => true, 'message_id' => $messageId]);
     }
 
     public function complete(Request $request, string $account, string $upload): JsonResponse
