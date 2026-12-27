@@ -32,15 +32,20 @@ export async function archiveAndEmailRecording({ s3, bucket, account, key }) {
     params: { Bucket: bucket, Key: zipKey, Body: output, ContentType: 'application/zip', CacheControl: 'private, no-store' },
     queueSize: 2, partSize: 8 * 1024 * 1024, leavePartsOnError: false,
   });
+  upload.on('httpUploadProgress', progress => {
+    if (progress.loaded) console.log(new Date().toISOString(), account, 'ZIP_UPLOAD_PROGRESS', progress.loaded, 'bytes');
+  });
   const uploaded = upload.done();
   archive.on('error', error => output.destroy(error));
   input.Body.on?.('error', error => archive.destroy(error));
   archive.pipe(output);
   archive.append(input.Body, { name: filename });
   try {
+    console.log(new Date().toISOString(), account, 'ZIP_STREAM_STARTED', filename, bytes, 'source bytes');
     await archive.finalize();
     await uploaded;
     const zipped = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: zipKey }));
+    console.log(new Date().toISOString(), account, 'ZIP_UPLOAD_VERIFIED', zipName, zipped.ContentLength, 'bytes');
     if (!zipped.ContentLength) throw new Error('ZIP upload could not be verified');
     const url = await getSignedUrl(s3, new GetObjectCommand({
       Bucket: bucket, Key: zipKey,
@@ -50,7 +55,7 @@ export async function archiveAndEmailRecording({ s3, bucket, account, key }) {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ filename: zipName, download_url: url, bytes, zip_bytes: zipped.ContentLength }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(90000),
     });
     if (!response.ok) throw new Error('SmartDesk could not send the recording email (HTTP ' + response.status + ')');
     console.log(new Date().toISOString(), account, 'LOSSLESS_ZIP_EMAILED', zipName, zipped.ContentLength, 'bytes; link expires in 7 days');
