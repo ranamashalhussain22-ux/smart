@@ -94,7 +94,7 @@ function AnimatedNumber({ value }) {
     }, ...characters);
 }
 
-function AccountCard({ account, status }) {
+function AccountCard({ account, status, onStop, stopping }) {
     const state = statusDetails[status.status] ? status.status : 'unknown';
     const details = statusDetails[state];
     const hasSavedRecording = Boolean(status.last_saved);
@@ -112,6 +112,13 @@ function AccountCard({ account, status }) {
         React.createElement('span', { className: 'live-account-caption' }, 'Chaturbate-account'),
     ),
     React.createElement('p', { className: 'live-status-message' }, status.message || details.title),
+    state === 'recording' && React.createElement('button', {
+        type: 'button',
+        className: 'live-stop-recording',
+        disabled: stopping,
+        onClick: () => onStop(account),
+    }, stopping ? 'Opslaan…' : 'Stoppen en opslaan'),
+    state === 'uploading' && React.createElement('p', { className: 'live-stop-pending', role: 'status' }, 'Opname wordt opgeslagen…'),
     React.createElement('div', { className: 'live-card-details' },
         React.createElement('div', { className: 'live-card-detail' },
             React.createElement('span', { className: 'live-detail-icon', 'aria-hidden': 'true' }, '↻'),
@@ -138,11 +145,12 @@ function AccountCard({ account, status }) {
     ));
 }
 
-function LiveAccountCards({ accounts, initialStatuses, statusUrl }) {
+function LiveAccountCards({ accounts, initialStatuses, statusUrl, stopUrl }) {
     const [statuses, setStatuses] = useState(initialStatuses);
     const [query, setQuery] = useState('');
     const [activeFilter, setActiveFilter] = useState('all');
     const [connection, setConnection] = useState('checking');
+    const [stoppingAccounts, setStoppingAccounts] = useState({});
 
     useEffect(() => {
         let isMounted = true;
@@ -180,6 +188,31 @@ function LiveAccountCards({ accounts, initialStatuses, statusUrl }) {
             window.clearInterval(interval);
         };
     }, [statusUrl]);
+
+    async function stopRecording(account) {
+        if (stoppingAccounts[account]) return;
+        setStoppingAccounts((current) => ({ ...current, [account]: true }));
+        try {
+            const response = await fetch(`${stopUrl}/${encodeURIComponent(account)}/stop`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.message || 'Stopverzoek kon niet worden verzonden.');
+            setStatuses((current) => ({
+                ...current,
+                [account]: { ...current[account], status: 'uploading', message: 'Stopverzoek ontvangen; opname wordt opgeslagen.' },
+            }));
+        } catch (error) {
+            window.alert(error?.message || 'Stoppen en opslaan is mislukt.');
+        } finally {
+            setStoppingAccounts((current) => ({ ...current, [account]: false }));
+        }
+    }
 
     const counts = useMemo(() => accounts.reduce((summary, account) => {
         const state = statusDetails[statuses[account]?.status] ? statuses[account].status : 'unknown';
@@ -274,6 +307,8 @@ function LiveAccountCards({ accounts, initialStatuses, statusUrl }) {
                     key: account,
                     account,
                     status: statuses[account] || { status: 'unknown', message: 'Status wordt opgehaald.' },
+                    onStop: stopRecording,
+                    stopping: Boolean(stoppingAccounts[account]),
                 })),
             )
             : React.createElement('div', { className: 'live-empty live-filter-empty' },
@@ -290,6 +325,7 @@ if (host && initialDataNode) {
             accounts: initialData.accounts,
             initialStatuses: initialData.statuses,
             statusUrl: host.dataset.statusUrl,
+            stopUrl: host.dataset.stopUrl,
         }));
         document.querySelectorAll('.live-item video').forEach((video) => {
             video.addEventListener('error', () => {
