@@ -13,6 +13,7 @@ Route::prefix('internal/live-recordings')->group(function (): void {
     Route::post('/{account}/status', [LiveRecorderIngestController::class, 'status']);
     Route::get('/{account}/control', [LiveRecorderIngestController::class, 'control']);
     Route::post('/{account}/uploads', [LiveRecorderIngestController::class, 'begin']);
+    Route::post('/{account}/archive-email', [LiveRecorderIngestController::class, 'archiveEmail']);
     Route::put('/{account}/uploads/{upload}/parts/{index}', [LiveRecorderIngestController::class, 'part'])
         ->where(['upload' => '[0-9a-f-]{36}', 'index' => '[0-9]+']);
     Route::post('/{account}/uploads/{upload}/complete', [LiveRecorderIngestController::class, 'complete'])
