@@ -471,7 +471,7 @@ test('manual stop saves the current account segment and immediately continues re
     },
   });
   assert.equal(starts, 2);
-  assert.deepEqual(saved, [1]);
+  assert.deepEqual(saved, [1, 2]);
   assert.ok(states.some(item => item.state === 'uploading'));
   assert.ok(states.some(item => item.state === 'recording' && item.lastSaved === 'segment-1.mp4'));
 });
