@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "start": "node worker.mjs",
-    "check": "node --check worker.mjs"
+    "check": "node --check worker.mjs && node --check hls-monitor.mjs && node --check archive-email.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.56.0",
     "@aws-sdk/client-s3": "^3.850.0",
-    "@aws-sdk/lib-storage": "^3.850.0"
+    "@aws-sdk/lib-storage": "^3.850.0",
+    "archiver": "^7.0.1",
+    "@aws-sdk/s3-request-presigner": "^3.850.0"
   }
 }
