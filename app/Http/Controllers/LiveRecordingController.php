@@ -97,6 +97,44 @@ class LiveRecordingController extends Controller
         return response()->json(['ok' => true], 202);
     }
 
+    public function addAccount(Request $request)
+    {
+        $this->requireAdmin();
+        $value = trim((string) $request->input('account', ''));
+        if ($value === '') return response()->json(['message' => 'Vul een Chaturbate-link of gebruikersnaam in.'], 422);
+
+        if (str_contains($value, '://') || str_contains($value, 'chaturbate.com')) {
+            $url = str_contains($value, '://') ? $value : 'https://' . $value;
+            $parts = parse_url($url);
+            $host = strtolower((string) ($parts['host'] ?? ''));
+            abort_unless(in_array($host, ['chaturbate.com', 'www.chaturbate.com'], true), 422, 'Gebruik een link van chaturbate.com.');
+            $segments = array_values(array_filter(explode('/', trim((string) ($parts['path'] ?? ''), '/'))));
+            $value = (string) ($segments[0] ?? '');
+        }
+
+        $username = strtolower($value);
+        abort_unless((bool) preg_match('/^[a-z0-9_]{1,30}$/D', $username), 422, 'Deze Chaturbate-gebruikersnaam is ongeldig.');
+        DB::table('live_recorder_accounts')->updateOrInsert(
+            ['username' => $username],
+            ['enabled' => true, 'created_by' => auth()->id(), 'updated_at' => now(), 'created_at' => now()]
+        );
+
+        return response()->json(['ok' => true, 'account' => $username], 201);
+    }
+
+    public function removeAccount(string $account)
+    {
+        $this->requireAdmin();
+        abort_unless((bool) preg_match('/^[a-z0-9_]{1,30}$/D', $account), 404);
+        $updated = DB::table('live_recorder_accounts')->where('username', $account)->update([
+            'enabled' => false,
+            'updated_at' => now(),
+        ]);
+        abort_unless($updated > 0, 404);
+
+        return response()->json(['ok' => true, 'account' => $account]);
+    }
+
     public function play(Request $request, LiveArchiveS3 $archive, string $account, string $filename)
     {
         $this->requireAdmin();
