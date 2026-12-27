@@ -12,7 +12,7 @@ import { findPublicMedia, hlsFfmpegArgs } from './public-hls.mjs';
 import { nextPollDelay } from './schedule.mjs';
 import { archiveAndEmailRecording } from './archive-email.mjs';
 
-const ALLOWED_EXTRA_ACCOUNTS = new Set(['cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'emyii', 'julesxdann', 'knock1knock', 'leo_kitty', 'ms_dira', 'kategoodg1rl', 'kyrrax23', 'villanelle_l', 'denobluora']);
+const isValidAccount = account => typeof account === 'string' && /^[a-z0-9_]{1,30}$/.test(account);
 const POLL_MS = 60_000;
 
 // These messages contain only broad failure categories, never signed HLS URLs,
@@ -130,7 +130,7 @@ async function bounded(promise, ms, onTimeout) {
 }
 
 export async function startHlsCapture({ s3, bucket, account, urls }) {
-  if (!ALLOWED_EXTRA_ACCOUNTS.has(account)) throw new Error('Unexpected extra account');
+  if (!isValidAccount(account)) throw new Error('Unexpected extra account');
   const filename = new Date().toISOString().replace(/[:.]/g, '-') + '_' + account + '.mp4';
   const key = 'recordings/' + account + '/' + filename;
   // Never print the signed URLs embedded in these process arguments.
