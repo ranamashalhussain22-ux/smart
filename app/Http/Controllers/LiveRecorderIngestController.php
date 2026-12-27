@@ -31,8 +31,9 @@ class LiveRecorderIngestController extends Controller
         }
 
         $command = json_decode((string) $disk->get($path), true);
+        $expiresAt = is_array($command) ? strtotime((string) ($command['expires_at'] ?? '')) : false;
         if (! is_array($command) || ($command['action'] ?? null) !== 'stop_and_save'
-            || ! is_string($command['id'] ?? null)) {
+            || ! is_string($command['id'] ?? null) || ! $expiresAt || $expiresAt < time()) {
             $disk->delete($path);
             return response()->json(['action' => null])->header('Cache-Control', 'no-store');
         }
