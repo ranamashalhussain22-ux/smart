@@ -80,6 +80,7 @@ class LiveRecordingController extends Controller
             'id' => (string) \Illuminate\Support\Str::uuid(),
             'action' => 'stop_and_save',
             'requested_at' => now()->toIso8601String(),
+            'expires_at' => now()->addMinutes(2)->toIso8601String(),
         ];
         Storage::disk('local')->put(
             "live-recordings/{$account}/control.json",
