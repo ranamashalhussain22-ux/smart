@@ -47,6 +47,8 @@ export function hlsFfmpegArgs(urls) {
 
 export async function findPublicMedia(account, run = exec, fetchPage = fetch) {
   if (!/^[a-z0-9_]{1,40}$/.test(account)) throw new Error('Invalid account');
+
+  let extractorError = null;
   try {
     const { stdout } = await run('yt-dlp', [
       '--no-config', '--no-playlist', '--no-warnings', '--no-progress', '--get-url',
@@ -54,51 +56,58 @@ export async function findPublicMedia(account, run = exec, fetchPage = fetch) {
       'https://chaturbate.com/' + account + '/',
     ], { timeout: 30000, maxBuffer: 128 * 1024 });
     const urls = parsePublicMediaUrls(stdout);
-    if (urls.length >= 2) return { kind: 'live', urls, detail: 'Publieke HLS-video en audio gevonden' };
-    return { kind: 'unknown', detail: 'Geen afzonderlijke publieke video- en audiobron gevonden' };
+    if (urls.length >= 2) return { kind: 'live', urls, roomLive: true, detail: 'Publieke HLS-video en audio gevonden' };
   } catch (error) {
-    // yt-dlp can fail on an offline room before returning its usual offline
-    // marker. Confirm the room's public page separately so offline rooms do
-    // not remain stuck on "unknown". This page check never starts a recording.
-    try {
-      const response = await fetchPage('https://chaturbate.com/' + account + '/', {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SmartDeskLiveStatus/1.0)', Accept: 'text/html' },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (response.ok) {
-        const page = (await response.text()).toLowerCase();
-        const offline = [
-          'room is currently offline',
-          'is currently offline',
-          '"room_status":"offline"',
-          '"room_status": "offline"',
-          'model is offline',
-        ];
-        if (offline.some(marker => page.includes(marker))) {
-          return { kind: 'offline', detail: 'Chaturbate bevestigt dat de openbare kamer offline is' };
-        }
-        const live = [
-          '"room_status":"public"', '"room_status": "public"',
-          '"room_status":"private"', '"room_status": "private"',
-          '"room_status":"group"', '"room_status": "group"',
-        ];
-        if (live.some(marker => page.includes(marker))) {
-          return { kind: 'unknown', detail: 'Chaturbate meldt live, maar publieke HLS-video/audio is niet beschikbaar' };
-        }
-      }
-    } catch {
-      // Fall through to the sanitized yt-dlp failure classification below.
-    }
-
-    // Never expose stderr: yt-dlp and FFmpeg can include signed media URLs.
-    const stderr = String(error?.stderr || '');
-    const reason = /403|forbidden/i.test(stderr) ? 'HTTP 403'
-      : /429|too many requests/i.test(stderr) ? 'HTTP 429'
-        : /404|not found/i.test(stderr) ? 'HTTP 404'
-          : /offline|not broadcasting|not online/i.test(stderr) ? 'stream niet publiek beschikbaar'
-            : /timeout|timed out|ETIMEDOUT/i.test(stderr) ? 'time-out'
-              : 'geen toegang tot publieke HLS-bron';
-    const explicitlyOffline = /offline|not broadcasting|not online/i.test(stderr) && !/403|429|forbidden|too many requests/i.test(stderr);
-    return { kind: explicitlyOffline ? 'offline' : 'unknown', detail: 'HLS-controle: ' + reason };
+    extractorError = error;
   }
+
+  // Always inspect the public room page when yt-dlp did not return playable
+  // tracks, including successful-but-empty extractor responses. This keeps
+  // a live room from being mislabeled UNKNOWN merely because HLS is hidden.
+  let pageFailure = null;
+  try {
+    const response = await fetchPage('https://chaturbate.com/' + account + '/', {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SmartDeskLiveStatus/1.0)', Accept: 'text/html' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) {
+      pageFailure = 'HTTP ' + response.status;
+    } else {
+      const page = await response.text();
+      const roomStatus = page.match(/room_status\\?"?\\s*:\\s*\\?"?(public|private|group|offline|hidden|away)\\?"?/i)?.[1]?.toLowerCase();
+      const liveFlag = /is_live\\?"?\\s*:\\s*true/i.test(page) || /is_online\\?"?\\s*:\\s*true/i.test(page);
+      if (roomStatus === 'offline' || roomStatus === 'hidden' ||
+          /room is currently offline|model is offline|is currently offline/i.test(page)) {
+        return { kind: 'offline', roomLive: false, detail: 'Chaturbate bevestigt dat de openbare kamer offline is' };
+      }
+      if (['public', 'private', 'group'].includes(roomStatus) || liveFlag) {
+        return {
+          kind: 'unknown',
+          roomLive: true,
+          detail: 'Chaturbate bevestigt LIVE, maar publieke HLS-video/audio is niet beschikbaar',
+        };
+      }
+      if (roomStatus === 'away') {
+        return { kind: 'unknown', roomLive: false, detail: 'Chaturbate-kamer staat op afwezig; offline niet bevestigd' };
+      }
+    }
+  } catch (error) {
+    pageFailure = /timeout|timed out|ETIMEDOUT/i.test(String(error?.message || error))
+      ? 'time-out' : 'openbare profielpagina niet bereikbaar';
+  }
+
+  // Never expose stderr: yt-dlp and FFmpeg can include signed media URLs.
+  const stderr = String(extractorError?.stderr || '');
+  const reason = /403|forbidden/i.test(stderr) || pageFailure === 'HTTP 403' ? 'HTTP 403'
+    : /429|too many requests/i.test(stderr) || pageFailure === 'HTTP 429' ? 'HTTP 429'
+      : /404|not found/i.test(stderr) || pageFailure === 'HTTP 404' ? 'HTTP 404'
+        : /timeout|timed out|ETIMEDOUT/i.test(stderr) || pageFailure === 'time-out' ? 'time-out'
+          : pageFailure || (extractorError ? 'geen toegang tot publieke HLS-bron' : 'geen afzonderlijke publieke video- en audiotracks gevonden');
+  const explicitlyOffline = /offline|not broadcasting|not online/i.test(stderr) &&
+    !/403|429|forbidden|too many requests/i.test(stderr);
+  return {
+    kind: explicitlyOffline ? 'offline' : 'unknown',
+    roomLive: false,
+    detail: 'HLS-controle: ' + reason,
+  };
 }
