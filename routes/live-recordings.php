@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->prefix('live')->group(function () {
     Route::get('/', [LiveRecordingController::class, 'index'])->name('live.index');
     Route::get('/status', [LiveRecordingController::class, 'status'])->name('live.status');
+    Route::post('/{account}/stop', [LiveRecordingController::class, 'stopRecording'])
+        ->middleware('throttle:20,1')->where('account', '[A-Za-z0-9_.-]{1,64}')
+        ->name('live.stop');
 
     // Admin-only chunked upload; avoids the small default PHP multipart limit.
     Route::post('/uploads', [LiveRecordingUploadController::class, 'begin'])
