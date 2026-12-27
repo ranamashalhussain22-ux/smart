@@ -213,7 +213,7 @@ class LiveRecordingController extends Controller
                         // Chaturbate embeds room_status in page JSON. Whitespace, key order,
                         // casing and escaped script payloads can vary between page versions.
                         // Match the actual JSON property instead of a handful of exact strings.
-                        if (preg_match('/"room_status"\\s*:\\s*"(public|private|group|away|offline|hidden)"/i', $html, $match)) {
+                        if (preg_match('/"room_status"\s*:\s*"(public|private|group|away|offline|hidden)"/i', $html, $match)) {
                             $roomStatus = strtolower(trim($match[1]));
                             if (in_array($roomStatus, ['public', 'private', 'group', 'away'], true)) {
                                 return ['status' => 'live', 'message' => 'Live bevestigd via Chaturbate ('.$roomStatus.').', 'checked_at' => gmdate('c')];
@@ -224,12 +224,12 @@ class LiveRecordingController extends Controller
                         }
 
                         // Some page variants expose a boolean live flag instead of room_status.
-                        if (preg_match('/"is_live"\\s*:\\s*true/i', $html)
-                            || preg_match('/"is_online"\\s*:\\s*true/i', $html)) {
+                        if (preg_match('/"is_live"\s*:\s*true/i', $html)
+                            || preg_match('/"is_online"\s*:\s*true/i', $html)) {
                             return ['status' => 'live', 'message' => 'Live bevestigd via Chaturbate.', 'checked_at' => gmdate('c')];
                         }
-                        if (preg_match('/"is_live"\\s*:\\s*false/i', $html)
-                            || preg_match('/"is_online"\\s*:\\s*false/i', $html)
+                        if (preg_match('/"is_live"\s*:\s*false/i', $html)
+                            || preg_match('/"is_online"\s*:\s*false/i', $html)
                             || stripos($html, 'is currently offline') !== false
                             || stripos($html, 'model is offline') !== false) {
                             return ['status' => 'offline', 'message' => 'Offline bevestigd via Chaturbate.', 'checked_at' => gmdate('c')];
