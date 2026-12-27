@@ -219,6 +219,21 @@ export async function runHlsMonitor({
     catch (error) { console.error(account, 'status update failed; retrying next poll', error?.name || 'S3Error', error?.$metadata?.httpStatusCode || 'no-http-status', error?.Code || error?.code || 'no-error-code'); }
   };
 
+  const finishAndEmail = async (capture, reason) => {
+    const key = await capture.stop();
+    lastSaved = key.split('/').at(-1);
+    console.log(account, reason, lastSaved);
+    try {
+      const zipKey = await archiveAndEmailRecording({ s3, bucket, account, key });
+      console.log(account, 'RECORDING_EMAIL_CONFIRMED', zipKey);
+      return { key, emailed: true };
+    } catch (emailError) {
+      // The MP4 remains in private S3 if ZIP creation or email delivery fails.
+      console.error(account, 'RECORDING_EMAIL_FAILED_MP4_RETAINED', safeErrorDetails(emailError));
+      return { key, emailed: false };
+    }
+  };
+
   await publish('unknown', 'Automatische recorder gestart; controle elke minuut');
   while (!signal.aborted) {
     const pollStarted = Date.now();
@@ -231,9 +246,8 @@ export async function runHlsMonitor({
         recording = null;
         pendingManualStop = false;
         await publish('uploading', 'Handmatig stoppen gekozen; huidige MP4 wordt opgeslagen');
-        const key = await done.stop();
-        lastSaved = key.split('/').at(-1);
-        console.log(account, 'manual segment saved', lastSaved);
+        const result = await finishAndEmail(done, 'manual segment saved');
+        if (!result.emailed) await publish('error', 'MP4 veilig opgeslagen, maar e-mail is niet bevestigd; opname blijft privé bewaard');
         if (live) {
           recording = await startCapture({ s3, bucket, account, urls: source.urls });
           confirmedOffline = 0;
@@ -245,11 +259,9 @@ export async function runHlsMonitor({
         const done = recording;
         recording = null;
         await publish('uploading', 'Livestream beëindigd; MP4 wordt gecontroleerd');
-        const key = await done.stop();
-        console.log(account, 'completed', key.split('/').at(-1));
-        lastSaved = key.split('/').at(-1);
+        const result = await finishAndEmail(done, 'completed');
         confirmedOffline = 0;
-        await publish('unknown', 'Opname opgeslagen; wachten op volgende live');
+        await publish(result.emailed ? 'offline' : 'error', result.emailed ? 'Opname per e-mail verstuurd; wachten op volgende live' : 'MP4 veilig opgeslagen, maar e-mail is niet bevestigd');
       } else if (!recording && live) {
         recording = await startCapture({ s3, bucket, account, urls: source.urls });
         confirmedOffline = 0;
@@ -263,11 +275,9 @@ export async function runHlsMonitor({
           const done = recording;
           recording = null;
           await publish('uploading', 'Stream niet meer beschikbaar; MP4 wordt afgerond');
-          const key = await done.stop();
-          console.log(account, 'completed', key.split('/').at(-1));
-          lastSaved = key.split('/').at(-1);
+          const result = await finishAndEmail(done, 'completed');
           confirmedOffline = 0;
-          await publish('offline', 'Opname opgeslagen; wachten op volgende live');
+          await publish(result.emailed ? 'offline' : 'error', result.emailed ? 'Opname per e-mail verstuurd; wachten op volgende live' : 'MP4 veilig opgeslagen, maar e-mail is niet bevestigd');
         } else {
           await publish('recording', live
             ? 'Livestream wordt automatisch opgenomen'
@@ -288,8 +298,8 @@ export async function runHlsMonitor({
       if (recording) {
         const failed = recording;
         recording = null;
-        try { await failed.stop(); }
-        catch (stopError) { console.error(account, 'incomplete MP4 discarded', safeErrorDetails(stopError)); }
+        try { await finishAndEmail(failed, 'saved after monitor error'); }
+        catch (stopError) { console.error(account, 'MP4 finalization failed', safeErrorDetails(stopError)); }
       }
       confirmedOffline = 0;
       await publish('error', 'Opnamecontrole mislukt; automatische nieuwe poging over een minuut');
@@ -309,10 +319,8 @@ export async function runHlsMonitor({
   if (recording) {
     await publish('uploading', 'Recorder wordt herstart; huidige MP4 wordt afgerond');
     try {
-      const key = await recording.stop();
-      console.log(account, 'completed on shutdown', key.split('/').at(-1));
-      lastSaved = key.split('/').at(-1);
-      await publish('offline', 'Opname opgeslagen; recorder herstart');
+      const result = await finishAndEmail(recording, 'completed on worker shutdown');
+      await publish(result.emailed ? 'offline' : 'error', result.emailed ? 'Opname per e-mail verstuurd; recorder herstart' : 'MP4 veilig opgeslagen, maar e-mail is niet bevestigd');
     } catch {
       await publish('error', 'Huidige MP4 kon niet worden afgerond tijdens herstart');
     }
