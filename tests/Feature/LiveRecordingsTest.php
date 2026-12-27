@@ -334,4 +334,61 @@ class LiveRecordingsTest extends TestCase
         $this->actingAs($admin)->delete('/live/emyii/sample.mp4')->assertRedirect('/live');
         $this->assertFalse(Storage::disk('local')->exists('live-recordings/emyii/sample.mp4'));
     }
+
+    public function test_admin_can_request_a_live_recording_to_stop_and_save_for_one_account(): void
+    {
+        $admin = new User(['name' => 'Admin', 'email' => 'admin@example.test', 'is_admin' => true]);
+        Storage::fake('local');
+        Storage::disk('local')->put('live-recordings/emyii/status.json', json_encode([
+            'status' => 'recording',
+            'message' => 'Livestream wordt opgenomen',
+            'checked_at' => now()->toIso8601String(),
+        ]));
+
+        $this->actingAs($admin)->postJson('/live/emyii/stop')
+            ->assertAccepted()
+            ->assertJsonPath('ok', true);
+
+        $command = json_decode(Storage::disk('local')->get('live-recordings/emyii/control.json'), true);
+        $this->assertSame('stop_and_save', $command['action']);
+        $this->assertNotEmpty($command['id']);
+    }
+
+    public function test_worker_can_consume_a_stop_command_only_with_the_private_secret(): void
+    {
+        Storage::fake('local');
+        config(['live_recorder.secret' => str_repeat('s', 40)]);
+        Storage::disk('local')->put('live-recordings/emyii/control.json', json_encode([
+            'id' => 'manual-stop-123',
+            'action' => 'stop_and_save',
+        ]));
+
+        $this->getJson('/api/internal/live-recordings/emyii/control')
+            ->assertForbidden();
+
+        $headers = ['Authorization' => 'Bearer '.str_repeat('s', 40)];
+        $this->getJson('/api/internal/live-recordings/emyii/control', $headers)
+            ->assertOk()
+            ->assertJsonPath('action', 'stop_and_save')
+            ->assertJsonPath('id', 'manual-stop-123');
+
+        $this->assertFalse(Storage::disk('local')->exists('live-recordings/emyii/control.json'));
+        $this->getJson('/api/internal/live-recordings/emyii/control', $headers)
+            ->assertOk()
+            ->assertJsonPath('action', null);
+    }
+
+    public function test_admin_cannot_stop_an_account_that_is_not_recording(): void
+    {
+        $admin = new User(['name' => 'Admin', 'email' => 'admin@example.test', 'is_admin' => true]);
+        Storage::fake('local');
+        Storage::disk('local')->put('live-recordings/emyii/status.json', json_encode([
+            'status' => 'live',
+            'checked_at' => now()->toIso8601String(),
+        ]));
+
+        $this->actingAs($admin)->postJson('/live/emyii/stop')->assertConflict();
+        $this->assertFalse(Storage::disk('local')->exists('live-recordings/emyii/control.json'));
+    }
+
 }
