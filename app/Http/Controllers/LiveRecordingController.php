@@ -73,13 +73,9 @@ class LiveRecordingController extends Controller
         $this->requireAdmin();
         abort_unless(in_array($account, self::MONITORED_ACCOUNTS, true), 404);
 
-        $statusPath = "live-recordings/{$account}/status.json";
-        $status = Storage::disk('local')->exists($statusPath)
-            ? json_decode((string) Storage::disk('local')->get($statusPath), true)
-            : null;
-        abort_unless(is_array($status) && ($status['status'] ?? null) === 'recording', 409,
-            'Dit account heeft op dit moment geen actieve opname.');
-
+        // The dashboard status can lag behind the recorder process. The worker is
+        // authoritative: it only polls this command while a recording is active.
+        // Do not reject a valid stop request based on a stale status.json snapshot.
         $command = [
             'id' => (string) \Illuminate\Support\Str::uuid(),
             'action' => 'stop_and_save',
