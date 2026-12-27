@@ -185,8 +185,6 @@ export async function startHlsCapture({ s3, bucket, account, urls }) {
           throw new Error('Recorded MP4 was too small');
         }
         console.log(new Date().toISOString(), account, 'S3_MP4_SAVED', filename, head.ContentLength, 'bytes');
-        try { await archiveAndEmailRecording({ s3, bucket, account, key }); }
-        catch (emailError) { console.error(account, 'ZIP/email delivery failed; original MP4 remains safe in private S3', safeErrorDetails(emailError)); }
         return key;
       } catch (error) {
         await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key })).catch(() => {});
