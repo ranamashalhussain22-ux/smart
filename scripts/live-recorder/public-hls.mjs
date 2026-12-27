@@ -74,8 +74,8 @@ export async function findPublicMedia(account, run = exec, fetchPage = fetch) {
       pageFailure = 'HTTP ' + response.status;
     } else {
       const page = await response.text();
-      const roomStatus = page.match(/room_status\\?"?\\s*:\\s*\\?"?(public|private|group|offline|hidden|away)\\?"?/i)?.[1]?.toLowerCase();
-      const liveFlag = /is_live\\?"?\\s*:\\s*true/i.test(page) || /is_online\\?"?\\s*:\\s*true/i.test(page);
+      const roomStatus = page.match(/room_status\\?"?\s*:\s*\\?"?(public|private|group|offline|hidden|away)\\?"?/i)?.[1]?.toLowerCase();
+      const liveFlag = /is_live\\?"?\s*:\s*true/i.test(page) || /is_online\\?"?\s*:\s*true/i.test(page);
       if (roomStatus === 'offline' || roomStatus === 'hidden' ||
           /room is currently offline|model is offline|is currently offline/i.test(page)) {
         return { kind: 'offline', roomLive: false, detail: 'Chaturbate bevestigt dat de openbare kamer offline is' };
