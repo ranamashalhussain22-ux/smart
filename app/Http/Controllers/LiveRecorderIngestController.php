@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class LiveRecorderIngestController extends Controller
@@ -93,6 +94,42 @@ class LiveRecorderIngestController extends Controller
         $bytes = $request->getContent();
         abort_unless(strlen($bytes) > 0 && strlen($bytes) <= self::CHUNK_BYTES, 413);
         abort_unless(Storage::disk('local')->put("{$directory}/{$index}.chunk", $bytes), 500);
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function archiveEmail(Request $request, string $account): JsonResponse
+    {
+        $this->authorizeWorker($request, $account);
+        $validated = $request->validate([
+            'filename' => ['required', 'regex:/^[A-Za-z0-9_.-]+\\.zip$/D', 'max:180'],
+            'download_url' => ['required', 'url', 'max:4096'],
+            'bytes' => ['required', 'integer', 'min:1', 'max:10737418240'],
+            'zip_bytes' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $downloadUrl = (string) $validated['download_url'];
+        abort_unless(parse_url($downloadUrl, PHP_URL_SCHEME) === 'https', 422);
+        abort_unless(! in_array(config('mail.default'), ['log', 'array'], true), 503, 'Mail delivery is not configured.');
+
+        $recipient = (string) config('live_recorder.email_to');
+        abort_unless(filter_var($recipient, FILTER_VALIDATE_EMAIL), 503, 'Recording email recipient is not configured.');
+
+        $size = number_format(((int) $validated['bytes']) / 1073741824, 2);
+        $zipSize = number_format(((int) $validated['zip_bytes']) / 1073741824, 2);
+        $expiresAt = now()->addDays(7)->format('d-m-Y H:i') . ' UTC';
+        $body = "Je livestreamopname is klaar.\\n\\n"
+            . "Account: {$account}\\n"
+            . "Bestand: {$validated['filename']}\\n"
+            . "Originele MP4: {$size} GB\\n"
+            . "ZIP-bestand: {$zipSize} GB\\n\\n"
+            . "Download de ZIP via deze beveiligde link (geldig tot {$expiresAt}):\\n"
+            . $downloadUrl . "\\n\\n"
+            . "De originele MP4 is niet opnieuw gecodeerd of aangepast.";
+
+        Mail::raw($body, function ($message) use ($recipient, $account): void {
+            $message->to($recipient)->subject('SmartDesk-opname klaar: ' . $account);
+        });
 
         return response()->json(['ok' => true]);
     }
