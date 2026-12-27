@@ -21,6 +21,28 @@ class LiveRecorderIngestController extends Controller
         abort_unless(strlen($configured) >= 32 && hash_equals($configured, $given), 403);
     }
 
+    public function control(Request $request, string $account): JsonResponse
+    {
+        $this->authorizeWorker($request, $account);
+        $disk = Storage::disk('local');
+        $path = "live-recordings/{$account}/control.json";
+        if (! $disk->exists($path)) {
+            return response()->json(['action' => null])->header('Cache-Control', 'no-store');
+        }
+
+        $command = json_decode((string) $disk->get($path), true);
+        if (! is_array($command) || ($command['action'] ?? null) !== 'stop_and_save'
+            || ! is_string($command['id'] ?? null)) {
+            $disk->delete($path);
+            return response()->json(['action' => null])->header('Cache-Control', 'no-store');
+        }
+
+        $disk->delete($path);
+
+        return response()->json(['id' => $command['id'], 'action' => 'stop_and_save'])
+            ->header('Cache-Control', 'no-store');
+    }
+
     public function status(Request $request, string $account): JsonResponse
     {
         $this->authorizeWorker($request, $account);
