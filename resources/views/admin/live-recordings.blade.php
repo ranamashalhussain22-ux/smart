@@ -34,6 +34,10 @@
         .live-card-detail small { display: block; color: #748198; font-size: 10px; line-height: 1.35; }
         .live-card-detail strong { display: block; overflow: hidden; margin-top: 2px; color: #cbd5e1; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
         .live-recording-detail .live-detail-icon { background: rgba(92, 214, 158, .1); color: #77dfaa; }
+        .live-stop-recording { width: 100%; margin: 4px 0 10px; min-height: 38px; border: 1px solid rgba(239, 154, 138, .42); border-radius: 10px; padding: 8px 12px; color: #ffd1c8; background: rgba(190, 75, 58, .13); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; transition: background .16s ease, border-color .16s ease; }
+        .live-stop-recording:hover:not(:disabled) { background: rgba(190, 75, 58, .24); border-color: rgba(239, 154, 138, .72); }
+        .live-stop-recording:disabled { opacity: .6; cursor: wait; }
+        .live-stop-pending { margin: 4px 0 10px; color: #a9ccff; font-size: 11px; }
         .live-status-footer { margin-top: 0; padding-top: 10px; border-top: 1px solid rgba(129, 140, 161, .12); }
         .live-status-footer .live-muted { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; color: #aab7ca; font-size: 12px; font-weight: 700; text-decoration: none; transition: color .16s ease; }
         .live-status-footer .live-muted:hover { color: #dbeafe; }
@@ -459,7 +463,7 @@
         ];
     @endphp
 
-    <div class="live-react-root" id="live-status-react" data-status-url="{{ route('live.status') }}">
+    <div class="live-react-root" id="live-status-react" data-status-url="{{ route('live.status') }}" data-stop-url="{{ url('/live') }}">
         <div class="live-status-grid">
             {{-- Pinned account card: keep villanelle_l visible even if the monitored list is changed later. --}}
             <div class="live-status-box" data-live-account="villanelle_l">
