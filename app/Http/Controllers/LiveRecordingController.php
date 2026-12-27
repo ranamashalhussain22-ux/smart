@@ -42,20 +42,9 @@ class LiveRecordingController extends Controller
                 report($exception);
                 $archiveError = 'De privéopslag is tijdelijk niet bereikbaar.';
             }
-        } else foreach ($accounts as $account) {
-            foreach (Storage::disk('local')->files("live-recordings/{$account}") as $path) {
-                $filename = basename($path);
-                if (! preg_match('/^[A-Za-z0-9_.-]+\.mp4$/', $filename)) {
-                    continue;
-                }
-
-                $recordings[] = [
-                    'account' => $account,
-                    'filename' => $filename,
-                    'bytes' => Storage::disk('local')->size($path),
-                    'created_at' => Storage::disk('local')->lastModified($path),
-                ];
-            }
+        } else {
+            // MP4 recordings must never fall back to Railway's local filesystem.
+            $archiveError = 'S3-privéopslag is niet ingesteld; lokale MP4-opslag is uitgeschakeld.';
         }
 
         usort($recordings, fn (array $a, array $b) => $b['created_at'] <=> $a['created_at']);
@@ -139,35 +128,23 @@ class LiveRecordingController extends Controller
     {
         $this->requireAdmin();
 
-        if ($archive->configured()) return $archive->streamVideo($request, $account, $filename, false, $this->storedObjectKey($request));
-        return response()->file($this->safePath($account, $filename), [
-            'Content-Type' => 'video/mp4',
-            'Cache-Control' => 'private, no-store, max-age=0',
-            'X-Content-Type-Options' => 'nosniff',
-            'X-Robots-Tag' => 'noindex, nofollow',
-        ]);
+        abort_unless($archive->configured(), 503, 'S3-privéopslag is niet ingesteld; lokale MP4-opslag is uitgeschakeld.');
+        return $archive->streamVideo($request, $account, $filename, false, $this->storedObjectKey($request));
     }
 
     public function download(Request $request, LiveArchiveS3 $archive, string $account, string $filename)
     {
         $this->requireAdmin();
 
-        if ($archive->configured()) return $archive->streamVideo($request, $account, $filename, true, $this->storedObjectKey($request));
-        return response()->download($this->safePath($account, $filename), $filename, [
-            'Cache-Control' => 'private, no-store, max-age=0',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        abort_unless($archive->configured(), 503, 'S3-privéopslag is niet ingesteld; lokale MP4-opslag is uitgeschakeld.');
+        return $archive->streamVideo($request, $account, $filename, true, $this->storedObjectKey($request));
     }
 
     public function destroy(Request $request, LiveArchiveS3 $archive, string $account, string $filename)
     {
         $this->requireAdmin();
-        if ($archive->configured()) {
-            $archive->removeVideo($account, $filename, $this->storedObjectKey($request));
-        } else {
-            $this->safePath($account, $filename);
-            Storage::disk('local')->delete("live-recordings/{$account}/{$filename}");
-        }
+        abort_unless($archive->configured(), 503, 'S3-privéopslag is niet ingesteld; lokale MP4-opslag is uitgeschakeld.');
+        $archive->removeVideo($account, $filename, $this->storedObjectKey($request));
 
         return redirect()->route('live.index')->with('success', 'Opname verwijderd.');
     }
