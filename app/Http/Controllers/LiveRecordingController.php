@@ -208,30 +208,34 @@ class LiveRecordingController extends Controller
                             return ['status' => 'unknown', 'message' => 'Bronpagina reageert niet (HTTP '.$response->status().')'];
                         }
 
-                        $html = strtolower($response->body());
-                        $liveMarkers = [
-                            '"room_status":"public"', '"room_status": "public"',
-                            '"room_status":"private"', '"room_status": "private"',
-                            '"room_status":"group"', '"room_status": "group"',
-                            '"room_status":"away"', '"room_status": "away"',
-                        ];
-                        foreach ($liveMarkers as $marker) {
-                            if (str_contains($html, $marker)) {
-                                return ['status' => 'live', 'message' => 'Live-status gecontroleerd via openbare bronpagina', 'checked_at' => gmdate('c')];
+                        $html = $response->body();
+
+                        // Chaturbate embeds room_status in page JSON. Whitespace, key order,
+                        // casing and escaped script payloads can vary between page versions.
+                        // Match the actual JSON property instead of a handful of exact strings.
+                        if (preg_match('/["\\\\\\']room_status["\\\\\\']\\s*:\\s*["\\\\\\'](public|private|group|away|offline|hidden|) ?["\\\\\\']/i', $html, $match)) {
+                            $roomStatus = strtolower(trim($match[1]));
+                            if (in_array($roomStatus, ['public', 'private', 'group', 'away'], true)) {
+                                return ['status' => 'live', 'message' => 'Live bevestigd via Chaturbate ('.$roomStatus.').', 'checked_at' => gmdate('c')];
+                            }
+                            if (in_array($roomStatus, ['offline', 'hidden', ''], true)) {
+                                return ['status' => 'offline', 'message' => 'Offline bevestigd via Chaturbate.', 'checked_at' => gmdate('c')];
                             }
                         }
 
-                        $offlineMarkers = [
-                            '"room_status":"offline"', '"room_status": "offline"',
-                            'is currently offline', 'model is offline',
-                        ];
-                        foreach ($offlineMarkers as $marker) {
-                            if (str_contains($html, $marker)) {
-                                return ['status' => 'offline', 'message' => 'Offline-status gecontroleerd via openbare bronpagina', 'checked_at' => gmdate('c')];
-                            }
+                        // Some page variants expose a boolean live flag instead of room_status.
+                        if (preg_match('/["\\\\\\']is_live["\\\\\\']\\s*:\\s*true/i', $html)
+                            || preg_match('/["\\\\\\']is_online["\\\\\\']\\s*:\\s*true/i', $html)) {
+                            return ['status' => 'live', 'message' => 'Live bevestigd via Chaturbate.', 'checked_at' => gmdate('c')];
+                        }
+                        if (preg_match('/["\\\\\\']is_live["\\\\\\']\\s*:\\s*false/i', $html)
+                            || preg_match('/["\\\\\\']is_online["\\\\\\']\\s*:\\s*false/i', $html)
+                            || stripos($html, 'is currently offline') !== false
+                            || stripos($html, 'model is offline') !== false) {
+                            return ['status' => 'offline', 'message' => 'Offline bevestigd via Chaturbate.', 'checked_at' => gmdate('c')];
                         }
 
-                        return ['status' => 'unknown', 'message' => 'Bronpagina geladen, maar live-status niet herkenbaar'];
+                        return ['status' => 'unknown', 'message' => 'Chaturbate-pagina bereikbaar, maar de status staat niet in de ontvangen paginagegevens.', 'checked_at' => gmdate('c')];
                     } catch (\Throwable $exception) {
                         report($exception);
                         return ['status' => 'unknown', 'message' => 'Live-status tijdelijk niet bereikbaar'];
