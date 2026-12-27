@@ -91,6 +91,26 @@ export async function reportHlsStatus({ s3, bucket, account, state, message, las
   console.log(checked_at, account, state, message, ingestBase ? '(S3 status fallback)' : '');
 }
 
+export async function pollManualStop(account) {
+  const configuredBase = process.env.LIVE_RECORDER_URL?.trim().replace(/\/+$/, '');
+  const ingestBase = configuredBase?.replace(/\/api$/i, '');
+  const secret = process.env.LIVE_RECORDER_SECRET;
+  if (!ingestBase || !secret) return false;
+  try {
+    const response = await fetch(ingestBase + '/api/internal/live-recordings/' + encodeURIComponent(account) + '/control', {
+      headers: { Authorization: 'Bearer ' + secret, Accept: 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw new Error('Stop-command poll failed (HTTP ' + response.status + ')');
+    const command = await response.json();
+    return command?.action === 'stop_and_save';
+  } catch (error) {
+    console.error(account, 'manual stop command check unavailable', safeErrorDetails(error));
+    return false;
+  }
+}
+
 async function bounded(promise, ms, onTimeout) {
   let timer;
   try {
@@ -181,13 +201,14 @@ export async function startHlsCapture({ s3, bucket, account, urls }) {
 export async function runHlsMonitor({
   s3, bucket, account = 'cutefacebigass', signal,
   discover = findPublicMedia, startCapture = startHlsCapture,
-  report = reportHlsStatus, sleep = delay, intervalMs = POLL_MS,
+  report = reportHlsStatus, sleep = delay, intervalMs = POLL_MS, requestStop = pollManualStop,
 }) {
   if (!ALLOWED_EXTRA_ACCOUNTS.has(account)) throw new Error('Unexpected extra account');
   if (!signal) throw new Error('Abort signal required');
   let recording = null;
   let confirmedOffline = 0;
   let lastSaved = null;
+  let pendingManualStop = false;
   const abort = new Promise(resolve => {
     if (signal.aborted) resolve();
     else signal.addEventListener('abort', resolve, { once: true });
@@ -204,7 +225,22 @@ export async function runHlsMonitor({
       const source = await discover(account);
       if (signal.aborted) break;
       const live = isPlayable(source);
-      if (recording && await recording.check()) {
+      if (recording && pendingManualStop) {
+        const done = recording;
+        recording = null;
+        pendingManualStop = false;
+        await publish('uploading', 'Handmatig stoppen gekozen; huidige MP4 wordt opgeslagen');
+        const key = await done.stop();
+        lastSaved = key.split('/').at(-1);
+        console.log(account, 'manual segment saved', lastSaved);
+        if (live) {
+          recording = await startCapture({ s3, bucket, account, urls: source.urls });
+          confirmedOffline = 0;
+          await publish('recording', 'Fragment opgeslagen; volgende opname loopt automatisch door');
+        } else {
+          await publish('offline', 'Opname opgeslagen; wachten op volgende live');
+        }
+      } else if (recording && await recording.check()) {
         const done = recording;
         recording = null;
         await publish('uploading', 'Livestream beëindigd; MP4 wordt gecontroleerd');
@@ -258,10 +294,15 @@ export async function runHlsMonitor({
       await publish('error', 'Opnamecontrole mislukt; automatische nieuwe poging over een minuut');
     }
     if (!signal.aborted) {
-      await Promise.race([
-        sleep(nextPollDelay(pollStarted, Date.now(), intervalMs)),
-        abort,
-      ]);
+      const deadline = Date.now() + nextPollDelay(pollStarted, Date.now(), intervalMs);
+      while (!signal.aborted && Date.now() < deadline) {
+        await Promise.race([sleep(Math.min(2500, deadline - Date.now())), abort]);
+        if (signal.aborted) break;
+        if (recording && await requestStop(account)) {
+          pendingManualStop = true;
+          break;
+        }
+      }
     }
   }
   if (recording) {
