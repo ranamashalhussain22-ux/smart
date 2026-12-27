@@ -45,6 +45,48 @@ export function hlsFfmpegArgs(urls) {
   ];
 }
 
+
+/**
+ * Fast public room-state check, independent of yt-dlp/HLS discovery.
+ * This lets the dashboard show a confirmed live room even if recording
+ * tracks are unavailable or the media extractor is slow.
+ */
+export async function probePublicRoom(account, fetchPage = fetch) {
+  if (!/^[a-z0-9_]{1,40}$/.test(account)) throw new Error('Invalid account');
+  try {
+    const response = await fetchPage('https://chaturbate.com/' + account + '/', {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; SmartDeskLiveStatus/1.0)',
+        Accept: 'text/html',
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (response.status === 404) return { kind: 'offline', detail: 'Chaturbate-profiel niet gevonden' };
+    if (response.status === 429 || response.status === 403) {
+      return { kind: 'unknown', detail: 'Chaturbate beperkt de openbare statuscontrole (HTTP ' + response.status + ')' };
+    }
+    if (!response.ok) return { kind: 'unknown', detail: 'Openbare profielcontrole HTTP ' + response.status };
+    const page = await response.text();
+    const status = page.match(/["']?room_status["']?\s*:\s*["'](public|private|group|offline|hidden|away)["']/i)?.[1]?.toLowerCase();
+    const liveFlag = /["']?is_live["']?\s*:\s*true/i.test(page) ||
+      /["']?is_online["']?\s*:\s*true/i.test(page);
+    if (['public', 'private', 'group'].includes(status) || liveFlag) {
+      return { kind: 'live', detail: 'Chaturbate bevestigt dat de kamer LIVE is' };
+    }
+    if (['offline', 'hidden'].includes(status) ||
+        /room is currently offline|model is offline|is currently offline/i.test(page)) {
+      return { kind: 'offline', detail: 'Chaturbate bevestigt dat de kamer offline is' };
+    }
+    return { kind: 'unknown', detail: 'Geen expliciete openbare LIVE/OFFLINE-status gevonden' };
+  } catch (error) {
+    return {
+      kind: 'unknown',
+      detail: /timeout|timed out|ETIMEDOUT/i.test(String(error?.message || error))
+        ? 'Openbare statuscontrole time-out' : 'Openbare profielpagina niet bereikbaar',
+    };
+  }
+}
+
 export async function findPublicMedia(account, run = exec, fetchPage = fetch) {
   if (!/^[a-z0-9_]{1,40}$/.test(account)) throw new Error('Invalid account');
 
